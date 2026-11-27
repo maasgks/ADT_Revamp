@@ -1,0 +1,45 @@
+/* ══ SKILLS (js/skills.js) ══════════════════════════════════════════════════
+   All Skills, Skill Sets and the three category levels are the standard
+   listing + panel; the table and filter widths come from events.css (.ec-*)
+   and the import popup from vendors.css (.vn-imp*). Only what those do not
+   cover is here. */
+
+/* Filter bar: six controls on All Skills, so each is a little narrower. */
+.sk-top .lp-filter-bar-row .cs-wrap{width:150px}
+.lp-page .sk-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:190px}
+.sk-table .ax-c-trunc{max-width:240px}
+.sk-table .lp-c-plain.is-none{color:var(--gray)}
+
+/* Service Profile: both services always listed, the ones offered in ink.
+   Two quiet dots read faster than a pair of coloured badges per row. */
+.sk-svc{display:inline-flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--gray)}
+.sk-svc-i{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sk-svc-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff}
+.sk-svc-i.is-on{color:var(--navy)}
+.sk-svc-i.is-on .sk-svc-dot{border-color:var(--st-ok-fg);background:var(--st-ok-fg)}
+
+/* A tab whose service the skill does not offer. */
+.sk-off{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border:1px dashed var(--border);
+  border-radius:var(--r-card);background:#f8fafc;font-size:13px;color:var(--navy)}
+.sk-off span{font-size:12.5px;color:var(--gray)}
+.sk-off .btn-outline{margin-top:6px}
+
+/* Skill Sets */
+.ss-un{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;
+  font-size:11.5px;font-weight:600;color:var(--st-wait-fg);background:var(--st-wait-bg);border:1px solid var(--st-wait-bd)}
+.ss-sum{margin-left:auto;margin-right:10px;font-size:12px;color:var(--gray)}
+.lp-sb-view-header:has(.ss-sum){display:flex;align-items:center}
+.ss-chips{display:flex;flex-wrap:wrap;gap:4px;max-width:360px}
+.ss-chip{font-size:11.5px;line-height:1.3;color:#334155;background:#f1f5f9;border:1px solid var(--border);border-radius:6px;padding:2px 7px}
+.ss-table td{vertical-align:top}
+.ss-acts{display:flex;align-items:center;gap:6px}
+.ss-acts .btn-sm svg{width:12px;height:12px;margin-right:4px}
+.ss-add{padding:14px;margin-bottom:14px;border:1px solid var(--border);border-radius:var(--r-card);background:#fff}
+.ss-add .ep-form-label{margin-bottom:6px}
+.ss-add .lp-sb-form-actions{margin-top:12px}
+
+/* Logistic Partners (js/logistic-bp.js) shares this sheet: it is built from
+   the Skills helpers. The code + number pair sits in one control row. */
+.lbp-phone .cs-wrap{width:150px;flex-shrink:0}
+.lbp-phone .ep-form-input{flex:1;min-width:0}
+.sk-table .lbp-mail{max-width:230px}

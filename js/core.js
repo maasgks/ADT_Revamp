@@ -39,6 +39,7 @@ const sbIco={
   user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
   userCheck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>',
   database:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+  store:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z"/><path d="M9 21v-6h6v6"/></svg>',
   building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/><path d="M9 10h.01"/><path d="M15 10h.01"/></svg>',
   store:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z"/><path d="M9 21v-6h6v6"/></svg>',
   fileCheck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>',
@@ -82,6 +83,9 @@ const sbIco={
   bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
   mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>',
   tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
+  award:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.2L17 22l-5-3-5 3 1.5-8.8"/></svg>',
+  layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
   listTree:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
   cog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
 };
@@ -104,6 +108,21 @@ const sidebarItems=[
     {id:'contract-templates',label:'Templates',color:'teal',icon:sbIco.fileText}
   ]},
   {id:'hr-docs',label:'HR Docs',color:'blue',icon:sbIco.folderDoc},
+  // Who ADT subcontracts to or runs classes through. Add, Advance Search and
+  // Import are the listing's + Add, filter bar and Import button (js/vendors.js).
+  {id:'vendors',label:'Vendors',color:'blue',icon:sbIco.store},
+  // The old Logistic Business Partner dropdown: its Add form is this listing's
+  // + Add, so it is one item (js/logistic-bp.js).
+  {id:'logistic-bp',label:'Logistic Partners',color:'blue',icon:sbIco.truck},
+  // What a vendor is put forward for, and how skills are filed: main, sub and
+  // grand sub category. Skill Sets is the old Admin Skill / Subskill (js/skills.js).
+  {dropdown:'Skills',color:'blue',icon:sbIco.award,children:[
+    {id:'skills',label:'All Skills',color:'blue',icon:sbIco.award},
+    {id:'skill-sets',label:'Skill Sets',color:'blue',icon:sbIco.layers},
+    {id:'skill-main-categories',label:'Main Categories',color:'blue',icon:sbIco.tag},
+    {id:'skill-sub-categories',label:'Sub Categories',color:'blue',icon:sbIco.listTree},
+    {id:'skill-grand-categories',label:'Grand Sub Categories',color:'blue',icon:sbIco.listTree}
+  ]},
 
   {section:'Time & Pay'},
   {dropdown:'Time & Attendance',color:'teal',icon:sbIco.clock,children:[
@@ -114,6 +133,7 @@ const sidebarItems=[
   ]},
   {dropdown:'Payroll Management',color:'green',icon:sbIco.dollar,children:[
     {id:'payroll',label:'Payroll',color:'green',icon:sbIco.dollar},
+    // The rules. Who gets which payhead lives on Employees → Salary Details.
     {id:'payheads',label:'Payheads',color:'green',icon:sbIco.receipt}
   ]},
   // Expenses are filed against a category; Capping Limit is the most one may come to.
@@ -598,18 +618,18 @@ function statusClass(v){return String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-'
 // lists of *other* records. One tone map so every panel in the app agrees.
 const SB_STATUS_TONE={
   // ok — reached a good terminal state
-  active:'ok',approved:'ok',completed:'ok',complete:'ok',resolved:'ok',paid:'ok',signed:'ok',connected:'ok',verified:'ok',success:'ok',present:'ok',ready:'ok',
+  active:'ok',approved:'ok',submitted:'ok',completed:'ok',complete:'ok',resolved:'ok',paid:'ok',signed:'ok',connected:'ok',verified:'ok',success:'ok',present:'ok',ready:'ok',
   'quotation-approved':'ok','proposal-approved':'ok','contract-approved':'ok',
   // bad — stopped, refused or broken
-  inactive:'bad',unapproved:'bad',rejected:'bad','expiring-soon':'bad',blocked:'bad',failed:'bad',expired:'bad',terminated:'bad',cancelled:'bad',canceled:'bad',overdue:'bad',
-  disconnected:'bad',exception:'bad',absent:'bad',escalated:'bad',
+  inactive:'bad',unapproved:'bad',rejected:'bad','expiring-soon':'bad',blocked:'bad',failed:'bad',terminated:'bad',cancelled:'bad',canceled:'bad',overdue:'bad',
+  disconnected:'bad',exception:'bad',absent:'bad',escalated:'bad',unpaid:'bad',
   // wait — in flight, someone owes an action
-  pending:'wait','follow-up':'wait',draft:'wait',submitted:'wait','in-progress':'wait','on-hold':'wait','under-review':'wait','pending-review':'wait','needs-review':'wait','waiting-client':'wait','waiting-csm':'wait','waiting-for-client':'wait','waiting-for-csm':'wait',
-  'proposal-sent':'wait','contract-sent':'wait','waiting-for-approval':'wait','pending-onboarding':'wait',onboarding:'wait',inprog:'wait',unfilled:'wait',unpaid:'wait',
+  pending:'wait','follow-up':'wait','in-progress':'wait','on-hold':'wait','under-review':'wait','pending-review':'wait','needs-review':'wait','waiting-client':'wait','waiting-csm':'wait','waiting-for-client':'wait','waiting-for-csm':'wait',
+  'proposal-sent':'wait','contract-sent':'wait','waiting-for-approval':'wait','pending-onboarding':'wait',onboarding:'wait',inprog:'wait',unfilled:'wait',
   // info — informational, nothing owed
   open:'info','awaiting-upload':'info','new':'info',scheduled:'info',created:'info',updated:'info',
   // idle — neutral / archived
-  closed:'idle',archived:'idle',
+  closed:'idle',archived:'idle',draft:'idle',expired:'idle',
   // pipeline end states
   'ready-for-payroll':'ok','ready-for-payroll ':'ok',
   // Immigration / Contractor stages. 'pending-onboarding' and 'active' are
@@ -872,7 +892,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('.cd-wrap'))cdCloseAl
    page jump sideways as its scrollbar went; instead the wheel is checked: it
    goes through only when something INSIDE the popup can still scroll that way
    (the popup body, a dropdown list, a long field), and is stopped otherwise. */
-const POPUP_OPEN_SEL='.lp-split-sb.open.is-popup,.ct-modal-overlay:not([style*="none"]):not(.fp-page),.cost-calc-overlay:not(.hidden),.oh-overlay,.ts-overlay,#emp-block-pop';
+/* .oca-doc-ov: the document reader (Compliance documents, contract proposals /
+   contracts). It is appended last to <body>, so it is the top popup while
+   open - without it, a contract popup underneath swallowed the reader's wheel. */
+const POPUP_OPEN_SEL='.lp-split-sb.open.is-popup,.ct-modal-overlay:not([style*="none"]):not(.fp-page),.cost-calc-overlay:not(.hidden),.oh-overlay,.ts-overlay,#emp-block-pop,.oca-doc-ov';
 function popupCanScroll(el,stop,dy){
   for(;el&&el!==stop&&el.nodeType===1;el=el.parentElement){
     const cs=getComputedStyle(el);
@@ -1444,12 +1467,16 @@ function sbDecorateTabbars(){
          moves - and a record is not edited. Logs already has its own action
          (the status move and its comment), so a pencil there only competed
          with it. No Edit on either tab. Bank Details has its own
-         "+ Add Bank Detail" action, so it gets no pencil either. */
+         "+ Add Bank Detail" action, so it gets no pencil either. Salary Details
+         has its own "Edit Pay Structure"; a second Edit there (that opens Basic
+         Details) would leave two Edits meaning two different things. */
       const act=inner.querySelector('.lp-isb-tab.active');
-      const onWf=!!act&&/workflow|\blogs?\b|bank-details|bank details/i.test(sbTabIdOf(act)+' '+act.textContent);
+      const onWf=!!act&&/workflow|\blogs?\b|bank-details|bank details|salary-details|salary details/i.test(sbTabIdOf(act)+' '+act.textContent);
       const hasEdit=onWf||!!(host&&host.querySelector('.lp-sb-view-edit-btn,.sb-hero-editing'))||!!body.querySelector('.lp-sb-edit-form');
       tools=document.createElement('span');tools.className='sb-tools';
-      tools.innerHTML=(SB_TOOL_EDIT[p]&&!hasEdit?'<button type="button" class="sb-tool" title="Edit" aria-label="Edit" onclick="sbToolEdit(this)">'+SB_PEN_ICO+'</button>':'')
+      /* The standard Edit button (black, pencil + Edit), the same one the Basic
+         Details header shows - never a bare pencil icon. */
+      tools.innerHTML=(SB_TOOL_EDIT[p]&&!hasEdit?'<button type="button" class="lp-sb-view-edit-btn sb-tool-edit" onclick="sbToolEdit(this)">'+SB_PEN+' Edit</button>':'')
         +'<button type="button" class="sb-tool sb-tool-wide" onclick="sbToolWide(this)"></button>';
       if(host)host.appendChild(tools);
       else{const row=document.createElement('div');row.className='sb-body-tools';row.appendChild(tools);body.insertBefore(row,body.firstChild);}
@@ -1796,6 +1823,9 @@ function toggleHdrDD(id){
     panel.classList.add('open');
     const trigger=panel.previousElementSibling||panel.parentElement.querySelector('.company-sel,.user-sel');
     if(trigger){const chev=trigger.querySelector('.hdr-dd-chev');if(chev)chev.style.transform='rotate(180deg)';}
+    // The role list scrolls: open it on the role you are logged in as.
+    const cur=panel.querySelector('.role-dd-list .is-current');
+    if(cur)cur.scrollIntoView({block:'nearest'});
   }
 }
 /* ── LOGGED-IN ROLE ──
@@ -1808,9 +1838,13 @@ function setAppRole(r){
   document.querySelectorAll('.role-dd-item').forEach(b=>b.classList.toggle('is-current',b.dataset.role===r));
   closeAllHdrDD();
   renderADTPage();
-  showToast('Logged in as '+r,'info',r==='Super Admin'?'Every lifecycle step can be recorded.'
+  showToast('Logged in as '+r,'info',r==='Super Admin'?'Every lifecycle and contract step can be recorded.'
     :r==='Employee'?'You can cancel your own leave requests from their Logs.'
-    :'Only the steps '+r+' owns can be recorded.');
+    // Contract roles - what each records is pages.js CT_STAGE_OWNER.
+    :r==='Account Manager'?'You record Quotation Approved, Proposal Sent and Contract Sent on contracts.'
+    :r==='Client'?'You approve proposals and contracts, and see only client-facing log entries.'
+    :r==='Ops'?'You record Onboarding and Ready for Payroll on contracts.'
+    :'Only the steps '+r+' owns can be recorded. Contracts are view only.');
 }
 function closeAllHdrDD(){
   document.querySelectorAll('.hdr-dd-panel.open').forEach(p=>{
@@ -1845,7 +1879,7 @@ function buildInput(id,ph){
   el.innerHTML=`<div class="input-row">
     <div class="icon-btn" onclick="togglePlus('${id}')" style="position:relative"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       <div class="plus-dd" id="pdd-${id}">
-        <div class="plus-dd-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Upload File</div>
+        <div class="plus-dd-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg> Upload File</div>
         <div class="plus-dd-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Share Link</div>
         <div class="plus-dd-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Add URL</div>
       </div>
@@ -3291,6 +3325,13 @@ const directEmpData=[
   {id:5,name:'Dev Kulkarni',empId:'EMP005',dept:'Engineering',branch:'Bangalore',jobTitle:'QA Engineer',joinDate:'10 Sep 2026',desc:'Full time employee',contact:'+91 9812345670',email:'dev@testemp.com',status:'Onboarding'},
   {id:6,name:'Meera Iyer',empId:'EMP006',dept:'Design',branch:'Hyderabad',jobTitle:'UX Designer',joinDate:'15 Sep 2026',desc:'Full time employee',contact:'+91 9812345671',email:'meera@testemp.com',status:'Onboarding'},
   {id:7,name:'Karan Verma',empId:'EMP007',dept:'Engineering',branch:'Bangalore',jobTitle:'Software Engineer',joinDate:'--',desc:'Full time employee',contact:'+91 9812345672',email:'karan@testemp.com',status:'Pending'},
+  /* The three people on the timesheet (allTsData). Their Employee ID is the
+     timesheet's code, so the timesheet, leave (CLOCLO + code), attendance
+     requests and salary (AT_PAY) all join this record on one id. Department,
+     designation, branch and joining date live HERE only; salary reads them. */
+  {id:8,name:'Antar Testemp',empId:'11803',dept:'IT',branch:'Hyderabad',jobTitle:'Change Management Expert',joinDate:'17 Jan 2022',desc:'Full time employee',contact:'+91 9812345673',email:'antar.testemp@testemp.com',status:'Active'},
+  {id:9,name:'Shaun J',empId:'11755',dept:'Operations',branch:'Mumbai',jobTitle:'Payroll Associate',joinDate:'03 Apr 2023',desc:'Full time employee',contact:'+91 9812345674',email:'shaun.varghese1805@gmail.com',status:'Active'},
+  {id:10,name:'Shaun Test1',empId:'11754',dept:'Administration',branch:'Punjab',jobTitle:'Entity Administrator',joinDate:'21 Nov 2021',desc:'Full time employee',contact:'+91 9812345675',email:'shaun.test1@testemp.com',status:'Active'},
 ];
 const deWorkflowData={
   1:[
@@ -4265,7 +4306,21 @@ function ocaPageCount(){return Math.max(1,Math.ceil(ocaRows().length/OCA_PAGE_SI
    means "and above", so the last band always closes the range. */
 const PH_CATEGORIES=['Earning','Deduction','Employer Contribution','Reimbursement'];
 const PH_CALC_ON=['CTC','Basic','Gross','Net','Fixed Amount','Attendance Days'];
-const PH_METHODS=['Flat Amount','Percentage'];
+/* Calc Method, per slab. Formula hands the slab's Value to a named rule the
+   payroll engine knows (the legacy screen's Formula dropdown), for the cases a
+   flat number or a straight percentage cannot say: a figure pro-rated by days
+   present, PF capped at the statutory wage ceiling, basic net of EPF. */
+const PH_METHODS=['Flat Amount','Percentage','Formula'];
+const PH_PF_CEILING=15000;
+const PH_FORMULAS={
+  attendance:{desc:'Value × days present ÷ working days',
+    fn:function(base,v,ctx){return v*((ctx&&ctx.ratio!=null)?ctx.ratio:1);}},
+  pf_under_15000:{desc:'Value % of the base, capped at the 15,000 PF wage ceiling',
+    fn:function(base,v){return Math.min(base,PH_PF_CEILING)*v/100;}},
+  basic_after_EPF:{desc:'The base less Value % employee EPF (on up to 15,000)',
+    fn:function(base,v){return base-Math.min(base,PH_PF_CEILING)*v/100;}}
+};
+const PH_FORMULA_NAMES=Object.keys(PH_FORMULAS);
 const payheadsData=[
   {id:1,name:'Basic Salary',category:'Earning',calcOn:'CTC',status:'Active',
    createdBy:'Shaun Test1',createdAt:'02 Mar 2026 | 11:20:00 AM',
@@ -4290,12 +4345,32 @@ const payheadsData=[
    slabs:[{from:'0',to:'',value:'1.5',method:'Percentage'}],logs:[]},
   {id:7,name:'Employer PF Contribution',category:'Employer Contribution',calcOn:'Basic',status:'Active',
    createdBy:'Aman Singh',createdAt:'18 Mar 2026 | 12:10:00 PM',
-   slabs:[{from:'0',to:'',value:'12',method:'Percentage'}],logs:[]},
-  {id:8,name:'Internet Reimbursement',category:'Reimbursement',calcOn:'Fixed Amount',status:'Inactive',
+   slabs:[{from:'0',to:'',value:'12',method:'Formula',formula:'pf_under_15000'}],logs:[]},
+  {id:8,name:'Fuel, B&P',category:'Reimbursement',calcOn:'Fixed Amount',status:'Inactive',
    createdBy:'Aman Singh',createdAt:'22 Mar 2026 | 04:26:00 PM',
-   slabs:[{from:'0',to:'',value:'1500',method:'Flat Amount'}],logs:[]}
+   slabs:[{from:'0',to:'',value:'1500',method:'Flat Amount'}],logs:[]},
+  {id:9,name:'Leave Travel Allowance',category:'Earning',calcOn:'Basic',status:'Active',
+   createdBy:'Neha Sharma',createdAt:'24 Mar 2026 | 10:02:00 AM',
+   slabs:[{from:'0',to:'',value:'10',method:'Percentage'}],logs:[]},
+  {id:10,name:'Internet Allowance',category:'Earning',calcOn:'Fixed Amount',status:'Active',
+   createdBy:'Neha Sharma',createdAt:'24 Mar 2026 | 10:11:00 AM',
+   slabs:[{from:'0',to:'',value:'2000',method:'Flat Amount'}],logs:[]},
+  {id:11,name:'General Allowance',category:'Earning',calcOn:'Fixed Amount',status:'Active',
+   createdBy:'Neha Sharma',createdAt:'24 Mar 2026 | 10:20:00 AM',
+   slabs:[{from:'0',to:'',value:'0',method:'Flat Amount'}],logs:[]},
+  {id:12,name:'Int Reimbursement',category:'Deduction',calcOn:'Fixed Amount',status:'Active',
+   createdBy:'Aman Singh',createdAt:'26 Mar 2026 | 02:40:00 PM',
+   slabs:[{from:'0',to:'',value:'0',method:'Flat Amount'}],logs:[]},
+  {id:13,name:'Labour Welfare Fund',category:'Deduction',calcOn:'Gross',status:'Active',
+   createdBy:'Aman Singh',createdAt:'26 Mar 2026 | 02:52:00 PM',
+   slabs:[{from:'0',to:'7500',value:'0',method:'Flat Amount'},
+          {from:'7500',to:'',value:'5',method:'Flat Amount'}],logs:[]},
+  {id:14,name:'ESI',category:'Deduction',calcOn:'Gross',status:'Active',
+   createdBy:'Aman Singh',createdAt:'27 Mar 2026 | 11:05:00 AM',
+   slabs:[{from:'0',to:'21000',value:'0.75',method:'Percentage'},
+          {from:'21000',to:'',value:'0',method:'Flat Amount'}],logs:[]}
 ];
-let payheadNextId=9;
+let payheadNextId=15;
 let phModalOpen=false;   // creation is a popup, like every other create form
 let phSelectedId=null,phTab='basic-details';
 let phCategoryFilter='',phStatusFilter='';
@@ -4310,6 +4385,7 @@ function phRuleText(p){
   if(!p||!p.slabs||!p.slabs.length)return '—';
   if(p.slabs.length===1){
     const s=p.slabs[0];
+    if(s.method==='Formula')return 'Formula '+(s.formula||'—')+' ('+s.value+')';
     return s.method==='Percentage'?s.value+'% of '+p.calcOn:'Flat '+s.value;
   }
   return p.slabs.length+' slabs on '+p.calcOn;
@@ -5732,9 +5808,9 @@ function tsFmtRange(){
 
 // ── ALL TIMESHEET DATA & ACTIONS ──
 const allTsData=[
-  {id:1,empId:'11803',name:'Antar Testemp',country:'-',empStatus:'Active',tsStatus:'Unfilled',role:'Employer of Record',initials:'AT'},
-  {id:2,empId:'11755',name:'Shaun J',country:'-',empStatus:'Active',tsStatus:'Unfilled',role:'Direct Employee',initials:'SJ'},
-  {id:3,empId:'11754',name:'Shaun Test1',country:'-',empStatus:'Active',tsStatus:'Unfilled',role:'Entity Super Admin',initials:'ST'}
+  {id:1,empId:'11803',name:'Antar Testemp',country:'India',empStatus:'Active',tsStatus:'Unfilled',role:'Employer of Record',initials:'AT'},
+  {id:2,empId:'11755',name:'Shaun J',country:'India',empStatus:'Active',tsStatus:'Unfilled',role:'Direct Employee',initials:'SJ'},
+  {id:3,empId:'11754',name:'Shaun Test1',country:'India',empStatus:'Active',tsStatus:'Unfilled',role:'Entity Super Admin',initials:'ST'}
 ];
 /* ── All Timesheet: the row's detail panel ────────────────────────────────
    Two tabs, because a row on this page raises exactly two questions about the
@@ -5770,21 +5846,24 @@ const atSheetsData={
 };
 // Newest first, and capped at six by atPayslips() — the panel says so in words
 // rather than quietly truncating a list the user thinks is complete.
+/* Payroll history for 2026. A payslip on file makes that month Approved on
+   Salary Calculation (atSalRec), so the month picker shows it green and opens
+   the slip. November is the month being worked on, so nobody has one yet.
+     11803 Antar Testemp  Jan–Oct  (joined 2022, every month paid)
+     11755 Shaun J        Jan–Aug  (Sep and Oct still open — the run the
+                                    end-to-end walk calculates and approves)
+     11754 Shaun Test1    Jan–Oct
+     EMP006 Meera Iyer    Sep–Oct  (joined 15 Sep 2026) */
+function atSlipSeed(months,kb){
+  return months.slice().reverse().map(function(m,i){
+    return {name:'Payslip_'+m+'_2026.pdf',size:(kb+months.length-1-i*1)+' KB',month:m+'-2026'};
+  });
+}
 const atPayslipsData={
-  '11755':[
-    {name:'Payslip_Aug_2026.pdf',size:'186 KB',month:'Aug-2026'},
-    {name:'Payslip_Jul_2026.pdf',size:'184 KB',month:'Jul-2026'},
-    {name:'Payslip_Jun_2026.pdf',size:'181 KB',month:'Jun-2026'},
-    {name:'Payslip_May_2026.pdf',size:'180 KB',month:'May-2026'},
-    {name:'Payslip_Apr_2026.pdf',size:'179 KB',month:'Apr-2026'},
-    {name:'Payslip_Mar_2026.pdf',size:'177 KB',month:'Mar-2026'},
-    {name:'Payslip_Feb_2026.pdf',size:'176 KB',month:'Feb-2026'}
-  ],
-  '11754':[
-    {name:'Payslip_Aug_2026.pdf',size:'192 KB',month:'Aug-2026'},
-    {name:'Payslip_Jul_2026.pdf',size:'190 KB',month:'Jul-2026'},
-    {name:'Payslip_Jun_2026.pdf',size:'188 KB',month:'Jun-2026'}
-  ]
+  '11803':atSlipSeed(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'],168),
+  '11755':atSlipSeed(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'],176),
+  '11754':atSlipSeed(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'],184),
+  'EMP006':atSlipSeed(['Sep','Oct'],214)
 };
 const AT_PAYSLIP_LIMIT=6;
 function atEmp(id){return allTsData.find(function(e){return e.empId===id;})||null;}
@@ -5793,7 +5872,7 @@ function atPayslips(id){return (atPayslipsData[id]||[]).slice(0,AT_PAYSLIP_LIMIT
 
 let atViewedEmp=null;
 function atViewCalendar(empId,name,initials,role){
-  atViewedEmp={name:name,initials:initials,role:role||'Employee'};
+  atViewedEmp={empId:empId,name:name,initials:initials,role:role||'Employee'};
   tsSelectedDay=null;
   tsMpOpen=false;
   page='at-timesheet-view';

@@ -74,7 +74,7 @@ function hdocPrefillVal(src,e){
     return s.indexOf('contract')>=0?'Contract':s.indexOf('part')>=0?'Part Time':s.indexOf('intern')>=0?'Intern':s.indexOf('full')>=0?'Full Time':'';}
   if(src==='annualPay'){
     const p=typeof AT_PAY!=='undefined'&&AT_PAY[e.empId];if(!p)return '';
-    return String(12*(p.basic+p.earnings.reduce(function(s,x){return s+(x.amt||0);},0)));
+    return String(12*atPayGross(e.empId));
   }
   return e[src]||'';
 }

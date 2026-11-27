@@ -1,0 +1,138 @@
+/* ══ VENDORS (js/vendors.js) ════════════════════════════════════════════════
+   The page is the standard listing + detail panel (lp-*, .ax-table, sbHero,
+   lpLogsView, wfTimelineHTML), the Add form is the event form's sectioned
+   card under the contract wizard's stepper (.ci-stepper). Only what those do
+   not cover is here: the phone, duration and unit controls, the attachment
+   rows, the skill picker and the import check. */
+
+/* Listing */
+.lp-page .vn-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:150px}
+.lp-page .vn-top .lp-filter-bar .lp-filter-bar-row .cs-wrap{width:116px;min-width:116px}
+.vn-table .ax-c-trunc{white-space:nowrap;max-width:240px}
+.vn-table td .lp-status-badge{white-space:nowrap}
+.lp-table-card:has(>.vn-table){overflow-x:auto;overscroll-behavior-x:contain}
+/* Green Channel is the one exception worth colour: the ok tone, as text. */
+.vn-gc-txt{color:var(--st-ok-fg);font-weight:600}
+
+/* Add Vendor: stepper above the card, a short line under each step title */
+/* The stepper is the card's first row, so the form is one card, not two. */
+.vn-steps{padding:16px 22px;border-bottom:1px solid #f1f3f5}
+.vn-steps .ci-stepper{margin:0;border:0;padding:0;background:none;box-shadow:none}
+.vn-steps .ci-step-lbl{white-space:nowrap}
+.vn-form-card{padding:0;overflow:visible;margin-bottom:18px}
+.vn-sec-sub{margin:-8px 0 16px;font-size:12.5px;color:var(--gray)}
+.ax-sb-edit .vn-sec-sub{display:none}
+.vn-step-of{font-size:12px;color:var(--gray);align-self:center;margin-right:4px}
+
+/* Country code + number, amount + currency: one control, two parts */
+.vn-phone{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:start}
+.vn-phone.vn-sal{grid-template-columns:minmax(0,1fr) 110px}
+.vn-same{margin-top:8px}
+.exp-dim .vn-phone .cs-trigger{pointer-events:none;opacity:.45}
+
+/* A number with its unit on the box (Years, Months, Days) */
+.vn-dur{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* The app's .input-suffix (main.css, sized in form-system.css). It caps at
+   240px for a lone value; here it fills its column. Typed, not nudged, so no
+   spinner under the unit. */
+.vn-dur .input-suffix,.input-suffix.vn-num{max-width:none}
+.vn-dur .input-suffix input,.vn-num input{-moz-appearance:textfield;appearance:textfield}
+.vn-dur .input-suffix input::-webkit-outer-spin-button,.vn-dur .input-suffix input::-webkit-inner-spin-button,.vn-num input::-webkit-outer-spin-button,.vn-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+.vn-checks{display:flex;flex-wrap:wrap;gap:8px 22px;min-height:42px;align-items:center}
+.vn-pw .ep-form-input:disabled{font-family:inherit;letter-spacing:.01em}
+.vn-lang-hint{margin-top:26px;line-height:1.5}
+
+/* Attachments: the asked-for three, then any added */
+.vn-files{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-card);background:#fff;overflow:hidden}
+.vn-file-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #f1f3f5;min-height:60px}
+.vn-file-row:last-child{border-bottom:0}
+.vn-file-meta{flex:1;min-width:0}
+.vn-file-name{font-size:13px;font-weight:600;color:var(--navy)}
+.vn-file-sub{font-size:11.5px;color:var(--gray);margin-top:2px}
+.vn-file-act{display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:0}
+.vn-file-row.is-extra .vn-file-in{flex:1;min-width:0}
+.vn-file-type{width:190px;flex-shrink:0}
+.vn-file-chip{display:inline-flex;align-items:center;gap:6px;max-width:220px;height:28px;padding:0 10px;border:1px solid var(--border);
+  border-radius:var(--r-control);background:var(--light);font-size:12px;color:var(--navy)}
+.vn-file-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn-file-chip svg{flex-shrink:0;color:var(--gray)}
+.vn-up{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.vn-up-ico svg{width:14px;height:14px;display:block}
+.vn-add-more{margin-top:12px;display:inline-flex;align-items:center;gap:6px;align-self:flex-start}
+
+/* Skills: pick, say how long, Add - then the table */
+.vn-skill-add{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin-bottom:14px}
+.vn-skill-add .ep-form-label{min-height:18px}
+.vn-skill-add .ep-form-group{margin:0}
+.vn-skill-btn{height:42px}
+.vn-skills td.vn-skill-x{width:1%;text-align:right}
+.lp-isb-body .vn-skill-add{grid-template-columns:1fr 1fr}
+.lp-isb-body .vn-skill-btn{grid-column:1 / -1;justify-self:start;height:34px}
+
+/* Import */
+.vn-csv-cols{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.vn-csv-col{font-size:11.5px;color:#334155;background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:3px 8px}
+.vn-csv-col.is-req{background:#fff;border-color:#cbd5e1;font-weight:500}
+.vn-dl{display:inline-flex;align-items:center;gap:6px;align-self:flex-start}
+.vn-imp-file{margin-bottom:12px}
+.vn-imp-file .ax-img-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.vn-imp-sum{font-size:12.5px;color:var(--navy);margin-bottom:10px}
+.vn-ok{color:var(--st-ok-fg);font-weight:600}
+.vn-bad{color:var(--st-bad-fg)}
+.vn-imp-wrap{max-height:320px;overflow:auto}
+.ax-hist .vn-imp-res{white-space:normal;min-width:220px}
+
+@media (max-width:760px){
+  .vn-phone{grid-template-columns:120px minmax(0,1fr)}
+  .vn-skill-add{grid-template-columns:1fr}
+  .vn-file-row.is-extra{flex-wrap:wrap}
+  .vn-file-type{width:100%}
+}
+
+/* Panel: Verification (the old Status tab) - one row per check, state on the right */
+.vn-sec-h{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gray);margin:18px 0 8px}
+.vn-sec-h:first-of-type{margin-top:0}
+.vn-chks{border:1px solid var(--border);border-radius:var(--r-card);background:#fff;overflow:hidden}
+.vn-chk{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #f1f3f5;min-height:54px}
+.vn-chk:last-child{border-bottom:0}
+.vn-chk-txt{flex:1;min-width:0}
+.vn-chk-l{font-size:13px;font-weight:600;color:var(--navy)}
+.vn-chk-s{font-size:11.5px;color:var(--gray);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn-chk-r{display:flex;align-items:center;gap:8px;flex-shrink:0;font-size:12.5px}
+.vn-code{font-weight:600;color:var(--navy);letter-spacing:.02em}
+.vn-none{color:var(--gray)}
+.vn-bp-in{width:140px;height:28px;padding:0 10px;font-size:12.5px}
+.vn-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;margin-left:6px;border-radius:999px;font-size:10.5px;font-weight:600;
+  background:var(--st-ok-bg);color:var(--st-ok-fg);border:1px solid var(--st-ok-bd);vertical-align:middle}
+.vn-skills td.vn-skill-x{white-space:nowrap}
+.vn-skills td.vn-skill-x .btn-sm{margin-right:6px}
+
+/* Bank accounts */
+.vn-bank-form{border:1px solid var(--border);border-radius:var(--r-card);padding:16px;margin-bottom:14px;background:#fff}
+.vn-banks{display:flex;flex-direction:column;gap:10px}
+.vn-bank{border:1px solid var(--border);border-radius:var(--r-card);padding:14px 16px;background:#fff}
+.vn-bank.is-primary{border-color:#cbd5e1;box-shadow:inset 3px 0 0 var(--navy)}
+.vn-bank-top{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--navy);margin-bottom:10px}
+.vn-bank-act{margin-left:auto;display:flex;align-items:center;gap:8px}
+.vn-bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:12.5px;color:var(--navy)}
+.vn-bank-grid span{display:block;font-size:11px;color:var(--gray);margin-bottom:2px}
+.vn-bank-grid .is-wide{grid-column:1 / -1}
+.vn-bank-by{font-size:11px;color:var(--gray);margin-top:10px}
+
+/* Calls */
+.vn-call{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px;border:1px solid var(--border);border-radius:var(--r-card);background:#fff}
+.vn-call-ava{width:52px;height:52px;border-radius:50%;background:var(--light);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:600;color:var(--navy)}
+.vn-call-name{font-size:14px;font-weight:600;color:var(--navy);margin-top:4px}
+.vn-call-num{font-size:12.5px;color:var(--gray)}
+.vn-call-from{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0 6px;font-size:12px;color:var(--gray)}
+.vn-call-line{font-variant-numeric:tabular-nums}
+.vn-call-btn{display:inline-flex;align-items:center;gap:6px;min-width:120px;justify-content:center}
+.vn-call-btn svg{width:14px;height:14px}
+.vn-gap{margin-top:20px}
+
+/* Events: pick, Send */
+.vn-send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.vn-send .ep-form-group{margin:0}
+.vn-send-btn{height:42px;margin-top:22px}

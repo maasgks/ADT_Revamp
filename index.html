@@ -9,8 +9,8 @@
 
 <link rel="stylesheet" href="css/fonts.css?v=20261106f">
 <link rel="stylesheet" href="css/cost-calc.css?v=20261106f">
-<link rel="stylesheet" href="css/main.css?v=20261117d">
-<link rel="stylesheet" href="css/leaves.css?v=20261106f">
+<link rel="stylesheet" href="css/main.css?v=20261127e">
+<link rel="stylesheet" href="css/leaves.css?v=20261127f">
 <link rel="stylesheet" href="css/dashboard-multiview.css?v=20261106f">
 <!-- Loaded last: the button system is authoritative over every legacy button rule. -->
 <link rel="stylesheet" href="css/buttons.css?v=20261117a">
@@ -56,6 +56,10 @@
 <link rel="stylesheet" href="css/rbac-workspaces.css?v=20261106f">
 <!-- Governance → Events and Email Templates: event form sections, email editor, mail preview. -->
 <link rel="stylesheet" href="css/events.css?v=20261110e">
+<!-- Workforce → Vendors: phone / duration controls, attachments, skills, import. After events.css. -->
+<link rel="stylesheet" href="css/vendors.css?v=20261127g">
+<!-- Workforce → Skills (js/skills.js). After vendors.css: reuses its import and checkbox rules. -->
+<link rel="stylesheet" href="css/skills.css?v=20261127b">
 <!-- Employee lifecycle: log blocks, document picker, Asset / IT sections,
      the dashboard tracker and Requested Docs. After leaves.css, whose shared
      row-menu rules it extends. -->
@@ -70,6 +74,8 @@
 <link rel="stylesheet" href="css/apply-application.css?v=20261106f">
 <link rel="stylesheet" href="css/at-salary.css?v=20261106f">
 <link rel="stylesheet" href="css/at-requests.css?v=20261106f">
+<!-- Salary Calculation page, Employees pay structure, Payheads slab cards. After at-salary.css. -->
+<link rel="stylesheet" href="css/payroll.css?v=20261124k">
 <!-- Timesheet month grid, "soft tiles" redesign. Remove this line to restore
      the original grid design (main.css / day-status.css are unchanged). -->
 <link rel="stylesheet" href="css/timesheet-calendar.css?v=20261106f">
@@ -78,7 +84,7 @@
 <link rel="stylesheet" href="css/ts-billing.css?v=20261106f">
 <!-- LAST: settles control height and button shape across every creation form,
      popup and page alike. Must win over the per-screen sheets above. -->
-<link rel="stylesheet" href="css/form-system.css?v=20261106f">
+<link rel="stylesheet" href="css/form-system.css?v=20261127a">
 <!-- Small screens (tablet / phone). Last, so it only ever narrows the rules above. -->
 <link rel="stylesheet" href="css/responsive.css?v=20261106f">
 <!-- No bold text in listing rows; loaded last so it wins over per-cell weights. -->
@@ -133,6 +139,9 @@
            it on the Holidays page and hides it everywhere else. -->
       <!-- Expenses: Export Filtered, same slot and treatment (renderer.js). -->
       <button class="tb-opt-hol" id="tb-exp-export-btn" style="display:none" onclick="expExport()" title="Export the filtered expenses as CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export Filtered</button>
+      <!-- Vendors: Import from CSV, same slot and treatment (renderer.js). -->
+      <button class="tb-opt-hol" id="tb-vn-import-btn" style="display:none" onclick="vnImportStart()" title="Add vendors from a CSV file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg> Import</button>
+      <button class="tb-opt-hol" id="tb-sk-import-btn" style="display:none" onclick="skImportStart()" title="Add categories from a CSV file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg> Import</button>
       <button class="tb-opt-hol" id="tb-opt-hol-btn" style="display:none" onclick="openOptionalHolidays()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="16" r="1.6" fill="currentColor" stroke="none"/></svg> Calendar</button>
     </div>
     <div class="topbar-right" style="position:relative">
@@ -145,14 +154,26 @@
           <svg class="hdr-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="hdr-dd-panel hdr-dd-panel-right role-dd" id="role-dd">
-          <div class="role-dd-head">Logged in as</div>
+          <!-- Sticky title; the list under it scrolls (main.css .role-dd-list).
+               Contract roles first: each records only the contract logs it
+               owns - pages.js CT_STAGE_OWNER. -->
+          <div class="role-dd-head role-dd-title">Logged in as</div>
+          <div class="role-dd-list">
+          <div class="role-dd-head">Contracts</div>
+          <button class="hdr-dd-item role-dd-item" data-role="Account Manager" onclick="setAppRole('Account Manager')">Account Manager<span>Quotation, Proposal Sent, Contract Sent</span></button>
+          <button class="hdr-dd-item role-dd-item" data-role="Client" onclick="setAppRole('Client')">Client (Employer Admin)<span>Proposal Approved, Contract Approved</span></button>
+          <button class="hdr-dd-item role-dd-item" data-role="Ops" onclick="setAppRole('Ops')">Ops Team<span>Onboarding, Ready for Payroll</span></button>
+          <div class="role-dd-head">Admin</div>
           <button class="hdr-dd-item role-dd-item is-current" data-role="Super Admin" onclick="setAppRole('Super Admin')">Super Admin<span>Every step</span></button>
+          <!-- Employee lifecycle roles; Compliance and Finance see contracts view-only. -->
+          <div class="role-dd-head">Employee lifecycle</div>
           <button class="hdr-dd-item role-dd-item" data-role="HR" onclick="setAppRole('HR')">HR<span>HR, HR / IT, HR / Finance steps</span></button>
           <button class="hdr-dd-item role-dd-item" data-role="Compliance" onclick="setAppRole('Compliance')">Compliance<span>Verification, rejection, clearance</span></button>
           <button class="hdr-dd-item role-dd-item" data-role="IT" onclick="setAppRole('IT')">IT<span>Admin Access steps</span></button>
           <button class="hdr-dd-item role-dd-item" data-role="Finance" onclick="setAppRole('Finance')">Finance<span>F&amp;F Settlement</span></button>
           <button class="hdr-dd-item role-dd-item" data-role="Reporting Manager" onclick="setAppRole('Reporting Manager')">Reporting Manager<span>KT / Handover</span></button>
           <button class="hdr-dd-item role-dd-item" data-role="Employee" onclick="setAppRole('Employee')">Employee<span>Own leave: cancel</span></button>
+          </div>
         </div>
       </div>
       <button class="tb-icon" onclick="openSearch()" title="Search (Ctrl+K)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
@@ -2268,15 +2289,15 @@
 <script src="js/contract-types.js?v=20261106f"></script>
 <!-- Ding toasts (MIT). Loads before core.js, whose showToast() drives it. -->
 <script src="vendor/ding/ding.js?v=0.0.7"></script>
-<script src="js/core.js?v=20261117b"></script>
-<script src="js/logs-view.js?v=20261106f"></script>
+<script src="js/core.js?v=20261127g"></script>
+<script src="js/logs-view.js?v=20261127e"></script>
 <script src="js/form-page.js?v=20261106f"></script>
 <script src="js/workflow-plan.js?v=20261106f"></script>
-<script src="js/contract-events.js?v=20261106f"></script>
+<script src="js/contract-events.js?v=20261127c"></script>
 <!-- After core.js: it registers its log tones into SB_STATUS_TONE and settles
      every employee onto its log at parse time. Before pages.js, which renders
      both employee Logs tabs through renderEmpLogsTab(). -->
-<script src="js/employee-lifecycle.js?v=20261106f"></script>
+<script src="js/employee-lifecycle.js?v=20261127a"></script>
 <script src="js/announcements.js?v=20261106f"></script>
 <!-- Governance → Announcements: the admin module that writes what the dashboard
      panel above reads. Before history.js, which wraps its save. -->
@@ -2307,10 +2328,10 @@
 <script src="js/leaves-holidays.js?v=20261106f"></script>
 <!-- Reads csAtt (the shift and its grace) and the entity holiday calendar. -->
 <script src="js/day-status.js?v=20261106f"></script>
-<script src="js/pages.js?v=20261117a"></script>
+<script src="js/pages.js?v=20261127f"></script>
 <!-- All Timesheet Salary tab + payslip. Reads atPeriod/atEmp (pages.js, core.js)
      and payheadsData for the PF / PT slabs. -->
-<script src="js/at-salary.js?v=20261106f"></script>
+<script src="js/at-salary.js?v=20261124j"></script>
 <!-- All Timesheet Requests tab. Reads arRequests (attendance-request.js) and
      tsChangeLog (core.js). -->
 <script src="js/at-requests.js?v=20261117a"></script>
@@ -2325,14 +2346,16 @@
 <!-- Pay Run and Create Invoice forms. After pages.js (customSelect, apCD,
      lpLanded) and before renderer.js, whose listings read their open flags. -->
 <script src="js/pay-create.js?v=20261106f"></script>
-<script src="js/cs-agreements.js?v=20261106f"></script>
+<script src="js/cs-agreements.js?v=20261127a"></script>
 <script src="js/cs-roles.js?v=20261106f"></script>
 <script src="js/esign.js?v=20261106f"></script>
 <script src="js/esign-settings.js?v=20261106f"></script>
 <script src="js/admin-access.js?v=20261106f"></script>
-<script src="js/hr-docs.js?v=20261106f"></script>
+<script src="js/hr-docs.js?v=20261124a"></script>
 <script src="js/expenses.js?v=20261106f"></script>
 <script src="js/capping-limit.js?v=20261106f"></script>
+<!-- Pay structures (AT_PAY, from at-salary.js) per employee; uses the ax* helpers. -->
+<script src="js/pay-structure.js?v=20261124b"></script>
 <script src="js/rbac-templates.js?v=20261106f"></script>
 <!-- After rbac-templates.js: a team names the template it applies. -->
 <script src="js/rbac-workspaces.js?v=20261106f"></script>
@@ -2340,9 +2363,15 @@
 <script src="js/email-templates.js?v=20261110a"></script>
 <script src="js/event-categories.js?v=20261110b"></script>
 <script src="js/events.js?v=20261110e"></script>
-<script src="js/row-logs.js?v=20261106f"></script>
-<script src="js/row-logs-modules.js?v=20261110d"></script>
-<script src="js/renderer.js?v=20261110d"></script>
+<!-- Vendors: uses the ax* helpers, ciStepper / ciRadio and apMS. -->
+<script src="js/vendors.js?v=20261127h"></script>
+<!-- Skills: after vendors.js (vendor counts, CSV helpers) and event-categories.js (EC_ICO). -->
+<script src="js/skills.js?v=20261127b"></script>
+<!-- Logistic Partners: after skills.js (shared form and listing helpers). -->
+<script src="js/logistic-bp.js?v=20261127a"></script>
+<script src="js/row-logs.js?v=20261127a"></script>
+<script src="js/row-logs-modules.js?v=20261127c"></script>
+<script src="js/renderer.js?v=20261127c"></script>
 <!-- After renderer.js: it enhances what the renderer paints, and needs the
      page data arrays and open*Sidebar handlers to already exist. -->
 <script src="js/quick-actions.js?v=20261106f"></script>
@@ -2352,7 +2381,7 @@
 <!-- Also layout-only: moves the detail panel's active-tab box between tabs. -->
 <script src="js/tab-slide.js?v=20261106f"></script>
 <!-- History tab: wraps the save functions above to record field changes. Last. -->
-<script src="js/history.js?v=20261106f"></script>
+<script src="js/history.js?v=20261127b"></script>
 <!-- Sign in: the first view, and Sign Out in the profile menu. -->
 <script src="js/login.js?v=20261106f"></script>
 <script>

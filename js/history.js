@@ -142,6 +142,16 @@ window.sbHistoryHTML=function(rec){
 // ── What is watched ──
 watch('saveDeEdit',function(){return directEmpData.find(function(e){return e.id===deSelectedId;});});
 watch('saveGeEdit',function(){return globalEmpData.find(function(e){return e.id===geSelectedId;});});
+// The pay structure (Employees → Salary Details): one row per line that changed.
+watch('psSave',function(){return psEdit?psRec(psEdit.empId).rec:null;},{state:function(e){
+  const p=AT_PAY[e.empId];if(!p)return {'Pay Structure':'Not set up'};
+  const o={'Pay Structure':'Set up','Basic Salary':'INR '+atMoney0(p.basic)};
+  p.earnings.concat(p.deductions).forEach(function(l){
+    const ph=phById(l.ph);if(!ph)return;
+    o[ph.name]=atLineRuled(l)?'As per rule ('+phRuleText(ph)+')':'INR '+atMoney0(l.amt);
+  });
+  return o;
+}});
 // The shared panel edit form (Teams, Payments, Contracts, Compliance, Rates & Rules, Templates, generic rows).
 watch('sbSaveEdit',function(key){
   if(!sbEditing||sbEditing.key!==key)return null;
@@ -169,6 +179,15 @@ watch('rbSaveEdit',function(){return rbEditing?rbRec(rbSelectedId):null;},{state
 watch('wsSaveEdit',function(){return wsEditing?wsRec(wsSelectedId):null;},{labels:function(){return {name:'Workspace Name',module:'Module',email:'Contact Email',desc:'Description'};}});
 watch('etSaveEdit',function(){return etEditing?etRec(etSelectedId):null;},{state:function(t){
   return {'Template Name':t.name,'Template For':t.aud,'Process Type':t.process,'Service Group':t.service,'Template Type':t.type,'Subject':t.subject,'Template Content':etText(t.content)};
+}});
+watch('vnSaveEdit',function(){return vnEditing?vnRec(vnSelectedId):null;},{state:function(r){
+  return {'Category':r.cat,'Sales Order Type':r.process,'First Name':r.first,'Last Name':r.last,'Email':r.email,'Alternate Email':r.altEmail,
+    'Mobile':vnPhone(r.dial,r.mobile),'Alternate Mobile':vnPhone(r.altDial,r.altMobile),'WhatsApp':vnPhone(r.waDial,r.wa),'WhatsApp Group':r.waGroup,
+    'Service Profile':(r.svc||[]).join(', '),'Experience Area':r.area,'Address':vnAddress(r),'LinkedIn':r.hasLi==='Yes'?r.li:'No',
+    'Technology':r.tech,'Vertical':r.vertical,'Market':r.market,'Skype ID':r.skype,'Vendor Profile':r.profile,'Green Channel':r.green,
+    'Valid Until':r.validTo,'PAN':r.pan,'Nationality':r.nationality,'Passport':r.hasPass==='Yes'?r.passNo+(r.passExp?' (expires '+r.passExp+')':''):'No','Visa':r.visa,'Visa Status':r.visaStatus,
+    'Current Company':r.company,'Position':r.position,'Total Experience':vnDur(r.expY,r.expM),'Relevant Experience':vnDur(r.relY,r.relM),
+    'Current Location':r.location,'Notice Period':r.notice,'Current Salary (CTC)':vnMoney(r),'Interested in Working Abroad':r.abroad,'Languages':vnLangText(r)};
 }});
 watch('evSaveEdit',function(){return evEditing?evRec(evSelectedId):null;},{state:function(e){
   const t=evTemplate(e);

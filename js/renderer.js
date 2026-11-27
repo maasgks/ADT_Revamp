@@ -60,12 +60,20 @@ function renderPageContent(target){
   if(page==='all-leaves'){el.innerHTML=buildAllLeavesHTML();return;}
   if(page==='leave-policy-edit'){el.innerHTML=buildEditLeavePolicyHTML();return;}
   if(page==='payheads'){el.innerHTML=buildPayheadsPageHTML();return;}
+  if(page==='salary-calc'){el.innerHTML=buildSalaryCalcHTML();return;}
   if(page==='holidays'){el.innerHTML=buildHolidaysPageHTML();return;}
   if(page==='asset-allocation'){el.innerHTML=buildAssetAllocationHTML();return;}
   if(page==='it-access'){el.innerHTML=buildItAccessHTML();return;}
   if(page==='hr-docs'){el.innerHTML=buildHrDocsHTML();return;}
   if(page==='expenses'){el.innerHTML=buildExpensesHTML();return;}
   if(page==='capping-limit'){el.innerHTML=buildCappingLimitHTML();return;}
+  if(page==='vendors'){el.innerHTML=buildVendorsHTML();return;}
+  if(page==='logistic-bp'){el.innerHTML=buildLogisticBpHTML();return;}
+  if(page==='skills'){el.innerHTML=buildSkillsHTML();return;}
+  if(page==='skill-sets'){el.innerHTML=buildSkillSetsHTML();return;}
+  if(page==='skill-main-categories'){el.innerHTML=buildSkillMainCategoriesHTML();return;}
+  if(page==='skill-sub-categories'){el.innerHTML=buildSkillSubCategoriesHTML();return;}
+  if(page==='skill-grand-categories'){el.innerHTML=buildSkillGrandCategoriesHTML();return;}
   if(page==='rbac-templates'){el.innerHTML=buildRbacTemplatesHTML();return;}
   if(page==='rbac-workspaces'){el.innerHTML=buildRbacWorkspacesHTML();return;}
   if(page==='events'){el.innerHTML=buildEventsHTML();return;}
@@ -241,11 +249,11 @@ function renderADTPage(){
   // Show/hide + button in topbar based on current page
   const addBtn=document.getElementById('tb-page-add-btn');
   if(addBtn){
-    const noAddPages=['dashboard','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
+    const noAddPages=['dashboard','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','salary-calc','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
     const show=!noAddPages.includes(page);
     addBtn.style.display=show?'':'none';
     if(show){
-      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'rbac-templates':()=>startAddRb(),'rbac-workspaces':()=>startAddWs(),'events':()=>startAddEv(),'event-categories':()=>ecStartAdd('cat'),'event-sub-categories':()=>ecStartAdd('sub'),'email-templates':()=>startAddEt()};
+      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'vendors':()=>startAddVn(),'logistic-bp':()=>startAddLbp(),'skills':()=>startAddSk(),'skill-sets':()=>startAddSs(),'skill-main-categories':()=>skTxStartAdd('main'),'skill-sub-categories':()=>skTxStartAdd('sub'),'skill-grand-categories':()=>skTxStartAdd('grand'),'rbac-templates':()=>startAddRb(),'rbac-workspaces':()=>startAddWs(),'events':()=>startAddEv(),'event-categories':()=>ecStartAdd('cat'),'event-sub-categories':()=>ecStartAdd('sub'),'email-templates':()=>startAddEt()};
       addBtn.onclick=specialHandlers[page]||(()=>addListingItem(page));
     }
   }
@@ -263,6 +271,13 @@ function renderADTPage(){
   if(ohBtn)ohBtn.style.display=page==='holidays'?'':'none';
   const expBtn=document.getElementById('tb-exp-export-btn');
   if(expBtn)expBtn.style.display=page==='expenses'?'':'none';
+  const vnImpBtn=document.getElementById('tb-vn-import-btn');
+  if(vnImpBtn)vnImpBtn.style.display=page==='vendors'&&!vnModalOpen&&!vnImportOpen?'':'none';
+  /* Skills: Sub and Grand Sub Category import from CSV (js/skills.js). */
+  const skImpBtn=document.getElementById('tb-sk-import-btn');
+  if(skImpBtn){const k=page==='skill-sub-categories'?'sub':page==='skill-grand-categories'?'grand':'';
+    skImpBtn.style.display=k&&!skTxState[k].modal&&!skTxState[k].imp?'':'none';
+    if(k)skImpBtn.title='Add '+SK_TX[k].many+' from a CSV file';}
   /* The sidebar depends on the page, the collapse state and which dropdown is
      open - none of which a filter can touch. Rebuilding it on every repaint was
      the other half of the page-reload feeling, so it is rebuilt only when one of

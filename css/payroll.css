@@ -1,0 +1,401 @@
+/* ══ PAYROLL: SALARY CALCULATION · PAY STRUCTURE · PAYHEAD SLABS ════════
+   Styles for js/at-salary.js (the salary-calc page and the All Timesheet
+   Salary summary), js/pay-structure.js (Employees → Salary Details) and the
+   Payheads slab cards in
+   js/pages.js. Cards, facts, books and the net bar are .atsal-* from
+   css/at-salary.css; buttons, inputs, pills and popups are the shared ones.
+   Only what these screens add is here. Load after at-salary.css. */
+
+/* ── Get Salary on an employee's timesheet ── */
+.ts-back-bar--split{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ts-sal-cta{display:flex;align-items:center;gap:12px;padding-right:12px;margin-right:2px;border-right:1px solid var(--border)}
+.ts-sal-state{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--gray);font-weight:500}
+
+/* ── Salary Calculation page ── */
+.sc-page{display:flex;flex-direction:column;gap:16px;padding-bottom:8px}
+.sc-page .ts-back-bar{margin-bottom:0}
+.sc-head{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:16px 20px;background:#fff;border:1px solid var(--border);border-radius:var(--r-card,14px)}
+.sc-who{display:flex;align-items:center;gap:12px;min-width:0}
+.sc-name{font-size:16px;font-weight:700;color:var(--navy);line-height:1.25}
+.sc-meta{font-size:12px;color:var(--gray);margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sc-meta .sb-dot{color:#cbd5e1}
+.sc-head-r{display:flex;align-items:center;gap:12px}
+.sc-month{display:inline-flex;align-items:center;height:34px;border:1px solid var(--border);border-radius:var(--r-control);background:#fff;overflow:hidden}
+.sc-month-btn{
+  width:32px;height:100%;border:0;background:none;color:var(--navy);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;transition:background .11s}
+.sc-month-btn:hover:not(:disabled){background:#f1f3f5}
+.sc-month-btn:disabled{color:#cbd5e1;cursor:not-allowed}
+.sc-month-lbl{
+  min-width:86px;text-align:center;font-size:12.5px;font-weight:600;color:var(--navy);
+  border-left:1px solid var(--border);border-right:1px solid var(--border);line-height:32px}
+
+/* Where the month stands: three steps, done ones ticked, the next one inked. */
+.sc-steps{display:flex;list-style:none;margin:0;padding:0;gap:0;counter-reset:none}
+.sc-steps li{
+  flex:1;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;color:#94a3b8;
+  padding:0 12px 0 0;position:relative}
+.sc-steps li:not(:last-child)::after{content:'';flex:1;height:1px;background:var(--border);margin-left:4px}
+.sc-steps li.is-done:not(:last-child)::after{background:var(--navy)}
+.sc-step-dot{
+  width:24px;height:24px;flex-shrink:0;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#94a3b8}
+.sc-step-dot svg{width:12px;height:12px}
+.sc-steps li.is-done{color:var(--navy)}
+.sc-steps li.is-done .sc-step-dot{background:var(--navy);border-color:var(--navy);color:#fff}
+.sc-steps li.is-current{color:var(--navy)}
+.sc-steps li.is-current .sc-step-dot{border-color:var(--navy);color:var(--navy)}
+
+.sc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
+.sc-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sc-page .atsal-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* The action bar stays on screen while the figures are reviewed above it. */
+.sc-bar{
+  position:sticky;bottom:0;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:12px 20px;background:#fff;border:1px solid var(--border);border-radius:var(--r-card,14px);
+  box-shadow:0 -4px 16px rgba(15,23,42,.06)}
+.sc-bar-note{font-size:12.5px;color:var(--gray);line-height:1.4}
+.sc-bar .atsal-foot{position:static;margin:0;padding:0;border:0;background:none;flex:1;justify-content:flex-end}
+.sc-bar .atsal-foot-r{margin-left:0}
+.sc-bar .atsal-foot>.btn-outline:first-child{margin-right:auto}
+@media (min-width:1101px){.sc-bar .atsal-foot{flex:0 0 auto}.sc-bar .atsal-foot>.btn-outline:first-child{margin-right:0}}
+@media (max-width:1100px){.sc-grid{grid-template-columns:1fr}}
+@media (max-width:700px){.sc-steps li span:last-child{display:none}}
+
+/* ── Attendance basis (legacy "Complete all actual hours OR Percentage") ── */
+.atsal-basis{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.atsal-basis-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.atsal-basis .seg-btn{min-width:0}
+.atsal-pct{display:inline-flex;align-items:center;gap:6px}
+.atsal-pct .ep-form-input{width:84px;height:36px}
+.atsal-pct span{font-size:13px;font-weight:600;color:var(--gray)}
+
+/* A line worked out from its payhead's rule says which rule. */
+.atsal-rule{
+  display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#f1f3f5;
+  font-size:10.5px;font-weight:600;color:var(--gray);white-space:nowrap;vertical-align:1px}
+.atsal-skip{
+  margin:-4px 0 12px;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:500;
+  background:var(--st-wait-bg);border:1px solid var(--st-wait-bd);color:var(--st-wait-fg)}
+.atsal-facts--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.atsal-empty{display:flex;flex-direction:column;align-items:center;gap:8px}
+.atsal-empty--tall{padding:40px 24px}
+.atsal-empty .btn-primary{margin-top:6px}
+.atsal-tab-btns{display:flex;justify-content:flex-end;gap:10px}
+@media (max-width:900px){.atsal-facts--4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ── Payheads: slab cards in the panel (the legacy "Payhead Slab" boxes) ── */
+.ph-slab-intro{font-size:12px;color:var(--gray);margin:-4px 0 14px;line-height:1.5}
+.ph-slab-intro b{color:var(--navy)}
+.ph-slab-cards{display:flex;flex-direction:column;gap:12px}
+.ph-slab-cardx{border:1px solid var(--border);border-radius:12px;background:#fff;padding:12px 16px 14px}
+.ph-slab-cardx-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ph-slab-cardx-n{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray)}
+.ph-slab-cardx-acts{display:flex;gap:6px}
+.ph-slab-cardx-acts .ph-del:hover:not(:disabled){color:var(--st-bad-fg);border-color:var(--st-bad-bd);background:var(--st-bad-bg)}
+.ph-slab-cardx-acts button:disabled{opacity:.4;cursor:not-allowed}
+.ph-slab-cardx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ph-slab-cardx-grid span{display:block;font-size:11px;color:#9ca3af;font-weight:500;margin-bottom:3px}
+.ph-slab-cardx-grid b{font-size:13px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.ph-slab-cardx-note{margin-top:10px;font-size:11.5px;color:var(--gray)}
+.ph-slab-card--panel{margin:0 0 14px}
+.ph-slab-edit-foot{display:flex;justify-content:flex-end;gap:10px}
+.ph-used{display:block;font-size:11.5px;color:var(--gray);font-weight:500;margin-top:2px}
+/* Six controls a row now Formula is one of them. */
+.ph-slab-row{grid-template-columns:1fr 1fr 1fr 1.25fr 1.25fr auto}
+.ph-slab-card--panel .ph-slab-row{grid-template-columns:1fr 1fr 1fr}
+.ph-slab-card--panel .ph-slab-del{width:100%}
+@media (max-width:760px){.ph-slab-row{grid-template-columns:1fr 1fr}}
+@media (max-width:1200px){.ph-slab-cardx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ── Pay structure: Employees → Salary Details (js/pay-structure.js) ── */
+.ps-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 12px}
+.ps-head:not(:first-child){margin-top:22px}
+.ps-title{font-size:14px;font-weight:700;color:var(--navy)}
+.ps-sub{font-size:12px;color:var(--gray);margin-top:2px;line-height:1.45}
+.ps-head-acts{display:flex;gap:8px;flex-shrink:0}
+.ps-head-acts .btn-sm{display:inline-flex;align-items:center;gap:6px}
+.ps-hint{display:block;margin-top:10px}
+.ps-off td{color:#94a3b8}
+.ps-runs .ps-run-m{font-weight:600}
+.ps-runs .ps-run-cur td{background:#f8f9fb}
+.ps-runs td{padding:8px 14px}
+.ps-empty{
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;
+  padding:40px 24px;border:1px dashed var(--border);border-radius:12px;background:#fafbfc}
+.ps-empty b{font-size:14px;color:var(--navy)}
+.ps-empty span{font-size:12.5px;color:var(--gray);max-width:380px;line-height:1.5}
+.ps-empty .btn-primary{margin-top:10px}
+.ps-empty-ico{
+  width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--border);color:var(--navy);
+  display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.ps-return{
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:0;border:0;background:none;
+  font:inherit;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer}
+.ps-return:hover{text-decoration:underline}
+.ps-form>.ep-form-group{margin-bottom:0}
+.ps-side{margin:14px 0 0}
+.ps-side .ph-slab-head{padding:10px 16px}
+.ps-side .ph-slab-body{padding:14px 16px}
+.ps-none{padding:10px 0;text-align:center;font-size:12px;color:#9ca3af}
+.ps-line{
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:12px;align-items:start;
+  padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed var(--border)}
+.ps-line:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}
+.ps-line .ph-slab-del{margin-top:22px}
+.ps-totals{
+  display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;padding:12px 16px;border-radius:10px;
+  background:var(--navy);color:#fff;font-size:12px}
+.ps-totals span{opacity:.85}
+.ps-totals b{opacity:1;font-weight:700;margin-left:4px;font-variant-numeric:tabular-nums}
+.ps-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:760px){.ps-line{grid-template-columns:1fr}.ps-line .ph-slab-del{margin-top:0;width:100%}}
+
+/* A locked (approved) month reads as a record, not a form: disabled inputs and
+   segmented controls fade back instead of looking ready to type in. */
+.atsal .ep-form-input:disabled{background:#f8f9fb;color:var(--gray);cursor:default}
+.atsal .seg-btn:disabled{cursor:default}
+.atsal .seg-btn:disabled:not(.active){opacity:.5}
+
+/* ══ SALARY DETAILS AS ONE LEDGER (2026-11-24, second pass) ═════════════════
+   Earnings and deductions read top to bottom in one table, as on a payslip;
+   nothing sits side by side, so nothing can overlap at any width. */
+
+/* Summary strip: paid days · LOP · gross · deductions · net. One row of equal
+   cells that wraps rather than squeezes; LOP is marked only when it costs pay,
+   and Net is the one dark cell — the number the whole card exists for. */
+.atsal-sum{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));
+  border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;margin-bottom:14px}
+.atsal-sum-cell{padding:10px 14px;display:flex;flex-direction:column;gap:4px;min-width:0;
+  border-right:1px solid var(--border);box-shadow:0 1px 0 var(--border)}
+.atsal-sum-cell:last-child{border-right:0}
+.atsal-sum-cell span{font-size:10.5px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.atsal-sum-cell b{font-size:14px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+.atsal-sum-cell.is-flag{background:var(--st-wait-bg)}
+.atsal-sum-cell.is-flag b{color:var(--st-wait-fg)}
+.atsal-sum-cell.is-net{background:var(--navy)}
+.atsal-sum-cell.is-net span{color:rgba(255,255,255,.65)}
+.atsal-sum-cell.is-net b{color:#fff}
+.atsal-sum--4{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+
+/* The ledger. */
+.atsal-ledger-wrap{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
+.atsal-ledger{width:100%;border-collapse:collapse;table-layout:fixed}
+.atsal-ledger .atsal-l-colfull{width:118px}
+.atsal-ledger .atsal-l-colcur{width:132px}
+.atsal-ledger th{
+  padding:9px 14px;text-align:left;font-size:10.5px;font-weight:600;color:#6b7280;background:#f8fafc;
+  border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.atsal-ledger td{padding:9px 14px;font-size:12.5px;color:var(--navy);border-bottom:1px solid #f1f3f5;vertical-align:middle}
+.atsal-ledger tr:last-child td{border-bottom:0}
+.atsal-l-name{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.atsal-l-how{margin-top:3px;font-size:11px;color:#9ca3af;line-height:1.4;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.atsal-l-how .atsal-rule{margin-left:0}
+.atsal-l-full{color:var(--gray)!important}
+.atsal-l-dash{color:#cbd5e1}
+.atsal-l-sec td{
+  padding:8px 14px;background:#fafbfc;border-bottom:1px solid var(--border);border-top:1px solid var(--border);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--navy)}
+.atsal-ledger tbody tr.atsal-l-sec:first-child td{border-top:0}
+.atsal-l-sign{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:8px;
+  border-radius:4px;background:#e9ecef;color:var(--navy);font-size:12px;line-height:1}
+.atsal-l-count{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;background:#eef0f3;color:var(--gray);font-size:10px;letter-spacing:0}
+.atsal-l-total td{font-weight:700;background:#f8fafc;border-top:1px solid var(--border)}
+.atsal-l-none{text-align:center;color:#9ca3af!important;padding:14px!important}
+.atsal-ledger .atsal-amt{width:112px}
+.atsal-ledger .atsal-amt-ro{min-width:0;padding:0 11px 0 0}
+.atsal-l-foot{display:block;margin-top:10px}
+.atsal-l-foot b{color:var(--navy)}
+/* Narrow: Full Month drops out; the rule line under each name still says how. */
+@media (max-width:560px){
+  .atsal-ledger .atsal-l-colfull{width:0}
+  .atsal-ledger th:nth-child(2):not(:last-child),.atsal-ledger td.atsal-l-full{display:none}
+}
+
+/* The draft card names the structure it will calculate from. */
+.atsal-empty-struct{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;width:100%;max-width:520px;margin-top:8px;
+  background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.atsal-empty-struct div{background:#fff;padding:9px 12px;display:flex;flex-direction:column;gap:3px;text-align:left}
+.atsal-empty-struct span{font-size:10.5px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.4px}
+.atsal-empty-struct b{font-size:13px;font-weight:600;color:var(--navy)!important;font-variant-numeric:tabular-nums}
+
+
+/* Second-pass refinements. Four summary cells, always one row (2×2 when the
+   card is narrow); Net lives in the dark bar below and in the sticky bar. */
+.atsal-sum{grid-template-columns:repeat(4,minmax(0,1fr))}
+.atsal-sum-cell{box-shadow:none}
+@media (max-width:560px){.atsal-sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .atsal-sum-cell:nth-child(2){border-right:0}.atsal-sum-cell:nth-child(-n+2){border-bottom:1px solid var(--border)}}
+/* Net pay rides the sticky bar, so it is in view while amounts are reviewed. */
+.sc-bar-l{display:flex;align-items:center;gap:16px;min-width:0;flex-wrap:wrap}
+.sc-bar-net{display:flex;flex-direction:column;gap:1px;padding-right:16px;border-right:1px solid var(--border)}
+.sc-bar-net span{font-size:10.5px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.4px}
+.sc-bar-net b{font-size:16px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* One row: the sentence gives way (ellipsis, full text on hover), the buttons don't. */
+.sc-bar{flex-wrap:nowrap}
+.sc-bar-l{flex:1 1 auto;min-width:0;flex-wrap:nowrap}
+.sc-bar-net{flex-shrink:0}
+.sc-bar-note{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-bar .atsal-foot{flex:0 0 auto;flex-wrap:nowrap}
+.sc-bar .atsal-foot>.btn-outline:first-child{margin-right:0}
+@media (max-width:760px){.sc-bar,.sc-bar .atsal-foot{flex-wrap:wrap}.sc-bar-note{white-space:normal}}
+
+/* --r-control, NOT --r-input, for every field on the salary cards. The token
+   makes a lone text input a pill, but here each one sits beside 8px controls —
+   the derived Overtime (Hours) box, the segmented Basis / Salary Type, the
+   ledger amounts — and a pill among squares reads as a different kind of
+   control. Same rule as the form cards (employee-add.css) and the cost
+   calculator: matching the neighbour wins over matching the token. */
+.atsal .ep-form-input,.atsal-card .ep-form-input{border-radius:var(--r-control)}
+
+
+/* ══ GET SALARY, THIRD PASS (2026-11-24): fewer boxes, one status ══════════
+   · The header is one card: who and the month on top, the three steps under
+     them. The separate status pill went; the steps already say it.
+   · Attendance opens with four facts, two across, then the basis and the day
+     fields. An approved month shows values as text, not disabled inputs.
+   · Ledger amounts are quiet fields: they read as numbers until hovered or
+     focused, so a calculated month is a statement, not a wall of inputs. */
+.sc-head{flex-direction:column;align-items:stretch;gap:0;padding:16px 20px 14px}
+.sc-head-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sc-head .sc-steps{margin-top:14px;padding-top:14px;border-top:1px solid #f1f3f5}
+
+.sc-sec{display:flex;flex-direction:column;gap:7px;margin-top:16px;padding-top:16px;border-top:1px solid #f1f3f5}
+.sc-sec-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:20px}
+.sc-sec--row{flex-direction:row;align-items:center;justify-content:space-between}
+.sc-sec .ep-form-label,.sc-att .ep-form-label{margin-bottom:0}
+.sc-att .atsal-inputs{margin-top:12px}
+.sc-att .atsal-inputs .ep-form-group{display:flex;flex-direction:column;gap:6px}
+.sc-type-hint{display:block;margin-top:6px;text-align:right}
+/* Quiet amount fields. */
+.sc-page .atsal-amt{border-color:transparent;background:transparent;font-weight:600;transition:border-color .11s,background .11s}
+.sc-page .atsal-amt:hover{border-color:var(--border);background:#fff}
+.sc-page .atsal-amt:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(15,23,42,.08)}
+.sc-page .atsal-amt.is-edited{border-color:var(--st-wait-bd);background:var(--st-wait-bg)}
+.sc-page .atsal-ledger .atsal-amt-ro{padding:0 11px 0 0}
+/* No spinner arrows on money and day fields: they are typed, not nudged. */
+.sc-page input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.sc-page input[type=number]::-webkit-inner-spin-button,
+.sc-page input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* The "how" line under a ledger name: items separated by a dot that leads
+   the next item, so when the line wraps the dot goes with it. */
+.atsal-l-how>*+*::before{content:'·';margin-right:6px;color:#d1d5db;font-weight:400}
+
+/* ══ GET SALARY, FOURTH PASS (2026-11-24): one job per screen ══════════════
+   · Header is one row: who · the three steps · the month.
+   · Before Get Salary the page is the attendance form, full width, three
+     short rows, then one line naming the pay structure it calculates from.
+   · After, attendance folds to one line (Change opens it) and the salary
+     ledger has the full width. Nothing sits side by side to be squeezed. */
+.sc-head{flex-direction:row;align-items:center;gap:20px;padding:12px 18px}
+.sc-head .sc-who{flex:0 1 auto}
+.sc-head .sc-steps{flex:1 1 auto;margin:0;padding:0;border:0;justify-content:center;max-width:560px;margin-inline:auto}
+.sc-head .sc-steps li{flex:0 1 auto;font-size:12px;padding:0}
+.sc-head .sc-steps li:not(:last-child)::after{flex:0 0 28px;margin:0 10px}
+.sc-head .sc-step-dot{width:20px;height:20px;font-size:10px}
+.sc-head .sc-step-dot svg{width:10px;height:10px}
+.sc-head .sc-head-r{flex-shrink:0}
+@media (max-width:1180px){.sc-head .sc-steps li:not(.is-current) span:last-child{display:none}}
+@media (max-width:820px){.sc-head{flex-wrap:wrap}.sc-head .sc-steps{order:3;flex-basis:100%;justify-content:flex-start}}
+
+.sc-card-acts{display:flex;align-items:center;gap:8px}
+
+/* ATTENDANCE, FIFTH PASS (2026-11-26): read first, edit on demand.
+   The summary is five figures on one line, each a label over a value, split
+   by hairlines rather than boxed, then one quiet line of what the timesheet
+   and leave say. Nothing in it is a control except Edit. */
+.sc-att-sum .atsal-card-hd{margin-bottom:10px}
+.sc-kvs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.sc-kv{display:flex;flex-direction:column;gap:3px;min-width:0;padding:2px 16px}
+.sc-kv:first-child{padding-left:0}
+.sc-kv+.sc-kv{border-left:1px solid #eef0f3}
+.sc-kv>span{font-size:11.5px;font-weight:500;color:#9ca3af}
+.sc-kv>b{font-size:16px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-kv>b small{font-size:12px;font-weight:500;color:var(--gray)}
+.sc-kv.is-flag>b{color:var(--st-wait-fg)}
+.sc-src{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;margin-top:12px;padding-top:10px;
+  border-top:1px solid #f1f3f5;font-size:12px;color:var(--gray)}
+.sc-src>span:first-child{font-weight:600;color:#9ca3af;margin-right:10px}
+.sc-src b{color:var(--navy);font-weight:600}
+.sc-src em{font-style:normal;font-weight:600;color:var(--st-wait-fg)}
+.sc-src .sb-dot{margin:0 8px;color:#d1d5db}
+@media (max-width:900px){
+  .sc-kvs{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
+  .sc-kv:nth-child(4){padding-left:0;border-left:0}
+}
+
+/* The editor holds only what can change, on ONE three-column grid with a
+   12px gutter: Basis spans 1-2, Salary Type 3; the days below share those
+   columns. Switches fill their columns at the 42px height of the fields. */
+.sc-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+.sc-opt{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.sc-opt:first-child{grid-column:span 2}
+.sc-att .sc-opt .segmented.is-compact{width:100%;align-self:stretch}
+.sc-att .sc-opt .segmented.is-compact .seg-btn{flex:1 1 0;min-width:0;min-height:36px;padding:0 10px}
+.sc-att .atsal-hint{line-height:1.4}
+.sc-att .atsal-inputs{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #f1f3f5}
+.sc-att .atsal-inputs .ep-form-group{gap:6px}
+/* Attendance (%): the unit and the days it works out to sit inside the box. */
+.sc-pct{position:relative}
+.sc-pct .ep-form-input{width:100%;padding-right:104px}
+.sc-pct-days{font-size:12px;font-weight:500;color:var(--gray);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc-pct .sc-pct-days{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
+@media (max-width:900px){
+  .sc-att .atsal-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sc-opts{grid-template-columns:1fr}
+  .sc-opt:first-child{grid-column:auto}
+}
+
+/* Reopen, a quiet link beside the approved note rather than a button. */
+.sc-bar-link{flex-shrink:0}
+/* Recalculate shows only once an amount has been adjusted. */
+#atsal-get[hidden]{display:none}
+.sc-struct-acts{display:inline-flex;align-items:center;gap:16px;flex-shrink:0}
+
+/* The pay structure the draft calculates from, in one line. */
+.sc-struct{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:11px 16px;border:1px dashed var(--border);border-radius:12px;background:#fafbfc;
+  font-size:12.5px;color:var(--gray)}
+.sc-struct b{color:var(--navy);font-weight:600}
+/* One row at desktop widths: the steps give way (labels drop first), the
+   name and the month do not. */
+@media (min-width:821px){
+  .sc-head{flex-wrap:nowrap}
+  .sc-head .sc-steps{min-width:0}
+  .sc-head .sc-steps li{white-space:nowrap}
+}
+.sc-page #atsal-details .atsal-ledger-wrap{margin-top:2px}
+.sc-head .sc-who{flex:1 1 auto;min-width:0}
+.sc-head .sc-who>div:last-child{min-width:0}
+.sc-head .sc-meta{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.sc-head .sc-meta .sb-dot{margin:0 6px}
+.sc-head .sc-steps{flex:0 1 auto;margin-inline:0}
+.sc-opt>.ep-form-label,.sc-opt>.sc-sec-row{min-height:22px;display:flex;align-items:center}
+
+/* Month picker on Salary Calculation: the timesheet's picker (ts-mp-*), with
+   each month marked — green for a payslip, amber for calculated. */
+.sc-month-wrap{position:relative}
+button.sc-month-lbl{
+  height:100%;padding:0 10px;border-top:0;border-bottom:0;background:#fff;font:inherit;font-size:12.5px;font-weight:600;
+  color:var(--navy);cursor:pointer;transition:background .11s}
+button.sc-month-lbl:hover{background:#f1f3f5}
+button.sc-month-lbl[aria-expanded="true"]{background:#f1f3f5}
+.sc-mp-panel{width:236px}
+.sc-mp-head{justify-content:flex-start;gap:8px;align-items:baseline}
+.sc-mp-sub{font-size:11.5px;color:var(--gray);font-weight:500}
+.sc-mp-m{position:relative}
+.sc-mp-dot{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:999px;background:currentColor}
+.sc-mp-m.is-slip .sc-mp-dot,.sc-mp-legend .is-slip .sc-mp-dot{color:var(--st-ok-fg)}
+.sc-mp-m.is-calc .sc-mp-dot,.sc-mp-legend .is-calc .sc-mp-dot{color:var(--st-wait-fg)}
+.sc-mp-m.sel .sc-mp-dot{color:#fff}
+.sc-mp-legend{display:flex;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid #f1f3f5;font-size:11.5px;color:var(--gray)}
+.sc-mp-legend span{display:inline-flex;align-items:center;gap:6px}
+.sc-mp-legend .sc-mp-dot{position:static}

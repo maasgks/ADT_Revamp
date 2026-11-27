@@ -444,7 +444,7 @@ const EMP_ICO={
   laptop:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
   key:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2"/><path d="M16 7l3 3"/></svg>',
   doc:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
-  upload:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  upload:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>',
   person:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
   cog:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
   cal:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
@@ -1878,6 +1878,29 @@ const EMP_LIFE_SEED={
     ],
     7:[
       L('pending','04 Oct 2026','05:30:00 PM','Employee created as Pending. Onboarding will start once the joining date is confirmed.')
+    ],
+    /* The timesheet's three people: long-standing Active employees, joined
+       before the app's records began, so onboarding is all on one day. */
+    8:[
+      L('active','17 Jan 2022','09:00:00 AM','',{extra:{details:[D('Performed By','System'),D('Onboarding','Completed')]}}),
+      L('asset-it','17 Jan 2022','08:45:00 AM','Laptop and Microsoft 365 access handed over on joining.'),
+      L('verified','14 Jan 2022','03:30:00 PM','Documents already on file from the offer stage.'),
+      L('doc-request','10 Jan 2022','11:00:00 AM','Documents already on file.',{extra:{noDocs:true}}),
+      L('onboarding','10 Jan 2022','10:30:00 AM','Date of Joining set to 17 Jan 2022.')
+    ],
+    9:[
+      L('active','03 Apr 2023','09:00:00 AM','',{extra:{details:[D('Performed By','System'),D('Onboarding','Completed')]}}),
+      L('asset-it','03 Apr 2023','08:40:00 AM','Laptop handed over; payroll tools access granted.'),
+      L('verified','31 Mar 2023','04:10:00 PM','Documents verified on the first pass.'),
+      L('doc-request','27 Mar 2023','10:00:00 AM','Documents already on file.',{extra:{noDocs:true}}),
+      L('onboarding','27 Mar 2023','09:30:00 AM','Date of Joining set to 03 Apr 2023.')
+    ],
+    10:[
+      L('active','21 Nov 2021','09:00:00 AM','',{extra:{details:[D('Performed By','System'),D('Onboarding','Completed')]}}),
+      L('asset-it','21 Nov 2021','08:30:00 AM','Laptop and admin console access granted.'),
+      L('verified','18 Nov 2021','02:00:00 PM','Documents verified on the first pass.'),
+      L('doc-request','15 Nov 2021','10:00:00 AM','Documents already on file.',{extra:{noDocs:true}}),
+      L('onboarding','15 Nov 2021','09:30:00 AM','Date of Joining set to 21 Nov 2021.')
     ]
   },
   ge:{

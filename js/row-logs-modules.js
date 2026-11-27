@@ -110,6 +110,18 @@ rlRegister('capping-limit',{pre:'cap',
   logs:function(id){openCapSidebar(Number(id),'logs');},
   sub:function(r){return capKey(r)+' &middot; '+r.name;}});
 
+// ── Workforce: vendors ──
+rlRegister('vendors',{pre:'vn',
+  rec:function(id){return vnRec(Number(id));},
+  status:function(r){return r.status;},
+  moves:function(r){return vnMoves(r);},
+  label:function(v){return VN_MOVE_LABELS[v]||v;},
+  save:function(id){vnSaveLog(Number(id));},
+  count:function(r){return len(r.logs);},
+  open:function(id){openVnSidebar(Number(id));},
+  logs:function(id){openVnSidebar(Number(id),'logs');},
+  sub:function(r){return vnKey(r)+' &middot; '+vnName(r);}});
+
 // ── Governance ──
 rlRegister('events',{pre:'ev',
   rec:function(id){return evRec(Number(id));},
@@ -133,6 +145,51 @@ rlRegister('events',{pre:'ev',
     open:function(id){ecOpen(k,Number(id));},
     logs:function(id){ecOpen(k,Number(id),'logs');},
     sub:function(r){return ecKey(k,r)+' &middot; '+r.name;}});
+});
+// ── Logistic Partners (js/logistic-bp.js) ──
+rlRegister('logistic-bp',{pre:'lbp',
+  rec:function(id){return lbpRec(Number(id));},
+  status:function(r){return r.status;},
+  moves:function(r){return LBP_MOVES[r.status]||[];},
+  label:function(v){return LBP_LABELS[v]||v;},
+  save:function(id){lbpSaveLog(Number(id));},
+  count:function(r){return len(r.logs);},
+  open:function(id){openLbpSidebar(Number(id));},
+  logs:function(id){openLbpSidebar(Number(id),'logs');},
+  sub:function(r){return lbpKey(r)+' &middot; '+lbpName(r);}});
+// ── Skills (js/skills.js) ──
+rlRegister('skills',{pre:'sk',
+  rec:function(id){return skRec(Number(id));},
+  status:function(r){return r.status;},
+  moves:function(r){return skMoves(r);},
+  label:function(v,r){return (r?skMoveLabels(r):{})[v]||v;},
+  save:function(id){skSaveLog(Number(id));},
+  count:function(r){return len(r.logs);},
+  open:function(id){openSkSidebar(Number(id));},
+  logs:function(id){openSkSidebar(Number(id),'logs');},
+  sub:function(r){return skKey(r)+' &middot; '+r.name;}});
+rlRegister('skill-sets',{pre:'ss',
+  rec:function(id){return ssRec(Number(id));},
+  status:function(r){return r.status;},
+  moves:function(r){return SS_MOVES[r.status]||[];},
+  label:function(v){return SS_LABELS[v]||v;},
+  save:function(id){ssSaveLog(Number(id));},
+  count:function(r){return len(r.logs);},
+  open:function(id){openSsSidebar(Number(id));},
+  logs:function(id){openSsSidebar(Number(id),'logs');},
+  sub:function(r){return ssKey(r)+' &middot; '+r.name;}});
+[['skill-main-categories','main','skm'],['skill-sub-categories','sub','sks'],['skill-grand-categories','grand','skg']].forEach(function(x){
+  var k=x[1];
+  rlRegister(x[0],{pre:x[2],
+    rec:function(id){return skTxRec(k,Number(id));},
+    status:function(r){return r.status;},
+    moves:function(r){return skTxMoves(k,r);},
+    label:function(v){return SK_TX_LABELS[v]||v;},
+    save:function(id){skTxSaveLog(k,Number(id));},
+    count:function(r){return len(r.logs);},
+    open:function(id){skTxOpen(k,Number(id));},
+    logs:function(id){skTxOpen(k,Number(id),'logs');},
+    sub:function(r){return skTxKey(k,r)+' &middot; '+r.name;}});
 });
 rlRegister('email-templates',{pre:'et',
   rec:function(id){return etRec(Number(id));},

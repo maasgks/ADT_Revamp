@@ -121,13 +121,13 @@
    .input-suffix at a pill and 1.5px, all inside form cards full of 8px/1px
    fields. Same height, same border, same radius as every other field. */
 .ep-form-card .ep-emp-search,.ep-form-grid .ep-emp-search,.ct-modal .ep-emp-search,.ea-page .ep-emp-search,
-.ep-form-card .input-suffix,.ep-form-grid .input-suffix,.ct-modal .input-suffix,
+.ep-form-card .input-suffix,.ep-form-grid .input-suffix,.ct-modal .input-suffix,.lp-isb-body .input-suffix,
 .ep-form-card .pay-group,.ep-form-grid .pay-group,.ct-modal .pay-group{
   height:42px;box-sizing:border-box;border-width:1px;border-radius:var(--r-control)}
 /* The children stretch to the wrapper instead of setting their own height. */
 .ep-form-card .ep-emp-search input,.ep-form-grid .ep-emp-search input,
 .ct-modal .ep-emp-search input,.ea-page .ep-emp-search input,
-.ep-form-card .input-suffix input,.ct-modal .input-suffix input,
+.ep-form-card .input-suffix input,.ct-modal .input-suffix input,.lp-isb-body .input-suffix input,
 .ep-form-card .pay-group input,.ct-modal .pay-group input{
   height:100%;padding-top:0;padding-bottom:0;border:0;outline:0;background:none;
   font-family:inherit;font-size:13px;color:var(--navy);min-width:0}

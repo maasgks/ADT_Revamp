@@ -141,6 +141,8 @@ function lplBarHTML(current,sub,actions,o){
    o.side        markup between the head and the table (document strips…)
    o.labels      {status: 'verb'} - what each move is called on screen when
                  the status it writes reads differently ('Approved' -> 'Approve')
+   o.go          {status: 'js'} - a move that opens its own flow (a builder,
+                 a wizard) instead of the comment composer
    o.select      true: the moves are one 'Select action' dropdown instead of a
                  row of buttons; picking one opens the composer the same way.
                  'auto' (the default): the dropdown once there are more than
@@ -215,8 +217,9 @@ function lpLogsView(logs,formHTML,o){
        status is not offered: every move already opens the comment box. */
     const actions=opts.filter(function(v){return v!==current;}).map(function(v){
       const back=isBack(v),label=(o.labels&&o.labels[v])||v;
+      const go=o.go&&o.go[v]?' data-go="'+lplAttr(o.go[v])+'"':'';
       return {label:lplEsc(label),text:label,value:v,back:back,danger:/^reject/i.test(v),onclick:'lplPick(this)',
-        data:' data-v="'+lplAttr(v)+'" data-l="'+lplAttr(label)+'"'+(back?' data-back="1"':'')};
+        data:' data-v="'+lplAttr(v)+'" data-l="'+lplAttr(label)+'"'+(back?' data-back="1"':'')+go};
     });
     /* Forward moves lead, backward moves follow - in a button row. A dropdown
        keeps the caller's order: it is a list somebody chose the order of. */
@@ -291,6 +294,10 @@ function lplAutoOpen(){
 
 /* ── Interaction ───────────────────────────────────────────────────────── */
 function lplPick(btn){
+  /* o.go: a move that is its own flow (e.g. Contracts "Create Proposal" opens
+     a builder) runs that instead of the comment composer. */
+  const go=btn.getAttribute('data-go');
+  if(go){(new Function(go))();return;}
   const root=btn.closest('.lpl');if(!root)return;
   lplOpen(root,btn.getAttribute('data-v'),btn.getAttribute('data-l'),btn.hasAttribute('data-back'));
 }

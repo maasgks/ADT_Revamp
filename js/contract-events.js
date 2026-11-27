@@ -245,6 +245,9 @@ function emitContractEvent(rec,eventKey,opts){
   const row={
     date:s.date,time:s.time,
     user:o.actor||CURRENT_USER,
+    /* The role they acted as (header "Logged in as"), shown under the name in
+       Created By so the log says which hat made each move. */
+    role:o.role||'',
     actorType:o.actorType||'USER',
     eventKey:eventKey,
     family:info?info.family:'Intake',
@@ -273,6 +276,9 @@ function ctLogRow(l,type){
     eventKey:key,family:info?info.family:'Intake',
     legacy:info?info.legacy:'',label:info?info.label:l.status,
     prevStatus:null,newStatus:l.status,comment:l.action||'',
-    visibility:'INTERNAL',status:l.status
+    /* A seeded row is a stage being reached, so it reaches the client like a
+       live forward move would - except the internal quote sign-off. */
+    visibility:key&&!(typeof CT_INTERNAL_STAGES!=='undefined'&&CT_INTERNAL_STAGES.indexOf(l.status)>=0)?'CLIENT':'INTERNAL',
+    status:l.status
   };
 }

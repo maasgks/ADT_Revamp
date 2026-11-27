@@ -44,7 +44,7 @@ var M=null;         // the open popup: {key,id,to,scope,part}
      status(r)  its current status, as shown
      moves(r)   the values the module's Status dropdown accepts for a move,
                 current status excluded
-     label(v)   optional: how a move reads in the menu ("Approve")
+     label(v,r) optional: how a move reads in the menu ("Approve"); r is the record
      target(r,v) optional: the status a move lands on, when the value is a
                 move label rather than a status (tickets, chats)
      save(id)   the module's own save
@@ -100,7 +100,7 @@ window.rowLogCell=function(key,id){
   if(!r)return '';
   var cur=c.status(r);
   var moves=c.moves(r)||[];
-  var lab=function(v){return c.label?c.label(v):(ACT[v]||v);};
+  var lab=function(v){return c.label?c.label(v,r):(ACT[v]||v);};
   /* Drawn exactly as the employee journey's menu (.emp-act-menu): the actions
      only, as plain text rows - the pill already says where the record is.
      A move that stops or ends the record (Reject, Mark Inactive, Delete ...)

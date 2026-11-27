@@ -120,7 +120,7 @@ function attachTabHTML(scope,id){
     +'onclick="attachPick(\''+scope+'\','+JSON.stringify(id)+')" '
     +'onkeydown="attachKey(event,\''+scope+'\','+JSON.stringify(id)+')" '
     +'role="button" tabindex="0"';
-  const iUp='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+  const iUp='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>';
   const iDl='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
   const iX='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
 
@@ -184,12 +184,6 @@ function bankTabHTML(rows){
     }).join('')
     +'</tbody></table></div>';
 }
-// Salary Details tab's "Salary Schedule" (Direct + Global employees).
-function salScheduleTableHTML(){
-  return '<div class="att-table-wrap csag-table-wrap"><table class="att-table csag-table"><thead><tr>'
-      +'<th>Sr. No</th><th>Salary From</th><th>Salary To</th><th>Amount</th>'
-    +'</tr></thead><tbody><tr><td colspan="4" class="csag-td csag-empty">No salary history</td></tr></tbody></table></div>';
-}
 
 function openDeSidebar(id){
   if(deSelectedId!=null&&String(deSelectedId)!==String(id)&&sbLeaveGuard('de',function(){openDeSidebar(id);}))return;
@@ -214,10 +208,11 @@ function applyDeFilters(){
   deDeptFilter=dept&&dept!=='Department'?dept:'';
   deBranchFilter=branch&&branch!=='Branch'?branch:'';
   deStatusFilter=status&&status!=='Status'?status:'';
+  const sal=getCSValue('de-f-sal');deSalFilter=sal&&sal!=='Salary'?sal.replace('Salary ',''):'';
   deSearchQuery=lpSearchValue('de-f-q');
   deSelectedId=null;renderADTPage();
 }
-function resetDeFilters(){deDeptFilter='';deBranchFilter='';deStatusFilter='';deSearchQuery='';deSelectedId=null;renderADTPage();}
+function resetDeFilters(){deSalFilter='';deDeptFilter='';deBranchFilter='';deStatusFilter='';deSearchQuery='';deSelectedId=null;renderADTPage();}
 function renderDeSidebar(){
   const editBtn='<button class="lp-sb-view-edit-btn" onclick="startDeEdit()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button>';
   const emp=directEmpData.find(e=>e.id===deSelectedId);if(!emp)return '';
@@ -267,56 +262,7 @@ function renderDeSidebar(){
   }else if(deTab==='attachments'){
     body=attachTabHTML('de',deSelectedId);
   }else if(deTab==='salary-details'){
-    body='<div style="margin-bottom:16px">'
-        +'<div style="font-size:15px;font-weight:700;color:var(--navy)">Salary Details</div>'
-        +'<div style="font-size:12px;color:var(--orange);margin-top:2px">Configure employee payment details</div>'
-      +'</div>'
-      // 1. Core Details card
-      +'<div class="ep-form-card" style="margin-bottom:14px">'
-        +'<div class="ep-form-title">Core Details</div>'
-        +'<div class="ep-form-grid">'
-          +'<div class="ep-form-group"><label class="ep-form-label">Base Salary <span class="req">*</span></label><input class="ep-form-input" type="number" placeholder="Enter base salary"></div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Pay Frequency <span class="req">*</span></label>'+apCS('de-sal-payfreq',['Monthly','Biweekly','Weekly'],'','Select frequency')+'</div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Effective Date</label>'+apCD('ph-eff-date-1','','Select date')+'</div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Currency</label>'+apCS('de-sal-currency',['INR (₹)','USD ($)','EUR (€)','GBP (£)'],'INR (₹)','INR (₹)')+'</div>'
-        +'</div>'
-      +'</div>'
-      // 2. Earnings | Deductions side by side
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">'
-        +'<div class="ep-form-card" style="padding:14px">'
-          +'<div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Earnings</div>'
-          +'<div style="color:var(--orange);font-size:12px;margin-bottom:4px">Base Salary is not set.</div>'
-          +'<div style="color:#9ca3af;font-size:12px">No earnings payheads assigned</div>'
-        +'</div>'
-        +'<div class="ep-form-card" style="padding:14px">'
-          +'<div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Deductions</div>'
-          +'<div style="color:var(--orange);font-size:12px;margin-bottom:4px">Base Salary is not set.</div>'
-          +'<div style="color:#9ca3af;font-size:12px">No deduction payheads assigned</div>'
-        +'</div>'
-      +'</div>'
-      // 3. Assign Payheads
-      +'<div class="ep-form-card" style="margin-bottom:14px">'
-        +'<div class="ep-form-title">Assign Payheads</div>'
-        +'<div style="color:#9ca3af;font-size:12px;margin-bottom:10px">No payheads assigned</div>'
-        +'<label class="ep-form-label" style="display:block;margin-bottom:6px">Select Additional Payheads</label>'
-        +'<div class="ep-emp-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search payheads..."></div>'
-      +'</div>'
-      // 4. Net Salary
-      +'<div class="ep-form-card" style="background:#fffbf5;border-color:#fde68a;padding:16px 22px;margin-bottom:14px">'
-        +'<div style="display:flex;justify-content:space-between;align-items:center">'
-          +'<span style="font-size:14px;font-weight:700;color:var(--navy)">Net Salary</span>'
-          +'<span style="color:var(--orange);font-weight:700;font-size:20px">--</span>'
-        +'</div>'
-      +'</div>'
-      // 5. Salary Schedule history
-      +'<div class="ep-form-card" style="margin-bottom:16px">'
-        +'<div class="ep-form-title">Salary Schedule</div>'
-        +salScheduleTableHTML()
-      +'</div>'
-      +'<div style="display:flex;justify-content:flex-end;gap:10px">'
-        +'<button class="ep-cancel-btn">Cancel</button>'
-        +'<button class="ep-save-btn">Save</button>'
-      +'</div>';
+    body=empSalaryTabHTML(emp);   // the pay structure: view, set up, edit (js/pay-structure.js)
   }else if(deTab==='leaves-holidays'){
     body=lhPanelHTML('de',emp.name);
   }else if(deTab==='history'){
@@ -346,8 +292,13 @@ function renderDeSidebar(){
    (empStatTilesHTML / empStatMatch). */
 /* The rows each tab shows, filters and search applied — one function per tab
    so the table and its Export can never disagree about what "the list" is. */
+/* A filter's options are the values in the data, so a new department or
+   branch can be filtered on the day it first appears. */
+function empOpts(list,k){const o={};list.forEach(e=>{if(e[k]&&e[k]!=='--')o[e[k]]=1;});return Object.keys(o).sort();}
+let deSalFilter='';
 function deListRows(){
   let rows=directEmpData;
+  if(deSalFilter)rows=rows.filter(e=>(deSalFilter==='Set Up')===!!AT_PAY[e.empId]);
   if(deDeptFilter)rows=rows.filter(e=>e.dept===deDeptFilter);
   if(deBranchFilter)rows=rows.filter(e=>e.branch===deBranchFilter);
   if(deStatusFilter)rows=rows.filter(e=>empStatMatch(e,deStatusFilter));
@@ -363,7 +314,7 @@ function geListRows(){
 const EMP_EXPORT={
   de:{title:'Direct Employees',rows:function(){return lpSearchRows(deListRows(),deSearchQuery);},
     filters:function(){return [deDeptFilter&&'Department: '+deDeptFilter,deBranchFilter&&'Branch: '+deBranchFilter,
-      deStatusFilter&&'Status: '+empStatFilterLabel(deStatusFilter),deSearchQuery&&'Search: "'+deSearchQuery+'"'];},
+      deStatusFilter&&'Status: '+empStatFilterLabel(deStatusFilter),deSalFilter&&'Salary: '+deSalFilter,deSearchQuery&&'Search: "'+deSearchQuery+'"'];},
     cols:[['Name','name',24],['Employee ID','empId',14],['Job Title','jobTitle',24],['Department','dept',16],['Branch','branch',14],
       ['Joining Date','joinDate',14],['Email','email',28],['Contact Number','contact',18],['Status','status',18]]},
   ge:{title:'Global Employees',rows:function(){return lpSearchRows(geListRows(),geSearchQuery);},
@@ -403,7 +354,7 @@ function buildDirectListingHTML(){
   const d='<span style="color:#9ca3af">--</span>';
   const deRows=deListRows();
   if(deSelectedId&&!deRows.some(e=>e.id===deSelectedId))deSelectedId=null;
-  const pgn=listPage('direct-employees',[deDeptFilter,deBranchFilter,deStatusFilter,deSearchQuery].join('|'),lpSearchRows(deRows,deSearchQuery).map((e,i)=>'<tr class="de-row'+(deSelectedId===e.id?' lp-row-selected':'')+'" id="de-row-'+e.id+'" style="cursor:pointer" onclick="openDeSidebar('+e.id+')">'
+  const pgn=listPage('direct-employees',[deDeptFilter,deBranchFilter,deStatusFilter,deSalFilter,deSearchQuery].join('|'),lpSearchRows(deRows,deSearchQuery).map((e,i)=>'<tr class="de-row'+(deSelectedId===e.id?' lp-row-selected':'')+'" id="de-row-'+e.id+'" style="cursor:pointer" onclick="openDeSidebar('+e.id+')">'
     +'<td style="color:var(--gray);font-size:13px">'+(i+1)+'</td>'
     +'<td><div class="lp-c-main">'+e.name+'</div><div class="lp-c-sub">'+(e.empId||'—')+'</div></td>'
     +'<td>'+(e.jobTitle||d)+'</td>'
@@ -419,13 +370,15 @@ function buildDirectListingHTML(){
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
     +lpSearchField('de-f-q',deSearchQuery,'Search name, ID','applyDeFilters()')
-    +apCS('de-f-dept',['Engineering','HR','Product','Design','Sales'],deDeptFilter,'Department')
-    +apCS('de-f-branch',['Hyderabad','Mumbai','Delhi','Punjab','Bangalore'],deBranchFilter,'Branch')
+    +apCS('de-f-dept',empOpts(directEmpData,'dept'),deDeptFilter,'Department')
+    +apCS('de-f-branch',empOpts(directEmpData,'branch'),deBranchFilter,'Branch')
     /* All eight rungs, not just the two that mean "employed" - filtering on
        Active/Inactive alone cannot find a record stuck in verification, which
        is the search HR actually runs. */
     +apCS('de-f-status',EMP_STATUSES,empStatIsGroup(deStatusFilter)?'':deStatusFilter,'Status')
-    +clearFiltersBtn([deDeptFilter,deBranchFilter,deStatusFilter,deSearchQuery],'resetDeFilters()')
+    /* Whether payroll can pay them: is a pay structure set up. */
+    +apCS('de-f-sal',['Salary Set Up','Salary Not Set Up'],deSalFilter?'Salary '+deSalFilter:'','Salary')
+    +clearFiltersBtn([deDeptFilter,deBranchFilter,deStatusFilter,deSalFilter,deSearchQuery],'resetDeFilters()')
     +'<button class="lp-pill-search" onclick="applyDeFilters()">Search</button>'
     +empExportBtn('de')
     +'</div></div>'
@@ -502,37 +455,7 @@ function renderGeSidebar(){
   }else if(geTab==='attachments'){
     body=attachTabHTML('ge',geSelectedId);
   }else if(geTab==='salary-details'){
-    body='<div style="margin-bottom:16px">'
-        +'<div style="font-size:15px;font-weight:700;color:var(--navy)">Salary Details</div>'
-        +'<div style="font-size:12px;color:var(--orange);margin-top:2px">Configure employee payment details</div>'
-      +'</div>'
-      +'<div class="ep-form-card" style="margin-bottom:14px">'
-        +'<div class="ep-form-title">Core Details</div>'
-        +'<div class="ep-form-grid">'
-          +'<div class="ep-form-group"><label class="ep-form-label">Base Salary <span class="req">*</span></label><input class="ep-form-input" type="number" placeholder="Enter base salary"></div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Pay Frequency <span class="req">*</span></label>'+apCS('ge-sal-payfreq',['Monthly','Biweekly','Weekly'],'','Select frequency')+'</div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Effective Date</label>'+apCD('ph-eff-date-2','','Select date')+'</div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Currency</label>'+apCS('ge-sal-currency',['EUR (€)','GBP (£)','INR (₹)','USD ($)'],'EUR (€)','EUR (€)')+'</div>'
-        +'</div>'
-      +'</div>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">'
-        +'<div class="ep-form-card" style="padding:14px"><div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Earnings</div><div style="color:var(--orange);font-size:12px;margin-bottom:4px">Base Salary is not set.</div><div style="color:#9ca3af;font-size:12px">No earnings payheads assigned</div></div>'
-        +'<div class="ep-form-card" style="padding:14px"><div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Deductions</div><div style="color:var(--orange);font-size:12px;margin-bottom:4px">Base Salary is not set.</div><div style="color:#9ca3af;font-size:12px">No deduction payheads assigned</div></div>'
-      +'</div>'
-      +'<div class="ep-form-card" style="margin-bottom:14px">'
-        +'<div class="ep-form-title">Assign Payheads</div>'
-        +'<div style="color:#9ca3af;font-size:12px;margin-bottom:10px">No payheads assigned</div>'
-        +'<label class="ep-form-label" style="display:block;margin-bottom:6px">Select Additional Payheads</label>'
-        +'<div class="ep-emp-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search payheads..."></div>'
-      +'</div>'
-      +'<div class="ep-form-card" style="background:#fffbf5;border-color:#fde68a;padding:16px 22px;margin-bottom:14px">'
-        +'<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:700;color:var(--navy)">Net Salary</span><span style="color:var(--orange);font-weight:700;font-size:20px">--</span></div>'
-      +'</div>'
-      +'<div class="ep-form-card" style="margin-bottom:16px">'
-        +'<div class="ep-form-title">Salary Schedule</div>'
-        +salScheduleTableHTML()
-      +'</div>'
-      +'<div style="display:flex;justify-content:flex-end;gap:10px"><button class="ep-cancel-btn">Cancel</button><button class="ep-save-btn">Save</button></div>';
+    body=empSalaryTabHTML(emp);   // js/pay-structure.js
   }else if(geTab==='leaves-holidays'){
     body=lhPanelHTML('ge',emp.name);
   }else if(geTab==='history'){
@@ -1214,7 +1137,7 @@ function buildAddLeaveModalHTML(){
       "setAlDurationType('"+type+"')",'data-type="'+type+'"');
   };
   const xSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  const uploadIco='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+  const uploadIco='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>';
   return '<div class="ct-modal-overlay">'
     +'<div class="ct-modal ct-modal--form" onclick="event.stopPropagation()" id="al-add-form">'
     /* Title on the left, the leave balance tiles on the right - where a
@@ -1840,6 +1763,10 @@ function chatStatusBadge(s){const m={active:{bg:'var(--st-ok-bg)',c:'var(--st-ok
 let ctStatusModal=null;   // {id, to} while the popup is open
 function ctPickStatus(contractId,status){
   document.querySelectorAll('.ct-action-menu').forEach(m=>m.classList.remove('open'));
+  /* The next stage is a send (Proposal Sent / Contract Sent): that is the
+     builder, not a status popup - there is a document to create first. */
+  const pc=contractsData.find(x=>x.id===contractId),pk=ctDocKindForStage(status);
+  if(pc&&pk&&CT_DOC_KINDS[pk].sent===status&&ctNextStage(pc)===status){ctBuilderOpen(contractId,pk);return;}
   ctStatusModal={id:contractId,to:status};
   renderADTPage();
   const inp=document.getElementById('ct-sm-comment-inp');if(inp)inp.focus();
@@ -1862,17 +1789,29 @@ function buildCtStatusModalHTML(){
   const preset=allowed?asked:(opts[1]||c.status);
   const xSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
   const arrow='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+  const changes=!!ctStatusModal.changes;
+  /* Approving (or questioning) a proposal / contract from here shows WHICH
+     version, with a way to read it first - the popup is not a blind approve. */
+  const dk=ctDocKindForStage(preset)||ctDocKindForStage(c.status);
+  const dd=dk?ctDocLatest(c,dk):null;
+  const docStrip=dd&&dd.status==='Sent'?'<div style="margin:0 0 14px">'+ctDocStripHTML(c,dd)+'</div>':'';
   return '<div class="ct-modal-overlay">'
     +'<div class="ct-modal ct-sm" style="width:min(540px,92vw)" role="dialog" aria-modal="true" aria-label="Update contract status" onclick="event.stopPropagation()">'
-    +'<div class="ct-modal-hdr"><span class="ct-modal-title">Update Status</span><button class="ct-modal-close" onclick="closeCtStatusModal()" aria-label="Close">'+xSvg+'</button></div>'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+(changes?'Request Changes':'Update Status')+'</span><button class="ct-modal-close" onclick="closeCtStatusModal()" aria-label="Close">'+xSvg+'</button></div>'
     +'<p class="ct-modal-sub">'+c.contractId+' &middot; '+c.empName+' &middot; '+ctTypeCfg(c.type).label+'</p>'
-    +'<div class="ct-sm-move">'+ctStatusBadge(c.status)+arrow+ctStatusBadge(preset)+'</div>'
-    +(allowed?'':'<div class="ct-sm-note">Contracts move one stage at a time. <b>'+asked+'</b> opens up once this contract reaches <b>'+preset+'</b>.</div>')
+    +docStrip
+    +(changes?'':'<div class="ct-sm-move">'+ctStatusBadge(c.status)+arrow+ctStatusBadge(preset)+'</div>')
+    +(allowed?'':(function(){
+      const next=ctNextStage(c);
+      // The stage in between belongs to someone else: say who, not just "later".
+      if(next&&!ctRoleCanEnter(next))return '<div class="ct-sm-note">This contract is waiting on <b>'+ctStageOwner(next)+'</b> to record <b>'+next+'</b>. You can add a comment for now; <b>'+asked+'</b> opens up after that.</div>';
+      return '<div class="ct-sm-note">Contracts move one stage at a time. <b>'+asked+'</b> opens up once this contract reaches <b>'+preset+'</b>.</div>';
+    })())
     +'<div class="ep-form-grid">'
     +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Status <span class="req">*</span></label>'
       +apCS('ct-sm-status-sel',opts,preset,'Select Status')+'</div>'
     +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Comment <span class="req">*</span></label>'
-      +'<textarea id="ct-sm-comment-inp" class="ep-form-input" rows="4" placeholder="Why is this contract moving?" style="resize:vertical;min-height:90px;height:auto;line-height:1.5"></textarea></div>'
+      +'<textarea id="ct-sm-comment-inp" class="ep-form-input" rows="4" placeholder="'+(changes?'What needs to change in this '+(dk||'document').toLowerCase()+'?':'Why is this contract moving?')+'" style="resize:vertical;min-height:90px;height:auto;line-height:1.5"></textarea></div>'
     +'</div>'
     +'<div class="ct-modal-foot">'
       +'<button class="add-link" onclick="ctStatusModalToLog()">View full log</button>'
@@ -2105,13 +2044,50 @@ function ctAiContext(c,v,back){
   return null;
 }
 
+/* The Logs bar's send buttons: "Create Proposal" (or "Continue Proposal
+   Draft"), and after a change request "Revise & Resend Proposal". */
+function ctSendLabels(c){
+  const out={};
+  Object.keys(CT_DOC_KINDS).forEach(function(k){
+    const K=CT_DOC_KINDS[k],dr=ctDocDraft(c,k);
+    out[K.sent]=(dr?'Continue '+K.title+' Draft':'Create '+K.title);
+    out['Resend '+K.title]=dr?'Continue '+K.title+' v'+dr.ver+' Draft':'Revise & Resend '+K.title;
+  });
+  return out;
+}
+function ctSendGo(c){
+  const out={};
+  Object.keys(CT_DOC_KINDS).forEach(function(k){
+    const js='ctBuilderOpen('+c.id+',\''+k+'\')';
+    out[CT_DOC_KINDS[k].sent]=js;out['Resend '+CT_DOC_KINDS[k].title]=js;
+  });
+  return out;
+}
 function ctLogsTabHTML(c){
   const raw=ctLogsData[c.id]||[];
-  const rows=raw.map(function(l){return ctLogRow(l,c.type);});
+  let rows=raw.map(function(l){return ctLogRow(l,c.type);});
+  // Client / Employee read only what was meant for them (see CT_STAGE_OWNER).
+  if(ctRoleIsExternal())rows=rows.filter(function(r){return r.visibility==='CLIENT';});
   /* A move to a stage BEHIND the current one is an override (ctSaveLog decides
      that from the stages), so those moves read as the amber "back" kind. */
   const flow=ctFlowFor(c.type),idx=flow.indexOf(c.status);
-  return lpLogsView(rows,ctLogFormHTML(c),{
+  /* This role has no move here but the contract does: say who it is waiting on
+     instead of a bare "No action available". */
+  const next=ctNextStage(c),owner=next?ctStageOwner(next):'';
+  const blocked=ctMoveOptions(c).length<2&&!!next;
+  return lpLogsView(rows,blocked?'':ctLogFormHTML(c),{
+    owner:ctRole()!=='Super Admin'&&next&&!blocked?owner:'',
+    current:c.status,
+    noAction:blocked?{title:'Waiting on '+owner,
+      sub:'<b>'+next+'</b> is recorded by '+owner+'. You are logged in as '+ctRole()+', so this contract is view only for you.'}:null,
+    // The proposal / contract being decided on, between the decision and the history.
+    side:ctDocSideHTML(c),
+    /* A send opens the builder (template -> fields -> preview -> send), never
+       the comment composer; the button says what it does. */
+    labels:ctSendLabels(c),
+    go:ctSendGo(c),
+    // Every entry about a document opens the exact version it was about.
+    rowExtra:function(r){return ctDocLogLinkHTML(c,r);},
     isBack:function(v){const j=flow.indexOf(v);return idx>=0&&j>=0&&j<idx;},
     // Ready for Payroll / Filed / Active - the flow's last stage is a finish.
     done:idx>=0&&idx===flow.length-1,
@@ -2123,11 +2099,11 @@ function ctLogsTabHTML(c){
     // What ctSaveLog writes: the stage, and the registry event the entry is stamped with.
     aiFields:function(v){
       const j=flow.indexOf(v),back=idx>=0&&j>=0&&j<idx;
-      const key=v===c.status?'COMMENT_ADDED':back?'STATUS_REVERTED':ctEventKeyFor(c.type,v);
+      const key=v===c.status?'COMMENT_ADDED':back?'STATUS_REVERTED':ctEventKeyFor(c.type,/^Resend /.test(v)?c.status:v);
       const ev=key&&typeof ctEventInfo==='function'?ctEventInfo(key,c.type):null;
-      return [{label:'Contract Status',from:c.status,to:v},
+      return [{label:'Contract Status',from:c.status,to:/^Resend /.test(v)?c.status:v},
         {label:'Event',group:'log',to:ev?ev.label:(back?'Stage reverted':'Stage changed')},
-        {label:'Visible To',group:'log',to:v===c.status||back?'Internal only':'Client and internal'}];
+        {label:'Visible To',group:'log',to:ctVisibilityFor(c,v)==='CLIENT'?'Client and internal':'Internal only'}];
     }
   });
 }
@@ -2154,16 +2130,622 @@ function ctLogsTabHTML(c){
    ONE stage forward, or go back to any stage behind it. Nothing further
    forward is offered, so a record cannot skip a stage through this control.
    Same shape as the compliance panel's ocaMoveOptions(). */
+/* ── Who records which contract log (PRD 2.1, 2.2, 3.6, User Flow) ─────────
+   The header's "Logged in as" (core.js currentRole) decides which moves this
+   person is offered. Each stage is owned by ONE role - the one the PRD says
+   performs it - and only that role (or Super Admin) can move a contract INTO
+   that stage:
+
+     Account Manager   Quotation Approved, Proposal Sent, Contract Sent
+                       (the AM builds and sends the proposal and the contract)
+     Client            Proposal Approved, Contract Approved
+                       (the Employer Admin approves both)
+     Ops               Onboarding / Pending Kickoff / Ready for Filing / Filed /
+                       Pending Onboarding / Ready for Payroll / Active
+                       (Ops runs onboarding and marks payroll readiness)
+     Compliance,       view only - oversight and audit (PRD 1.6). They read the
+     Finance           full internal log but record no stage.
+
+   Going BACKWARDS is an override, so it stays with Super Admin alone: an AM
+   answering a change request resends (Proposal Sent / Contract Sent), they do
+   not rewind the record.
+
+   What a role SEES: Client and Employee are outside Opendhi, so their Logs tab
+   lists only CLIENT-visible entries - internal comments, reverts and the
+   internal quote sign-off never reach them (PRD 3.5.6, emitContractEvent). */
+const CT_STAGE_OWNER={
+  'Quotation Approved':'Account Manager',
+  'Proposal Sent':'Account Manager',
+  'Proposal Approved':'Client',
+  'Contract Sent':'Account Manager',
+  'Contract Approved':'Client',
+  'Onboarding':'Ops','Pending Onboarding':'Ops','Pending Kickoff':'Ops',
+  'Ready for Filing':'Ops','Filed':'Ops','Ready for Payroll':'Ops','Active':'Ops'
+};
+/* Stages signed off inside Opendhi before the client sees anything. */
+const CT_INTERNAL_STAGES=['Quotation Approved'];
+function ctRole(){return typeof currentRole==='string'?currentRole:'Super Admin';}
+function ctRoleIsExternal(r){r=r||ctRole();return r==='Client'||r==='Employee';}
+function ctStageOwner(stage){return CT_STAGE_OWNER[stage]||'Super Admin';}
+function ctRoleCanEnter(stage){const r=ctRole();return r==='Super Admin'||ctStageOwner(stage)===r;}
+/* Who sees an entry: a forward stage move reaches the client unless that stage
+   is an internal sign-off; a client's own comment reaches the client; every
+   other comment and every revert is internal. */
+function ctVisibilityFor(c,to){
+  const flow=ctFlowFor(c.type),back=flow.indexOf(to)>=0&&flow.indexOf(c.status)>=0&&flow.indexOf(to)<flow.indexOf(c.status);
+  if(to===c.status)return ctRoleIsExternal()?'CLIENT':'INTERNAL';
+  if(back)return 'INTERNAL';
+  return CT_INTERNAL_STAGES.indexOf(to)>=0?'INTERNAL':'CLIENT';
+}
+/* The next stage on this contract, and who it is waiting on. */
+function ctNextStage(c){
+  const flow=ctFlowFor(c.type),idx=flow.indexOf(c.status);
+  return idx>=0&&idx<flow.length-1?flow[idx+1]:null;
+}
+
 function ctMoveOptions(c){
   const flow=ctFlowFor(c.type);
   const idx=flow.indexOf(c.status);
   /* Off the flow entirely (Inactive) - there is nowhere legal to go, so the
      select offers only the status it already has and the form is a note pad. */
   if(idx<0)return [c.status];
+  const next=ctNextStage(c);
+  /* A revised version - ONLY after the client has requested changes (PRD 3.2 /
+     3.3, US 30 AC4: the admin updates the template fields and resends). Not a
+     standing "resend" button: with nothing sent back there is nothing to
+     revise, and the client is the one who has to act. */
+  const dk=ctDocKindForStage(c.status),dl=dk?ctDocLatest(c,dk):null;
+  const resend=dk&&CT_DOC_KINDS[dk].sent===c.status&&dl&&dl.changes&&ctRoleCanEnter(c.status)?['Resend '+CT_DOC_KINDS[dk].title]:[];
   return [c.status]
-    .concat(idx<flow.length-1?[flow[idx+1]]:[])
-    .concat(flow.slice(0,idx).reverse());   // nearest stage back first
+    .concat(next&&ctRoleCanEnter(next)?[next]:[])
+    .concat(resend)
+    // Reverts are overrides: Super Admin only. Nearest stage back first.
+    .concat(ctRole()==='Super Admin'?flow.slice(0,idx).reverse():[]);
 }
+
+/* ══ THE PROPOSAL AND THE CONTRACT, AS DOCUMENTS ═══════════════════════════
+   Approving a proposal nobody can read is not an approval. So the two things
+   the client is asked to approve are documents on the record (c.docs), each
+   with a version, and every log entry about one points at the version it was
+   about (row.doc = {kind, ver}):
+
+     Proposal Sent / Contract Sent       a NEW version is issued; any earlier
+                                         one still open is Superseded (a resend
+                                         after Request Changes - PRD 3.2, 3.3)
+     Proposal Approved / Contract Approved  that version becomes Approved and is
+                                         frozen (PRD: approved contracts are
+                                         immutable)
+     a comment while one is out          linked to the version being discussed,
+                                         so a change request names what it is
+                                         about
+     a revert behind the Sent stage      the version is Withdrawn - kept, never
+                                         deleted (previous versions remain in
+                                         the audit history)
+
+   The document's body is built from the contract's own fields (the PRD's
+   Proposal Builder and Contract Builder fields), not invented terms. The
+   reader is the Compliance panel's viewer (oca-doc-*), so a document reads
+   the same wherever it is opened. */
+const CT_DOC_KINDS={
+  Proposal:{sent:'Proposal Sent',ok:'Proposal Approved',prefix:'PRO',title:'Proposal'},
+  Contract:{sent:'Contract Sent',ok:'Contract Approved',prefix:'AGR',title:'Contract'}
+};
+function ctDocKindForStage(s){
+  for(const k in CT_DOC_KINDS)if(CT_DOC_KINDS[k].sent===s||CT_DOC_KINDS[k].ok===s)return k;
+  return null;
+}
+/* Seeded once from where the contract already stands - one version per
+   document it has reached, dated from that stage's log entry. */
+function ctDocs(c){
+  if(c.docs)return c.docs;
+  c.docs=[];
+  const flow=ctFlowFor(c.type),idx=flow.indexOf(c.status);
+  const logs=ctLogsData[c.id]||[];
+  const at=function(stage){return logs.find(function(l){return (l.newStatus||l.status)===stage;});};
+  // No log for the stage: fall back to the contract's own date, read as a date.
+  const recDate=cdLabel(String(c.date||'').split(' ')[0])||String(c.date||'').split(' ')[0];
+  Object.keys(CT_DOC_KINDS).forEach(function(k){
+    const K=CT_DOC_KINDS[k],si=flow.indexOf(K.sent),oi=flow.indexOf(K.ok);
+    if(si<0||idx<si)return;
+    const s=at(K.sent),o=at(K.ok),done=idx>=oi,tpl=ctTemplateFor(c,k).tpl;
+    c.docs.push({kind:k,ver:1,status:done?'Approved':'Sent',
+      sentBy:s?s.user:'Account Manager',sentOn:s?s.date:recDate,
+      approvedBy:done?(o?o.user:'Client'):'',approvedOn:done?(o?o.date:recDate):'',
+      templateId:tpl?tpl.templateId:'',templateName:tpl?tpl.templateName:''});
+  });
+  return c.docs;
+}
+/* Badge: a sent version the client has pushed back reads as that. */
+function ctDocBadge(d){
+  const lbl=d.status==='Sent'&&d.changes?'Changes Requested':d.status;
+  const tone=d.status==='Sent'?(d.changes?'Rejected':'Pending'):d.status==='Draft'?'Inactive':d.status;
+  return '<span class="lp-status-badge tone-'+statusTone(tone)+'">'+lbl+'</span>';
+}
+/* The newest version that has LEFT Opendhi - a draft is not one. */
+function ctDocLatest(c,kind){
+  const d=ctDocs(c).filter(function(x){return x.kind===kind&&x.status!=='Draft';});
+  return d.length?d[d.length-1]:null;
+}
+function ctDocDraft(c,kind){return ctDocs(c).find(function(x){return x.kind===kind&&x.status==='Draft';})||null;}
+
+/* ── Template fetch (PRD: Contract Template Master & Dynamic Template Fetching)
+   Country of work + Employment Type + Category, Active only. None or more than
+   one blocks the action with the PRD's own messages. */
+function ctTemplateFor(c,kind){
+  const country=c.countryOfOp||c.country,type=String(c.type||'').toUpperCase();
+  const hits=(typeof contractTemplatesData!=='undefined'?contractTemplatesData:[]).filter(function(t){
+    return t.status==='Active'&&t.country===country&&String(t.employmentType).toUpperCase()===type&&t.category===kind;});
+  if(!hits.length)return {err:kind==='Proposal'
+    ?'Proposal template not configured for this country. Please contact admin.'
+    :'No valid contract template found for '+country+' – '+type+'.'};
+  if(hits.length>1)return {err:'Multiple active templates found for '+country+' – '+type+' – '+kind+'. Deactivate the duplicates in Contract Templates first.'};
+  return {tpl:hits[0]};
+}
+function ctDocGet(c,kind,ver){return ctDocs(c).find(function(x){return x.kind===kind&&x.ver===ver;})||null;}
+function ctDocRef(c,d){return CT_DOC_KINDS[d.kind].prefix+'-'+c.contractId+'-v'+d.ver;}
+function ctDocName(c,d){return CT_DOC_KINDS[d.kind].title+' v'+d.ver+' &middot; '+ctDocRef(c,d);}
+/* What a version is waiting on, in a line. */
+function ctDocStateLine(c,d){
+  const K=CT_DOC_KINDS[d.kind];
+  if(d.status==='Approved')return 'Approved on '+d.approvedOn+' by '+d.approvedBy;
+  if(d.status==='Superseded')return 'Replaced by a newer version';
+  if(d.status==='Withdrawn')return 'Withdrawn - the contract was moved back';
+  if(d.status==='Draft')return 'Draft saved on '+d.savedOn+' by '+d.savedBy+' &middot; not sent to the client yet';
+  if(d.changes)return 'Changes requested on '+d.changes.on+' by '+d.changes.by+' &middot; awaiting a revised version';
+  return 'Sent on '+d.sentOn+' by '+d.sentBy+' &middot; awaiting '+ctStageOwner(K.ok)+' approval';
+}
+
+/* The document side of a status move - called by ctSaveLog with the move
+   already decided, BEFORE c.status changes. Returns the {kind, ver} the log
+   entry is about, or null. */
+function ctDocApplyMove(c,from,to,back){
+  ctDocs(c);
+  const s=stampNow();
+  if(back){
+    // Every document whose Sent stage is now ahead of the contract is withdrawn.
+    const flow=ctFlowFor(c.type),ti=flow.indexOf(to);
+    c.docs.forEach(function(d){
+      if(flow.indexOf(CT_DOC_KINDS[d.kind].sent)>ti&&(d.status==='Sent'||d.status==='Approved'))d.status='Withdrawn';
+    });
+    /* Back to a Sent stage itself: that document is out for approval again, so
+       its newest version reopens (approval cleared - it is the log's to keep). */
+    const rk=ctDocKindForStage(to),rd=rk&&CT_DOC_KINDS[rk].sent===to?ctDocLatest(c,rk):null;
+    if(rd&&rd.status==='Approved'){rd.status='Sent';rd.approvedBy='';rd.approvedOn='';return {kind:rk,ver:rd.ver};}
+    return null;
+  }
+  const kind=ctDocKindForStage(to===from?from:to);
+  if(!kind)return null;
+  const K=CT_DOC_KINDS[kind],cur=ctDocLatest(c,kind);
+  if(to===from)return cur&&cur.status==='Sent'?{kind:kind,ver:cur.ver}:null;   // a comment on the live version
+  if(to===K.sent){
+    c.docs.forEach(function(d){if(d.kind===kind&&d.status==='Sent')d.status='Superseded';});
+    const d={kind:kind,ver:cur?cur.ver+1:1,status:'Sent',sentBy:CURRENT_USER,sentOn:s.date,approvedBy:'',approvedOn:''};
+    c.docs.push(d);
+    return {kind:kind,ver:d.ver};
+  }
+  if(to===K.ok&&cur){
+    cur.status='Approved';cur.approvedBy=CURRENT_USER+(ctRole()!=='Super Admin'?' ('+ctRole()+')':'');cur.approvedOn=s.date;
+    return {kind:kind,ver:cur.ver};
+  }
+  return null;
+}
+/* Which version a log entry is about. Live entries carry it; a seeded entry
+   for a document stage is about the first version. */
+function ctRowDoc(c,r){
+  if(r.doc)return r.doc;
+  const kind=ctDocKindForStage(r.newStatus||r.status);
+  return kind&&ctDocGet(c,kind,1)?{kind:kind,ver:1}:null;
+}
+
+/* ── The strip above the log table, and the link on each entry ── */
+function ctDocStripHTML(c,d){
+  return '<div class="oca-docstrip">'
+    +'<div class="oca-docstrip-ico">'+OCA_ICO.file+'</div>'
+    +'<div class="oca-docstrip-txt">'
+    +'<div class="oca-docstrip-name">'+ctDocName(c,d)+'</div>'
+    +'<div class="oca-docstrip-meta">'+ctDocStateLine(c,d)+'</div>'
+    +'</div>'
+    +ctDocBadge(d)
+    +'<button class="oca-act oca-act-view" onclick="ctOpenDoc('+c.id+',\''+d.kind+'\','+d.ver+')">'+OCA_ICO.eye+'<span>View</span></button>'
+    +'</div>';
+}
+/* Newest document first: once the contract is out, it is what matters. */
+function ctDocSideHTML(c){
+  // A draft is Opendhi's working copy: staff see it, the client never does.
+  const docs=[];
+  ['Contract','Proposal'].forEach(function(k){
+    const dr=ctRoleIsExternal()?null:ctDocDraft(c,k);if(dr)docs.push(dr);
+    const l=ctDocLatest(c,k);if(l)docs.push(l);
+  });
+  if(!docs.length)return '';
+  const older=ctDocs(c).filter(function(x){return x.status==='Superseded'||x.status==='Withdrawn';}).length;
+  return '<div class="lpl-side">'+docs.map(function(d){return ctDocStripHTML(c,d);}).join('')
+    +(older?'<div class="oca-docstrip-meta" style="padding:0 4px">'+older+' earlier version'+(older===1?'':'s')+' - open them from the log entries below.</div>':'')
+    +'</div>';
+}
+/* On a log row: a small document chip, not a bare text link - it names the
+   file the entry is about and where that version stands NOW (a v1 that was
+   later replaced says so), so the row reads as "this entry -> that document". */
+function ctDocLogLinkHTML(c,r){
+  const ref=ctRowDoc(c,r);if(!ref)return '';
+  const d=ctDocGet(c,ref.kind,ref.ver);
+  if(!d||(d.status==='Draft'&&ctRoleIsExternal()))return '';
+  const st=d.status==='Sent'&&d.changes?'Changes requested':d.status;
+  const tone=d.status==='Approved'?'ok':d.status==='Sent'&&!d.changes?'wait':d.changes?'bad':'idle';
+  return '<button type="button" class="ct-doc-chip" title="Open '+CT_DOC_KINDS[ref.kind].title+' v'+ref.ver+' ('+ctDocRef(c,d)+')" onclick="ctOpenDoc('+c.id+',\''+ref.kind+'\','+ref.ver+')">'
+    +'<span class="ct-doc-chip-ico">'+OCA_ICO.file+'</span>'
+    +'<span class="ct-doc-chip-name">'+CT_DOC_KINDS[ref.kind].title+' v'+ref.ver+'</span>'
+    +'<span class="ct-doc-chip-st is-'+tone+'">'+st+'</span>'
+    +'<svg class="ct-doc-chip-go" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><polyline points="8 7 17 7 17 16"/></svg>'
+    +'</button>';
+}
+
+/* ── The builder's fields (PRD User Flow 2 "Proposal Builder", 5 "Contract
+   Builder") - the template's fields, since the Template Master holds the file
+   and not a field map yet (Mandatory Fields Mapping is out of scope). One list
+   drives the builder form, its validation and the document pages, so what the
+   AM fills is exactly what the client reads. */
+const CT_CURRENCIES=['INR','EUR','GBP','USD'];
+const CT_BUILDER_FIELDS={
+  Proposal:[
+    {sec:'Parties'},
+    {k:'entity',label:'Client Entity',ro:true},
+    {k:'role',label:'Employee / Role',ro:true},
+    {sec:'Compensation and fees'},
+    {k:'salary',label:'Salary',type:'num',req:true},
+    {k:'currency',label:'Currency',type:'sel',opts:CT_CURRENCIES,req:true},
+    {k:'billing',label:'Billing Frequency',type:'sel',opts:['Monthly','Weekly'],req:true},
+    {k:'fee',label:'Employer Fee (ADT monthly)',type:'num',req:true},
+    {sec:'Statutory and start'},
+    {k:'socialPct',label:'Social Premiums %',type:'num',req:true},
+    {k:'start',label:'Start Date',type:'date',req:true},
+    {k:'statutory',label:'Statutory Assumptions',type:'area',full:true,ph:'e.g. Holiday bonus 8%, 13th month accrued monthly'},
+    {k:'notes',label:'Notes / Special Terms',type:'area',full:true,ph:'Anything the client should know before approving'}
+  ],
+  Contract:[
+    {sec:'Employee'},
+    {k:'name',label:'Employee Name',ro:true},
+    {k:'dob',label:'Date of Birth',type:'date'},
+    {k:'address',label:'Address',type:'text',full:true,ph:'Optional'},
+    {sec:'Role and place of work'},
+    {k:'jobTitle',label:'Job Title',type:'text',req:true},
+    {k:'workLoc',label:'Work Location Type',type:'sel',opts:['On-site','Remote','Hybrid'],req:true},
+    {k:'start',label:'Start Date',type:'date',req:true},
+    {k:'hours',label:'Working Hours (hrs / day)',type:'num',req:true},
+    {sec:'Pay'},
+    {k:'salary',label:'Salary',type:'num',req:true},
+    {k:'currency',label:'Currency',type:'sel',opts:CT_CURRENCIES,req:true},
+    {k:'payFreq',label:'Pay Frequency',type:'sel',opts:['Monthly','Weekly'],req:true},
+    {sec:'Probation and notice'},
+    {k:'probation',label:'Probation Clause',type:'sel',opts:['Yes','No'],req:true},
+    {k:'probMonths',label:'Probation Period (months)',type:'num',showIf:{k:'probation',v:'Yes'},req:true},
+    {k:'notice',label:'Notice Period (months)',type:'num',req:true},
+    {k:'clauses',label:'Special Clauses',type:'area',full:true,ph:'Optional'}
+  ]
+};
+/* What the builder opens with: the deal's own data (PRD: "auto from deal"). */
+function ctDocDefaults(c,kind){
+  const cm=c.commercial||{},start=String(c.empDuration||'').split(/\s*[–-]\s*(?=\d{4}-)/)[0]||'';
+  if(kind==='Proposal')return {entity:'Dhi Hyperlocal',role:c.empName+' · '+(c.jobTitle||c.empDesig||'--'),
+    salary:c.payAmount||'',currency:c.currency||'',billing:c.payFrequency||'Monthly',fee:cm.adtFee||'',
+    socialPct:cm.socialPremPct||'',start:start,statutory:'',notes:''};
+  return {name:c.empName,dob:c.dob||'',address:'',jobTitle:c.jobTitle||c.empDesig||'',workLoc:'On-site',start:start,
+    hours:c.workSchedule||'',salary:c.payAmount||'',currency:c.currency||'',payFreq:c.payFrequency||'Monthly',
+    probation:'Yes',probMonths:c.probation||'3',notice:c.notice||'1',clauses:''};
+}
+function ctDocFields(c,d){return Object.assign(ctDocDefaults(c,d.kind),d.fields||{});}
+
+/* ── The document itself ── */
+function ctMoney(cur,x){
+  if(x==null||x==='')return '--';
+  const n=parseFloat(String(x).replace(/[^\d.]/g,''));
+  return (cur?cur+' ':'')+(isNaN(n)?x:n.toLocaleString('en-IN',{maximumFractionDigits:2}));
+}
+function ctDocPagesHTML(c,d){
+  const cm=c.commercial||{},F=ctDocFields(c,d);
+  const end=String(c.empDuration||'').split(/\s*[–-]\s*(?=\d{4}-)/)[1]||'';
+  const country=c.countryOfOp||c.country;
+  const dt=function(x){return cdLabel(x)||x;};
+  const row=function(k,v){return ocaDocMetaRow(k,v==null||v===''?'--':v);};
+  const grid=function(rows){return '<div class="oca-doc-meta">'+rows.join('')+'</div>';};
+  const para=function(h,t){return t?'<h2 class="oca-doc-h2">'+h+'</h2><p class="oca-doc-p">'+lplEsc(t)+'</p>':'';};
+  const isP=d.kind==='Proposal';
+  const kindLbl=ctTypeCfg(c.type).label+' '+(isP?'Proposal':'Employment Contract');
+  let p1='<div class="oca-doc-lh"><div class="oca-doc-lh-org">Opendhi</div><div class="oca-doc-lh-kind">'+kindLbl+'</div></div>'
+    +'<h1 class="oca-doc-h1">'+(isP?'Proposal for '+c.empName:'Employment Agreement - '+c.empName)+'</h1>'
+    +grid([row('Reference',ctDocRef(c,d)),row('Version',d.ver+(d.status==='Draft'?' (draft)':'')),
+      row('Client Entity','Dhi Hyperlocal'),row('Issued',d.status==='Draft'?'Not sent yet':d.sentOn+' by '+d.sentBy),
+      row('Template',d.templateName?d.templateName+' (ID '+d.templateId+')':'')]);
+  if(isP){
+    p1+='<p class="oca-doc-p">Opendhi proposes to engage <strong>'+c.empName+'</strong> as <strong>'+(c.jobTitle||c.empDesig||'--')
+      +'</strong> in <strong>'+country+'</strong> on your behalf, as Employer of Record, on the terms below.</p>'
+      +'<h2 class="oca-doc-h2">Commercial terms</h2>'
+      +grid([row('Salary',ctMoney(F.currency,F.salary)+(F.billing?' / '+F.billing.toLowerCase():'')),
+        row('Currency',F.currency),row('Billing Frequency',F.billing),
+        row('Employer Fee (ADT monthly)',ctMoney(F.currency,F.fee)),row('Monthly Invoice Value',ctMoney(F.currency,cm.monthlyInvoice)),
+        row('Social Premiums',F.socialPct?F.socialPct+'%':'')])
+      +'<h2 class="oca-doc-h2">Engagement</h2>'
+      +grid([row('Start Date',dt(F.start)),row('End Date',end?dt(end):'Open ended'),row('Employment Type',c.serviceType),row('Work Permit',c.workPermit?'Required':'Not required')])
+      +para('Statutory assumptions',F.statutory)+para('Notes and special terms',F.notes);
+  }else{
+    const prop=ctDocLatest(c,'Proposal');
+    p1+='<p class="oca-doc-p">This agreement is made between Opendhi, as Employer of Record for <strong>Dhi Hyperlocal</strong>, and <strong>'
+      +c.empName+'</strong>, on the terms of the approved proposal'+(prop?' '+ctDocRef(c,prop):'')+'.</p>'
+      +'<h2 class="oca-doc-h2">Employee</h2>'
+      +grid([row('Name',F.name),row('Date of Birth',dt(F.dob)),row('Nationality',c.nationality),row('Address',F.address)])
+      +'<h2 class="oca-doc-h2">Role and place of work</h2>'
+      +grid([row('Job Title',F.jobTitle),row('Work Location',F.workLoc+' · '+country),row('Start Date',dt(F.start)),row('Term',end?'Fixed term until '+dt(end):'Permanent')])
+      +'<h2 class="oca-doc-h2">Pay and hours</h2>'
+      +grid([row('Salary',ctMoney(F.currency,F.salary)),row('Currency',F.currency),row('Pay Frequency',F.payFreq),row('Working Hours',F.hours?F.hours+' hrs / day':'')])
+      +'<h2 class="oca-doc-h2">Probation and notice</h2>'
+      +grid([row('Probation',F.probation==='Yes'?(F.probMonths||'--')+' months':'No probation'),row('Notice Period',F.notice?F.notice+' months':'')])
+      +para('Special clauses',F.clauses);
+  }
+  const p2='<h2 class="oca-doc-h2">'+(isP?'Acceptance':'Execution')+'</h2>'
+    +'<p class="oca-doc-p">'+(isP
+      ?'Approving this proposal in the portal records the client\'s acceptance and allows the contract to be prepared.'
+      :'Approving this contract in the portal executes it. Once approved it cannot be edited, and an order and the employee record are created.')+'</p>'
+    +'<div class="oca-doc-sign">'
+    +'<div class="oca-doc-sign-col"><div class="oca-doc-sign-rule"></div><div class="oca-doc-sign-k">Issued by</div><div class="oca-doc-sign-v">'+d.sentBy+', Opendhi</div></div>'
+    +'<div class="oca-doc-sign-col"><div class="oca-doc-sign-rule"></div><div class="oca-doc-sign-k">'+(d.status==='Approved'?'Approved by':'Awaiting approval by')+'</div>'
+    +'<div class="oca-doc-sign-v">'+(d.status==='Approved'?d.approvedBy+' on '+d.approvedOn:'Client (Employer Admin)')+'</div></div>'
+    +'</div>';
+  return '<section class="oca-doc-page" data-pg="1">'+p1+'<div class="oca-doc-pg-no">Page 1 of 2</div></section>'
+    +'<section class="oca-doc-page" data-pg="2">'+p2+'<div class="oca-doc-pg-no">Page 2 of 2</div></section>';
+}
+/* The viewer's footer holds the decision, as the Compliance viewer's does -
+   but only on the version that is out for approval, and only for the role
+   that approves it. Anyone else gets a reader. */
+function ctDocViewerHTML(c,d){
+  const K=CT_DOC_KINDS[d.kind],latest=ctDocLatest(c,d.kind);
+  // Not on a version the client already sent back - a revised one is coming.
+  const decide=d.status==='Sent'&&!d.changes&&latest===d&&c.status===K.sent&&ctRoleCanEnter(K.ok);
+  const foot=decide
+    ?'<button class="oca-act oca-act-reject" onclick="ctDocDecide('+c.id+',\'changes\')">Request Changes</button>'
+     +'<button class="oca-act oca-act-approve" onclick="ctDocDecide('+c.id+',\''+K.ok+'\')">Approve '+K.title+'</button>'
+    :'<button class="oca-act" onclick="closeOcaDocPreview()">Close</button>';
+  const q=decide?'Read the '+K.title.toLowerCase()+', then approve it or request changes'
+    :d.status==='Draft'?'Draft - the client has not seen this version'
+    :d.status==='Sent'&&!d.changes&&!ctRoleCanEnter(K.ok)?'Awaiting '+ctStageOwner(K.ok)+' approval'
+    :ctDocStateLine(c,d);
+  return '<div class="oca-doc-ov" onclick="closeOcaDocPreview()">'
+    +'<div class="oca-doc-modal" role="dialog" aria-modal="true" aria-label="'+K.title+' preview" onclick="event.stopPropagation()">'
+    +'<div class="oca-doc-hd"><div class="oca-doc-hd-ico">'+OCA_ICO.file+'</div>'
+    +'<div class="oca-doc-hd-txt"><div class="oca-doc-hd-name">'+ctDocName(c,d)+'</div>'
+    +'<div class="oca-doc-hd-sub">'+c.empName+' &middot; Contract '+c.contractId+' &middot; '+ctTypeCfg(c.type).label+' &middot; '+(c.countryOfOp||c.country)+'</div></div>'
+    +ctDocBadge(d)
+    +'<button class="oca-doc-close" onclick="closeOcaDocPreview()" title="Close">'+OCA_ICO.x+'</button></div>'
+    +'<div class="oca-doc-bar"><span class="oca-doc-pgind" id="oca-doc-pgind">Page 1 of 2</span>'
+    +'<div class="oca-doc-zoom"><button class="oca-doc-zbtn" onclick="ocaDocZoomBy(-.1)" title="Zoom out">&minus;</button>'
+    +'<span class="oca-doc-zlbl" id="oca-doc-zoom-lbl">100%</span><button class="oca-doc-zbtn" onclick="ocaDocZoomBy(.1)" title="Zoom in">+</button></div>'
+    +'<button class="oca-doc-dl" onclick="showToast(\'Preview only\',\'info\',\'PDF download is not available in this prototype.\')" title="Download PDF">'+OCA_ICO.dl+'<span>Download PDF</span></button></div>'
+    +'<div class="oca-doc-viewer" id="oca-doc-viewer" onscroll="ocaDocOnScroll()">'+ctDocPagesHTML(c,d)+'</div>'
+    +'<div class="oca-doc-ft"><span class="oca-doc-ft-q">'+q+'</span><div class="oca-doc-ft-btns">'+foot+'</div></div>'
+    +'</div></div>';
+}
+function ctOpenDoc(id,kind,ver){
+  const c=contractsData.find(function(x){return x.id===id;});if(!c)return;
+  const d=ctDocGet(c,kind,ver);
+  if(!d||(d.status==='Draft'&&ctRoleIsExternal())){showToast('Nothing to view','info',kind+' v'+ver+' is not on this contract.');return;}
+  closeOcaDocPreview();
+  ocaDocZoom=1;
+  const host=document.createElement('div');
+  host.id='oca-doc-host';
+  host.innerHTML=ctDocViewerHTML(c,d);
+  document.body.appendChild(host);
+  document.addEventListener('keydown',ocaDocKey);
+}
+/* Deciding from the viewer goes through the status popup, so it still needs
+   a comment and commits through ctSaveLog like every other move. Request
+   Changes is a comment on the live version (the flow has no separate state for
+   it yet), which the client's role makes client-visible. */
+function ctDocDecide(id,to){
+  closeOcaDocPreview();
+  const c=contractsData.find(function(x){return x.id===id;});if(!c)return;
+  ctStatusModal={id:id,to:to==='changes'?c.status:to,changes:to==='changes'};
+  renderADTPage();
+  const inp=document.getElementById('ct-sm-comment-inp');if(inp)inp.focus();
+}
+
+/* ══ PROPOSAL / CONTRACT BUILDER ═════════════════════════════════════════════
+   PRD User Flow 2-3 and 5: "Proposal Sent" (and "Contract Sent") does not flip
+   a status - it opens a builder on the template fetched for this contract's
+   country + type + category, the AM fills the fields, previews the document,
+   and sends it. In order:
+
+     open      fetch the Active template; none / duplicates block with the
+               PRD's message and nothing opens
+     edit      the template's fields, pre-filled from the deal (or from the
+               version being revised, with the client's change request shown)
+     Save Draft  version saved as Draft - internal only, no status change.
+               First save logs PROPOSAL_CREATED / AGREEMENT_CREATED.
+     Preview   the document exactly as the client will read it
+     Send      channels (Email default, In-app), a comment, and the PRD's
+               confirmation line; then the version is Sent, any version still
+               out is Superseded, the contract enters the Sent stage, and the
+               log entry carries the version and the template it came from.
+
+   Closing with unsaved edits asks "Save draft before leaving?" (PRD edge
+   case) in the footer rather than a second popup. */
+let ctBuilder=null;
+function ctBuilderOpen(id,kind){
+  const c=contractsData.find(function(x){return x.id===id;});if(!c)return;
+  const K=CT_DOC_KINDS[kind];
+  if(!ctRoleCanEnter(K.sent)){showToast('Not allowed','error',K.sent+' is recorded by '+ctStageOwner(K.sent)+', not '+ctRole()+'.');return;}
+  const t=ctTemplateFor(c,kind);
+  if(t.err){showToast(K.title+' cannot be created','error',t.err);return;}
+  document.querySelectorAll('.ct-action-menu').forEach(function(m){m.classList.remove('open');});
+  ctStatusModal=null;
+  const draft=ctDocDraft(c,kind),latest=ctDocLatest(c,kind);
+  // A revision starts from the version the client sent back; a draft from itself.
+  const base=draft?draft.fields:(latest&&latest.changes?latest.fields:null);
+  const f=Object.assign(ctDocDefaults(c,kind),base||{});
+  ctBuilder={id:id,kind:kind,tpl:t.tpl,step:'edit',f:f,saved:JSON.stringify(f),leaving:false,err:'',
+    ver:draft?draft.ver:(latest?latest.ver+1:1),revising:!!(latest&&latest.changes),changes:latest&&latest.changes?latest.changes:null,
+    channels:{email:true,inapp:true}};
+  renderADTPage();
+}
+function ctBuilderFields(){
+  const b=ctBuilder;
+  return CT_BUILDER_FIELDS[b.kind].filter(function(d){return !d.sec&&!d.ro&&(!d.showIf||b.f[d.showIf.k]===d.showIf.v);});
+}
+/* Read the form into state - before every repaint, so nothing typed is lost. */
+function ctBuilderCapture(){
+  const b=ctBuilder;if(!b||b.step!=='edit')return;
+  CT_BUILDER_FIELDS[b.kind].forEach(function(d){
+    if(d.sec||d.ro)return;
+    const id='ctb-'+d.k;
+    if(d.type==='sel'){const v=getCSValue(id);if(v!=null&&document.getElementById('csw-'+id))b.f[d.k]=v;}
+    else if(d.type==='date'){const el=document.getElementById(id);if(el)b.f[d.k]=el.value;}
+    else{const el=document.getElementById(id);if(el)b.f[d.k]=el.value.trim();}
+  });
+}
+function ctBuilderMissing(){
+  return ctBuilderFields().filter(function(d){return d.req&&!String(ctBuilder.f[d.k]||'').trim();});
+}
+function ctBuilderFieldHTML(d){
+  const b=ctBuilder,v=b.f[d.k]==null?'':String(b.f[d.k]),id='ctb-'+d.k;
+  if(d.showIf&&b.f[d.showIf.k]!==d.showIf.v)return '';
+  const lbl='<label class="ep-form-label">'+d.label+(d.req?' <span class="req">*</span>':'')+'</label>';
+  let ctl;
+  if(d.ro)ctl='<div class="ep-form-input" style="background:var(--light);color:var(--gray);display:flex;align-items:center">'+lplEsc(v)+'</div>';
+  else if(d.type==='sel')ctl=apCS(id,d.opts.indexOf(v)<0&&v?d.opts.concat([v]):d.opts,v,'Select',d.k==='probation'?'ctBuilderRepaint':undefined);
+  else if(d.type==='date')ctl=apCD(id,v,'Select date');
+  else if(d.type==='area')ctl='<textarea id="'+id+'" class="ep-form-input" rows="3" placeholder="'+lplAttr(d.ph||'')+'" style="resize:vertical;min-height:72px;height:auto;line-height:1.5">'+lplEsc(v)+'</textarea>';
+  else ctl='<input id="'+id+'" class="ep-form-input" type="'+(d.type==='num'?'number':'text')+'" min="0" value="'+lplAttr(v)+'" placeholder="'+lplAttr(d.ph||'')+'">';
+  return '<div class="ep-form-group'+(d.full?' ep-form-full':'')+'" data-k="'+d.k+'">'+lbl+ctl+'</div>';
+}
+// Probation Yes/No shows or hides the months field.
+function ctBuilderRepaint(){ctBuilderCapture();renderADTPage();}
+function ctBuilderHTML(){
+  const b=ctBuilder,c=b&&contractsData.find(function(x){return x.id===b.id;});
+  if(!c){ctBuilder=null;return '';}
+  const K=CT_DOC_KINDS[b.kind],lc=K.title.toLowerCase();
+  const xSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  const title=(b.revising?'Revise ':'Create ')+K.title+' &middot; v'+b.ver;
+  const tplStrip='<div class="oca-docstrip" style="margin-bottom:12px"><div class="oca-docstrip-ico">'+OCA_ICO.file+'</div>'
+    +'<div class="oca-docstrip-txt"><div class="oca-docstrip-name">Template: '+lplEsc(b.tpl.templateName)+' &middot; ID '+b.tpl.templateId+'</div>'
+    +'<div class="oca-docstrip-meta">'+b.tpl.country+' &middot; '+b.tpl.employmentType+' &middot; '+b.tpl.category+' &middot; fetched from Contract Templates</div></div>'
+    +'<span class="lp-status-badge tone-'+statusTone('Active')+'">Active</span></div>';
+  const changes=b.changes?'<div class="ct-sm-note" style="margin-bottom:12px"><b>Changes requested</b> on v'+(b.ver-1)+' by '+b.changes.by+' ('+b.changes.on+'): &ldquo;'+lplEsc(b.changes.comment)+'&rdquo;</div>':'';
+  const err=b.err?'<div class="ct-sm-note" style="margin-bottom:12px;border-color:var(--st-bad-bd);background:var(--st-bad-bg);color:var(--st-bad-fg)">'+b.err+'</div>':'';
+  let body,foot;
+  if(b.step==='edit'){
+    let html='',open=false;
+    CT_BUILDER_FIELDS[b.kind].forEach(function(d){
+      if(d.sec){html+=(open?'</div>':'')+'<div class="lp-sb-section-title" style="margin:14px 0 8px">'+d.sec+'</div><div class="ep-form-grid">';open=true;return;}
+      html+=ctBuilderFieldHTML(d);
+    });
+    body=html+(open?'</div>':'');
+    foot=b.leaving
+      ?'<span class="oca-doc-ft-q" style="flex:1">You have unsaved changes. Save draft before leaving?</span>'
+        +'<div class="ct-modal-btns"><button class="ep-cancel-btn" onclick="ctBuilderClose(true)">Discard</button>'
+        +'<button class="ep-save-btn" onclick="ctBuilderSaveDraft(true)">Save Draft</button></div>'
+      :'<button class="add-link" onclick="ctBuilderSaveDraft(false)">Save Draft</button>'
+        +'<div class="ct-modal-btns"><button class="ep-cancel-btn" onclick="ctBuilderClose()">Cancel</button>'
+        +'<button class="ep-save-btn" onclick="ctBuilderPreview()">Preview '+K.title+' &rarr;</button></div>';
+  }else{
+    const d={kind:b.kind,ver:b.ver,status:'Draft',fields:b.f,templateId:b.tpl.templateId,templateName:b.tpl.templateName};
+    const chk=function(k,l,note){return '<label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px;font-size:13px;cursor:pointer">'
+      +'<input type="checkbox" '+(b.channels[k]?'checked':'')+' onchange="ctBuilder.channels.'+k+'=this.checked">'+l+(note?'<span style="color:var(--gray);font-size:11.5px">'+note+'</span>':'')+'</label>';};
+    body='<div class="oca-doc-viewer" style="max-height:none;overflow:visible;border-radius:10px">'+ctDocPagesHTML(c,d)+'</div>'
+      +'<div class="lp-sb-section-title" style="margin:16px 0 8px">Send to client</div>'
+      +'<div class="ep-form-grid">'
+      +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Notify via <span class="req">*</span></label><div>'+chk('email','Email',' (default)')+chk('inapp','In-app notification')+'</div></div>'
+      +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Comment <span class="req">*</span></label>'
+      +'<textarea id="ctb-comment" class="ep-form-input" rows="3" style="resize:vertical;min-height:72px;height:auto;line-height:1.5">'
+      +lplEsc(b.comment!=null?b.comment:(b.revising?K.title+' v'+b.ver+' revised as requested and sent for approval.':K.title+' v'+b.ver+' sent for your review and approval.'))+'</textarea></div>'
+      +'</div>'
+      +'<div class="ct-sm-note" style="margin-top:4px">Send '+lc+' to client now? This will lock editing unless revised.</div>';
+    foot='<button class="add-link" onclick="ctBuilderBack()">&larr; Back to edit</button>'
+      +'<div class="ct-modal-btns"><button class="ep-cancel-btn" onclick="ctBuilderClose()">Cancel</button>'
+      +'<button class="ep-save-btn" onclick="ctBuilderSend()">Send '+K.title+' to Client</button></div>';
+  }
+  return '<div class="ct-modal-overlay">'
+    +'<div class="ct-modal ct-sm" style="width:min(780px,94vw);max-height:90vh;display:flex;flex-direction:column" role="dialog" aria-modal="true" aria-label="'+title+'" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+title+'</span><button class="ct-modal-close" onclick="ctBuilderClose()" aria-label="Close">'+xSvg+'</button></div>'
+    +'<p class="ct-modal-sub">'+c.contractId+' &middot; '+c.empName+' &middot; '+ctTypeCfg(c.type).label+' &middot; '+(c.countryOfOp||c.country)
+      +' &middot; <b>'+(b.step==='edit'?'Step 1 of 2: Fill the '+lc:'Step 2 of 2: Preview and send')+'</b></p>'
+    +'<div style="flex:1;min-height:0;overflow:auto;padding-right:4px">'+tplStrip+changes+err+body+'</div>'
+    +'<div class="ct-modal-foot">'+foot+'</div>'
+    +'</div></div>';
+}
+function ctBuilderDirty(){ctBuilderCapture();return JSON.stringify(ctBuilder.f)!==ctBuilder.saved;}
+function ctBuilderClose(force){
+  if(!ctBuilder)return;
+  if(!force&&ctBuilder.step==='edit'&&ctBuilderDirty()){ctBuilder.leaving=true;renderADTPage();return;}
+  ctBuilder=null;renderADTPage();
+}
+function ctBuilderBack(){const el=document.getElementById('ctb-comment');if(el)ctBuilder.comment=el.value;ctBuilder.step='edit';ctBuilder.err='';renderADTPage();}
+/* Preview only a complete document - the PRD blocks sending one with gaps,
+   and previewing one would show the client-facing page with holes in it. */
+function ctBuilderPreview(){
+  ctBuilderCapture();
+  const miss=ctBuilderMissing();
+  if(miss.length){
+    ctBuilder.err='Please fill all required '+CT_DOC_KINDS[ctBuilder.kind].title.toLowerCase()+' fields before sending: '+miss.map(function(d){return d.label;}).join(', ')+'.';
+    renderADTPage();
+    miss.forEach(function(d){const g=document.querySelector('.ep-form-group[data-k="'+d.k+'"]');
+      const el=g&&(g.querySelector('input:not([type=hidden]),textarea,.cs-trigger,.cd-trigger'));if(el)el.classList.add('is-invalid');});
+    return;
+  }
+  ctBuilder.err='';ctBuilder.step='preview';renderADTPage();
+}
+function ctBuilderSaveDraft(andClose){
+  const b=ctBuilder;if(!b)return;
+  ctBuilderCapture();
+  const c=contractsData.find(function(x){return x.id===b.id;});if(!c)return;
+  const K=CT_DOC_KINDS[b.kind],s=stampNow();
+  let d=ctDocDraft(c,b.kind);
+  const first=!d;
+  if(!d){d={kind:b.kind,ver:b.ver,status:'Draft'};c.docs.push(d);}
+  Object.assign(d,{fields:Object.assign({},b.f),savedBy:CURRENT_USER,savedOn:s.date,templateId:b.tpl.templateId,templateName:b.tpl.templateName});
+  /* The first save is the PRD's PROPOSAL_CREATED / CONTRACT_CREATED - internal,
+     the client never sees a draft. Later saves update the draft silently. */
+  if(first){
+    const key=b.kind==='Contract'&&ctEventInfo('AGREEMENT_CREATED',c.type)?'AGREEMENT_CREATED':'COMMENT_ADDED';
+    const row=emitContractEvent(c,key,{prevStatus:c.status,newStatus:c.status,visibility:'INTERNAL',role:ctRole(),
+      comment:K.title+' v'+d.ver+' drafted from template '+b.tpl.templateName+' (ID '+b.tpl.templateId+').'});
+    row.doc={kind:b.kind,ver:d.ver};
+  }
+  b.saved=JSON.stringify(b.f);
+  if(andClose)ctBuilder=null;else b.leaving=false;
+  renderADTPage();
+  showToast('Draft saved','success',K.title+' v'+d.ver+' on '+c.contractId+' - not sent to the client yet.');
+}
+function ctBuilderSend(){
+  const b=ctBuilder;if(!b)return;
+  const c=contractsData.find(function(x){return x.id===b.id;});if(!c)return;
+  const K=CT_DOC_KINDS[b.kind];
+  const inp=document.getElementById('ctb-comment'),comment=inp?inp.value.trim():'';
+  if(!b.channels.email&&!b.channels.inapp){showToast('Choose how to notify','error','Pick Email, In-app or both.');return;}
+  if(!comment){ctFlashField(inp);return;}
+  // Re-checked at send: the template may have been deactivated meanwhile.
+  const t=ctTemplateFor(c,b.kind);
+  if(t.err){showToast(K.title+' cannot be sent','error',t.err);return;}
+  const from=c.status,s=stampNow(),latest=ctDocLatest(c,b.kind);
+  const resend=from===K.sent;
+  ctDocs(c).forEach(function(x){if(x.kind===b.kind&&x.status==='Sent')x.status='Superseded';});
+  let d=ctDocDraft(c,b.kind);
+  if(!d){d={kind:b.kind,ver:latest?latest.ver+1:1};c.docs.push(d);}
+  const via=[b.channels.email?'Email':'',b.channels.inapp?'In-app':''].filter(Boolean);
+  Object.assign(d,{status:'Sent',fields:Object.assign({},b.f),sentBy:CURRENT_USER,sentOn:s.date,approvedBy:'',approvedOn:'',
+    templateId:t.tpl.templateId,templateName:t.tpl.templateName,channels:via,changes:null});
+  /* First send: the stage's own event. A revision: QUOTE_REISSUED where the
+     registry has it (EOR/PEO), otherwise the send event again. */
+  const key=resend
+    ?(b.kind==='Proposal'&&ctEventInfo('QUOTE_REISSUED',c.type)?'QUOTE_REISSUED':ctEventKeyFor(c.type,K.sent))
+    :ctEventKeyFor(c.type,K.sent);
+  c.status=K.sent;
+  const row=emitContractEvent(c,key,{prevStatus:from,newStatus:K.sent,visibility:'CLIENT',role:ctRole(),
+    comment:comment+' (v'+d.ver+', template '+t.tpl.templateName+', via '+via.join(' + ')+')'});
+  row.doc={kind:b.kind,ver:d.ver};
+  ctBuilder=null;
+  renderADTPage();
+  showToast(K.title+' sent','success',K.title+' v'+d.ver+' sent to the client via '+via.join(' and ')+'. '+c.contractId+' &rarr; '+K.sent+'.');
+}
+function ctBuilderKey(e){if(e.key==='Escape'&&ctBuilder&&page==='contracts')ctBuilderClose();}
+document.addEventListener('keydown',ctBuilderKey);
 
 function ctLogFormHTML(c){
   const flow=ctFlowFor(c.type);
@@ -2217,25 +2799,54 @@ function ctSaveLog(id,selId,inpId){
   const comment=inp?inp.value.trim():'';
   if(!to){ctFlashField(sel);return;}
   if(!comment){ctFlashField(inp);return;}
+  const changes=!!(ctStatusModal&&ctStatusModal.changes);
+  /* The role gate, enforced at the one commit path too - not just by what the
+     form happens to offer. */
+  if(ctMoveOptions(c).indexOf(to)<0){
+    showToast('Not allowed','error',to+' is recorded by '+(ctNextStage(c)===to?ctStageOwner(to):'Super Admin')+', not '+ctRole()+'.');
+    return;
+  }
 
   const flow=ctFlowFor(c.type);
   const from=c.status;
   const back=flow.indexOf(to)>=0&&flow.indexOf(from)>=0&&flow.indexOf(to)<flow.indexOf(from);
 
+  /* Sending a proposal / contract - first time or a revision - is never a bare
+     status flip: there has to be a document to send. Whatever route asked for
+     it (popup, row menu), it goes to the builder. */
+  const sendKind=/^Resend /.test(to)?ctDocKindForStage(from)
+    :(!back&&to!==from&&ctDocKindForStage(to)&&CT_DOC_KINDS[ctDocKindForStage(to)].sent===to?ctDocKindForStage(to):null);
+  if(sendKind){ctStatusModal=null;ctBuilderOpen(c.id,sendKind);return;}
+
   /* Three outcomes, and the DIRECTION picks between them - not the button:
      no move is a note, backwards is an override, forwards is the stage event
-     the registry holds for the stage being entered. */
-  let key,visibility;
-  if(to===from){key='COMMENT_ADDED';visibility='INTERNAL';}
-  else if(back){key='STATUS_REVERTED';visibility='INTERNAL';}
-  else{key=ctEventKeyFor(c.type,to);visibility='CLIENT';}
+     the registry holds for the stage being entered. Who sees it is
+     ctVisibilityFor's call (internal sign-offs and staff notes stay internal). */
+  let key;
+  if(to===from)key='COMMENT_ADDED';
+  else if(back)key='STATUS_REVERTED';
+  else key=ctEventKeyFor(c.type,to);
+  let visibility=ctVisibilityFor(c,to);
+  // Issue / approve / withdraw the document version, before the status moves.
+  const doc=ctDocApplyMove(c,from,to,back);
+  /* Request Changes on a live version: the PRD's own change-request event,
+     client-visible, and the version is marked as sent back - which is what
+     opens "Revise & Resend" to whoever sent it. */
+  if(to===from&&changes&&doc){
+    key=doc.kind==='Proposal'?'QUOTE_CHANGE_REQUESTED':'AGREEMENT_CHANGE_REQUESTED';
+    visibility='CLIENT';
+    const dv=ctDocGet(c,doc.kind,doc.ver),s=stampNow();
+    if(dv)dv.changes={by:CURRENT_USER+(ctRole()!=='Super Admin'?' ('+ctRole()+')':''),on:s.date,comment:comment};
+  }
 
   c.status=to;
-  emitContractEvent(c,key,{prevStatus:from,newStatus:to,comment:comment,visibility:visibility});
+  const row=emitContractEvent(c,key,{prevStatus:from,newStatus:to,comment:comment,visibility:visibility,role:ctRole()});
+  if(doc)row.doc=doc;
   delete window._ctPendingStatus;
   ctStatusModal=null;
   renderADTPage();
-  if(to===from)showToast('Comment saved','success','Added to '+c.contractId+'.');
+  if(to===from&&changes&&doc)showToast('Changes requested','success',CT_DOC_KINDS[doc.kind].title+' v'+doc.ver+' on '+c.contractId+' goes back to '+ctStageOwner(CT_DOC_KINDS[doc.kind].sent)+' to revise and resend.');
+  else if(to===from)showToast('Comment saved','success','Added to '+c.contractId+'.');
   else if(back)showToast('Contract reverted','info',c.contractId+' moved back to '+to+'.');
   else showToast('Contract updated','success',c.contractId+' &rarr; '+to+'.');
 }
@@ -2294,7 +2905,7 @@ function renderCtSidebar(){
       +cf('Total Monthly Gross Salary',cm.totalMonthlyGross)
       +'</div>';
   }else if(ctTab==='compliance'){
-    const upIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+    const upIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>';
     const nC=c.complianceItems.length;
     body='<div class="att-bar"><span class="att-count">'+nC+' item'+(nC===1?'':'s')+'</span></div>'
       +'<div class="att-table-wrap csag-table-wrap"><table class="att-table csag-table"><thead><tr>'
@@ -3984,7 +4595,7 @@ function saveTemplate(){
 }
 function buildCreateTemplateModalHTML(){
   const xSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  const uploadIco='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+  const uploadIco='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>';
   const req='<span class="req">*</span>';
   return '<div class="ct-modal-overlay">'
     +'<div class="ct-modal ct-modal--form" onclick="event.stopPropagation()">'
@@ -4695,10 +5306,16 @@ function buildContractsListingHTML(){
     const menuItems=flow.map((step,i)=>{
       const isDone=flowIdx>i;
       const isCurrent=flowIdx===i;
+      /* A stage someone else records (CT_STAGE_OWNER) is greyed with its owner
+         named, so the menu says who the contract is waiting on. */
+      const mine=ctRoleCanEnter(step);
       const cls=isDone?'done':isCurrent?'current':'next';
       const checkIco=isDone?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':(i+1);
-      const click=(!isDone&&!isCurrent)?'onclick="ctPickStatus('+c.id+',\''+step+'\')"':'';
-      return '<div class="ct-act-item '+cls+'" '+click+'><span class="ct-act-step '+cls+'">'+checkIco+'</span>'+step+'</div>';
+      const open=!isDone&&!isCurrent;
+      const click=open&&mine?'onclick="ctPickStatus('+c.id+',\''+step+'\')"':'';
+      const lock=open&&!mine?' wait" title="Recorded by '+ctStageOwner(step):'';
+      return '<div class="ct-act-item '+cls+lock+'" '+click+'><span class="ct-act-step '+cls+'">'+checkIco+'</span>'+step
+        +(open&&!mine?'<span class="ct-act-owner">'+ctStageOwner(step)+'</span>':'')+'</div>';
     }).join('');
     // Shortened by the pill's CSS ("…"), the whole status on the title.
     const btnLabel=c.status;
@@ -4777,7 +5394,8 @@ function buildContractsListingHTML(){
     +'</div></div>'
     +'<div class="lp-split-sb'+(ctSelectedId?' open':'')+'" id="ct-split-sb"><div class="lp-isb" id="ct-isb-inner">'+sbInner+'</div></div>'
     +'</div></div>'
-    +(ctStatusModal?buildCtStatusModalHTML():'');
+    +(ctStatusModal?buildCtStatusModalHTML():'')
+    +(ctBuilder?ctBuilderHTML():'');
 }
 function buildApplicableEmpSection(){
   const filterTypes=['Department','Designation','Branch'];
@@ -4936,11 +5554,19 @@ function submitAddTeam(){
 }
 
 /* ══ PAYHEADS ══════════════════════════════════════════════════════════════
-   Listing, detail panel and creation page, built on the same parts every other
-   module uses: apCS filters + listing-stats above the table, .lp-table in a
-   .lp-split-wrap with the .lp-isb-* panel, and an .ep-page form for creation —
-   the shape Add Leave Policy already established. Nothing here is a new idea
-   about how a module works; only the payhead-specific parts are new. */
+   Listing, detail panel and creation popup, built on the same parts every
+   other module uses: apCS filters + listing-stats above the table, .lp-table
+   in a .lp-split-wrap with the .lp-isb-* panel, and a .ct-modal--form popup.
+
+   A payhead is the RULE; the pay structure (Employees → Salary Details, js/pay-structure.js) says who
+   gets it and Salary Calculation (js/at-salary.js) applies it. So the panel
+   says how many people a payhead reaches, and an edit to its slabs is saved
+   with the reminder that every salary not yet approved will pick it up.
+
+   SLABS ARE EDITED IN THE PANEL, as the legacy "Payhead Slab" side panel did:
+   each band is a card with edit and delete; Edit / Add Slab turn the list into
+   the same chained rows the create popup uses, so the two can never validate
+   a slab differently. */
 function phToggleStatFilter(v){
   phStatusFilter=phStatusFilter===v?'':v;
   phSelectedId=null;renderADTPage();
@@ -4954,8 +5580,21 @@ function applyPhFilters(){
 }
 function resetPhFilters(){phCategoryFilter='';phStatusFilter='';phSearchQuery='';phSelectedId=null;renderADTPage();}
 
+/* Who a payhead reaches: the people whose pay structure names it. Basic Salary
+   is every structure's own first line, so it reaches every structure. */
+function phUsers(p){
+  if(typeof AT_PAY==='undefined'||!p)return [];
+  return Object.keys(AT_PAY).filter(function(k){
+    const s=AT_PAY[k];
+    if(p.id===1)return true;
+    return (s.earnings||[]).concat(s.deductions||[]).some(function(l){return l.ph===p.id;});
+  });
+}
+
 // ── Detail panel ──
+let phSlabEditing=false;
 function openPhSidebar(id,tab){
+  if(phSelectedId!==id){phSlabEditing=false;}
   phTab=tab||sbKeepTab(phSelectedId,phTab);phSelectedId=id;
   const sb=document.getElementById('ph-split-sb');if(sb)sb.classList.add('open');
   const wrap=document.getElementById('ph-split-wrap');if(wrap)wrap.classList.add('has-sb');
@@ -4963,12 +5602,12 @@ function openPhSidebar(id,tab){
   document.querySelectorAll('.ph-row').forEach(function(r){r.classList.toggle('lp-row-selected',r.id==='ph-row-'+id);});
 }
 function closePhSidebar(){
-  phSelectedId=null;
+  phSelectedId=null;phSlabEditing=false;
   const sb=document.getElementById('ph-split-sb');if(sb)sb.classList.remove('open');
   const wrap=document.getElementById('ph-split-wrap');if(wrap)wrap.classList.remove('has-sb');
   document.querySelectorAll('.ph-row').forEach(function(r){r.classList.remove('lp-row-selected');});
 }
-function navPhTab(tab){phTab=tab;isbTab('ph',renderPhSidebar);}
+function navPhTab(tab){if(tab!=='slabs')phSlabEditing=false;phTab=tab;isbTab('ph',renderPhSidebar);}
 function phCancelLog(){isbTab('ph',renderPhSidebar);}
 function phSaveLog(id){
   const p=payheadsData.find(function(x){return x.id===id;});if(!p)return;
@@ -4978,29 +5617,26 @@ function phSaveLog(id){
   phSeedLogs(p);
   if(!lpCommitLog(p,'ph-log-status-sel','ph-log-comment-inp',p.logs))return;
   /* A move made in Logs is appended to Workflow too, so the two tabs cannot
-     end on different stories. A comment that does not move the status is a log
-     entry only — the workflow records stages, not chatter. */
+     end on different stories. */
   if(p.status!==was){
-    phWorkflow(p);   // seed first, so the new stage sits on top of the history
+    phWorkflow(p);
     wfPush(phWorkflowData,id,p.status==='Active'?'Payhead Activated':'Payhead Deactivated',
       'Moved from '+was+' to '+p.status+'. '+comment);
   }
   renderADTPage();
-  showToast('Log added','success','"'+p.name+'" is now '+p.status+'.');
+  const n=phUsers(p).length;
+  showToast('Log added','success','"'+p.name+'" is now '+p.status+'.'
+    +(p.status!==was&&n?(p.status==='Active'?' Applied again for ':' Skipped for ')+n+' employee'+(n===1?'':'s')+' on unapproved salaries.':''));
 }
-/* Derived from the payhead, not written out per record — same reason the
-   compliance dashboard derives its history: a hand-typed fixture disagrees
-   with the record the first time a status moves in Logs, and a workflow that
-   ends on a different state than the panel is showing is worse than none.
-   Seeded once, then appended to by phSaveLog, so a move made this session
-   stays on the timeline. */
+/* Derived from the payhead, not written out per record. Seeded once, then
+   appended to by phSaveLog / slab edits. */
 const phWorkflowData={};
 function phWorkflow(p){
   if(!phWorkflowData[p.id]){
     const parts=String(p.createdAt).split('|');
     const d=(parts[0]||'').trim(),t=(parts[1]||'').trim()||'09:00:00 AM';
     const n=p.slabs.length;
-    phWorkflowData[p.id]=[   // newest first, like every other Workflow tab
+    phWorkflowData[p.id]=[
       {title:p.status==='Active'?'Payhead Active':'Payhead Deactivated',user:p.createdBy,date:d,time:t,
        description:p.status==='Active'
          ? '"'+p.name+'" is live and will be applied on the next payroll run.'
@@ -5017,28 +5653,80 @@ function phSeedLogs(p){
   return seedLogs(p,[{date:p.createdAt.split(' | ')[0],time:p.createdAt.split(' | ')[1]||'09:00:00 AM',
     user:p.createdBy,status:p.status,action:'Payhead created with '+p.slabs.length+' slab'+(p.slabs.length===1?'':'s')+'.'}]);
 }
-// Shared by the panel and the create page's preview, so a slab table always
-// reads the same wherever it appears.
-function phSlabTableHTML(slabs,calcOn){
-  const thS='padding:9px 12px;text-align:left;font-size:10.5px;font-weight:600;color:#6b7280;background:#f8fafc;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap';
-  const tdS='padding:10px 12px;font-size:12.5px;color:var(--navy);border-bottom:1px solid #f1f3f5';
-  const rows=slabs.map(function(s,i){
-    // An empty `to` is not missing data — it is what closes the last band.
-    const range=s.to?(s.from+' – '+s.to):(s.from+' and above');
-    const val=s.method==='Percentage'?s.value+'%':s.value;
-    return '<tr><td style="'+tdS+';color:var(--gray)">'+(i+1)+'</td>'
-      +'<td style="'+tdS+';font-weight:600;white-space:nowrap">'+range+'</td>'
-      +'<td style="'+tdS+';white-space:nowrap">'+val+'</td>'
-      +'<td style="'+tdS+'">'+s.method+'</td></tr>';
+// One band, said in words: the range, then what it pays.
+function phSlabRange(s){return s.to!==''&&s.to!=null?(atMoney0(s.from)+' – '+atMoney0(s.to)):(atMoney0(s.from)+' and above');}
+function phSlabValue(s){
+  if(s.method==='Formula')return s.value+' · formula '+(s.formula||'—');
+  return s.method==='Percentage'?s.value+'%':atMoney0(s.value)+' (Flat Amount)';
+}
+/* The Slab Configuration tab, read mode: one card per band (the legacy panel's
+   shape), each with its own edit and delete. */
+function phSlabCardsHTML(p){
+  const iPen='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+  const iTrash='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+  const only=p.slabs.length===1;
+  return p.slabs.map(function(s,i){
+    const f=s.method==='Formula'&&PH_FORMULAS[s.formula];
+    return '<div class="ph-slab-cardx">'
+      +'<div class="ph-slab-cardx-hd"><span class="ph-slab-cardx-n">Slab '+(i+1)+'</span>'
+        +'<div class="ph-slab-cardx-acts">'
+        +'<button class="at-sb-icon-btn" title="Edit slabs" onclick="phStartSlabEdit()">'+iPen+'</button>'
+        +'<button class="at-sb-icon-btn ph-del" title="'+(only?'A payhead needs at least one slab':'Delete this slab')+'"'+(only?' disabled':'')
+          +' onclick="phDeleteSlab('+i+')">'+iTrash+'</button></div></div>'
+      +'<div class="ph-slab-cardx-grid">'
+        +'<div><span>Value From</span><b>'+atMoney0(s.from)+'</b></div>'
+        +'<div><span>Value To</span><b>'+(s.to!==''&&s.to!=null?atMoney0(s.to):'and above')+'</b></div>'
+        +'<div><span>Value</span><b>'+(s.method==='Percentage'?s.value+'%':s.method==='Formula'?s.value:atMoney0(s.value))+'</b></div>'
+        +'<div><span>Calc Method</span><b>'+s.method+(s.method==='Formula'?' · '+(s.formula||'—'):'')+'</b></div>'
+      +'</div>'
+      +(f?'<div class="ph-slab-cardx-note">'+f.desc+'</div>':'')
+      +'</div>';
   }).join('');
-  return '<div class="ph-slab-table-wrap"><table class="ph-slab-table"><thead><tr>'
-    +'<th style="'+thS+'">#</th><th style="'+thS+'">Range on '+calcOn+'</th>'
-    +'<th style="'+thS+'">Value</th><th style="'+thS+'">Calc Method</th>'
-    +'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function phStartSlabEdit(){
+  const p=payheadsData.find(function(x){return x.id===phSelectedId;});if(!p)return;
+  phDraftSlabs=JSON.parse(JSON.stringify(p.slabs));
+  phSlabEditing=true;phTab='slabs';
+  isbTab('ph',renderPhSidebar);
+}
+function phAddSlabPanel(){
+  if(!phSlabEditing)phStartSlabEdit();
+  phSyncSlabs();phDraftSlabs.push(phBlankSlab());phRenderSlabs();
+}
+function phCancelSlabEdit(){phSlabEditing=false;phDraftSlabs=[];isbTab('ph',renderPhSidebar);}
+function phLogChange(p,title,action){
+  phSeedLogs(p);
+  const s=stampNow();
+  p.logs.unshift({date:s.date,time:s.time,user:CURRENT_USER,status:p.status,action:action});
+  phWorkflow(p);wfPush(phWorkflowData,p.id,title,action);
+}
+function phSaveSlabEdit(){
+  const p=payheadsData.find(function(x){return x.id===phSelectedId;});if(!p)return;
+  phSyncSlabs();
+  if(!phCheckSlabs(phDraftSlabs,p.calcOn))return;
+  p.slabs=phDraftSlabs.map(function(s){return Object.assign({},s);});
+  phSlabEditing=false;phDraftSlabs=[];
+  phLogChange(p,'Slabs Updated','Slabs updated: '+p.slabs.length+' slab'+(p.slabs.length===1?'':'s')+' — '+phRuleText(p)+'.');
+  isbTab('ph',renderPhSidebar);renderADTPage();
+  const n=phUsers(p).length;
+  showToast('Slabs saved','success','"'+p.name+'" now reads '+phRuleText(p)+'.'+(n?' Unapproved salaries for '+n+' employee'+(n===1?'':'s')+' pick this up.':''));
+}
+/* Deleting a band folds its range into its neighbour, so the bands still run
+   from 0 to "and above" with no gap: the one above takes over its end, or —
+   when the first band goes — the next one starts at 0. */
+function phDeleteSlab(i){
+  const p=payheadsData.find(function(x){return x.id===phSelectedId;});if(!p||p.slabs.length<=1)return;
+  const gone=p.slabs[i];
+  if(i>0)p.slabs[i-1].to=gone.to;
+  else p.slabs[1].from='0';
+  p.slabs.splice(i,1);
+  phLogChange(p,'Slab Deleted','Slab '+(i+1)+' ('+phSlabRange(gone)+') deleted; its range joined the neighbouring slab.');
+  isbTab('ph',renderPhSidebar);renderADTPage();
+  showToast('Slab deleted','success','"'+p.name+'" now has '+p.slabs.length+' slab'+(p.slabs.length===1?'':'s')+'.');
 }
 function renderPhSidebar(){
   const p=payheadsData.find(function(x){return x.id===phSelectedId;});if(!p)return'';
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'slabs',label:'Slab Configuration'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'slabs',label:'Slab Configuration'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
   const tabBar='<div class="lp-isb-tabbar">'
     +'<div class="lp-isb-tabs" id="ph-isb-tabs">'+tabs.map(function(t){
       return '<button class="lp-isb-tab'+(phTab===t.id?' active':'')+'" onclick="navPhTab(\''+t.id+'\')">'+t.label+'</button>';
@@ -5048,20 +5736,35 @@ function renderPhSidebar(){
   const iTag='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
   const iCalc='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="16" x2="16" y2="16"/></svg>';
   const iUser='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  const iUsers='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
   const iCal='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
   const iCheck='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
   const fc=function(ico,label,val){return '<div class="lp-sb-field-card"><div class="lp-sb-field-icon">'+ico+'</div><div class="lp-sb-field-content"><div class="lp-sb-field-label">'+label+'</div><div class="lp-sb-field-value">'+val+'</div></div></div>';};
+  const users=phUsers(p);
   let body='';
   if(phTab==='basic-details'){
+    const names=users.map(function(id){const e=atSalEmp(id);return e?e.name:id;});
     body='<div class="lp-sb-detail-grid">'
       +fc(iTag,'Payhead Name',p.name)+fc(iCheck,'Status',sbStatus(p.status))
       +fc(iTag,'Category',p.category)+fc(iCalc,'Calculation On',p.calcOn)
       +fc(iCalc,'Rule',phRuleText(p))+fc(iTag,'Slabs',String(p.slabs.length))
+      +fc(iUsers,'Used By',users.length?users.length+' employee'+(users.length===1?'':'s')
+        +' <span class="ph-used">'+names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):'')+'</span>':'Not assigned to anyone yet')
       +fc(iUser,'Created By',p.createdBy)+fc(iCal,'Created At',p.createdAt)
       +'</div>';
   }else if(phTab==='slabs'){
-    body='<div class="lp-sb-view-header"><span class="lp-sb-section-title">Slab Configuration</span></div>'
-      +phSlabTableHTML(p.slabs,p.calcOn);
+    const plus='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+    const head='<div class="lp-sb-view-header"><span class="lp-sb-section-title">Slab Configuration</span>'
+      +'<button class="ph-add-slab" onclick="phAddSlabPanel()">'+plus+'Add Payhead Slab</button></div>'
+      +'<p class="ph-slab-intro">Bands on <b>'+p.calcOn+'</b>. Each one starts where the one before ends; the last is open-ended.'
+      +(users.length?' Used by '+users.length+' employee'+(users.length===1?'':'s')+' — saved changes apply to every salary not yet approved.':'')+'</p>';
+    if(phSlabEditing){
+      body=head+'<div class="ep-form-card ph-slab-card ph-slab-card--panel"><div class="ph-slab-body" id="ph-slab-list">'+phSlabRowsHTML()+'</div></div>'
+        +'<div class="ph-slab-edit-foot"><button class="btn-outline" onclick="phCancelSlabEdit()">Cancel</button>'
+        +'<button class="btn-primary" onclick="phSaveSlabEdit()">Save Slabs</button></div>';
+    }else{
+      body=head+'<div class="ph-slab-cards">'+phSlabCardsHTML(p)+'</div>';
+    }
   }else if(phTab==='history'){
     body=sbHistoryHTML(p);
   }else if(phTab==='logs'){
@@ -5078,7 +5781,6 @@ function renderPhSidebar(){
       +'</div></div>';
     body=lpLogsView(logs,form);
   }else{
-    // Shared renderer, so it reads like every other Workflow tab.
     body=wfTimelineHTML(wfApproval(p,phWorkflow(p),'Payroll Admin'));
   }
   return tabBar+'<div class="lp-isb-body">'+body+'</div>';
@@ -5086,22 +5788,23 @@ function renderPhSidebar(){
 
 // ── Listing ──
 function buildPayheadsPageHTML(){
-  const dotsIco='<svg width="16" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="2" x2="17" y2="2"/><line x1="1" y1="7" x2="17" y2="7"/><line x1="1" y1="12" x2="17" y2="12"/></svg>';
   const active=payheadsData.filter(function(p){return p.status==='Active';}).length;
   const inactive=payheadsData.filter(function(p){return p.status==='Inactive';}).length;
   const rows=phRows();
   if(phSelectedId&&!rows.some(function(p){return p.id===phSelectedId;}))phSelectedId=null;
   const pgn=listPage('payheads',phCategoryFilter+'|'+phStatusFilter+'|'+phSearchQuery,lpSearchRows(rows,phSearchQuery).map(function(p,i){
+    const n=phUsers(p).length;
     return '<tr class="ph-row'+(phSelectedId===p.id?' lp-row-selected':'')+'" id="ph-row-'+p.id+'" style="cursor:pointer" onclick="openPhSidebar('+p.id+')">'
       +'<td class="lp-c-n">'+(i+1)+'</td>'
       +'<td><span style="color:var(--orange);font-weight:500">'+p.name+'</span></td>'
       +'<td>'+p.category+'</td>'
       +'<td>'+p.calcOn+'</td>'
       +'<td>'+phRuleText(p)+'</td>'
+      +'<td>'+(n?n+' employee'+(n===1?'':'s'):'<span style="color:var(--gray)">—</span>')+'</td>'
       +'<td><span class="lp-status-badge tone-'+statusTone(p.status)+'">'+p.status+'</span></td>'
       +'<td onclick="event.stopPropagation()">'+rowLogCell('payheads',p.id)+'</td>'
       +'</tr>';
-  }),'<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">No payheads match this filter.</td></tr>');
+  }),'<tr><td colspan="8" style="padding:24px;text-align:center;color:var(--gray)">No payheads match this filter.</td></tr>');
   return '<div class="lp-page">'
     +dashboardBackHTML()
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
@@ -5119,7 +5822,7 @@ function buildPayheadsPageHTML(){
     +'<div class="listing-stat'+(phStatusFilter==='Inactive'?' stat-selected':'')+'" onclick="phToggleStatFilter(\'Inactive\')"><div class="listing-stat-count" style="color:var(--st-idle-fg)">'+inactive+'</div><div class="listing-stat-label">Inactive</div></div>'
     +'</div></div>'
     +'<div class="lp-split-wrap" style="margin-top:14px" id="ph-split-wrap"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
-    +'<table class="lp-table"><thead><tr><th>S. No</th><th>Payhead</th><th>Category</th><th>Calculation On</th><th>Rule</th><th>Status</th><th>Action</th></tr></thead>'
+    +'<table class="lp-table"><thead><tr><th>S. No</th><th>Payhead</th><th>Category</th><th>Calculation On</th><th>Rule</th><th>Used By</th><th>Status</th><th>Action</th></tr></thead>'
     +'<tbody>'+pgn.rows+'</tbody></table>'
     +pgn.pager
     +'</div></div>'
@@ -5128,31 +5831,26 @@ function buildPayheadsPageHTML(){
     +(phModalOpen?buildCreatePayheadModalHTML():'');
 }
 
-/* ── Create page ───────────────────────────────────────────────────────────
+/* ── Slab rows: the create popup and the panel's edit mode share them ──────
    THE SLAB ROWS ARE STATE, NOT MARKUP. Add Slab repaints the block, so what
-   the user has already typed has to be read back into phDraftSlabs first or it
-   would be wiped by the row they just asked for. Every field writes straight
-   through on input for the same reason.
-
-   FROM VALUE IS DERIVED, NEVER TYPED. Each band starts where the previous one
-   ended, so it is rendered read-only and recomputed whenever a To Value
-   changes. That is the whole reason the table cannot develop a gap or an
-   overlap — the two failure modes a hand-typed slab table always eventually
-   has. The first band starts at 0 and the last one has no end: an empty To
-   Value means "and above", which is what closes the range. */
-function phBlankSlab(){return {from:'0',to:'',value:'',method:''};}
+   has been typed is read back into phDraftSlabs first. FROM VALUE IS DERIVED:
+   each band starts where the previous one ended, so the table cannot develop
+   a gap or an overlap. FORMULA is dimmed unless Calc Method is Formula — a
+   field that does not apply says why instead of vanishing. */
+function phBlankSlab(){return {from:'0',to:'',value:'',method:'',formula:''};}
 function startAddPayhead(){
+  phSlabEditing=false;
   phDraftSlabs=[phBlankSlab()];phModalOpen=true;renderADTPage();
 }
 function cancelAddPayhead(){phDraftSlabs=[];phModalOpen=false;renderADTPage();}
-// Read the DOM back into state before any repaint.
 function phSyncSlabs(){
   phDraftSlabs.forEach(function(s,i){
     const to=document.getElementById('ph-slab-to-'+i);
     const val=document.getElementById('ph-slab-val-'+i);
     if(to)s.to=to.value.trim();
     if(val)s.value=val.value.trim();
-    s.method=getCustomSelectValue('ph-slab-m-'+i)||s.method;
+    if(document.getElementById('csw-ph-slab-m-'+i))s.method=getCSValue('ph-slab-m-'+i);
+    if(document.getElementById('csw-ph-slab-f-'+i))s.formula=getCSValue('ph-slab-f-'+i);
   });
   phChainFrom();
 }
@@ -5161,10 +5859,7 @@ function phChainFrom(){
     s.from=i===0?'0':(phDraftSlabs[i-1].to||'0');
   });
 }
-/* Adding or removing a band repaints ONLY the slab list. renderADTPage() would
-   rebuild the modal around it, wiping the Name field and both selects above —
-   fields the user filled in before they got to the slabs. Same principle as
-   pmSetUserSubTab(): repaint the part that changed, not its ancestors. */
+// Repaint ONLY the slab list, so the Name and selects above keep what was typed.
 function phRenderSlabs(){
   const list=document.getElementById('ph-slab-list');
   if(!list){renderADTPage();return;}
@@ -5177,7 +5872,6 @@ function phRemoveSlab(i){
   if(phDraftSlabs.length<=1)return;      // a payhead with no rule is not a payhead
   phDraftSlabs.splice(i,1);phRenderSlabs();
 }
-// The one field the user types that others depend on, so it re-chains live.
 function phSlabToChanged(){
   phSyncSlabs();
   phDraftSlabs.forEach(function(s,i){
@@ -5185,8 +5879,6 @@ function phSlabToChanged(){
     if(el)el.value=s.from;
   });
 }
-// Split out so phRenderSlabs() can repaint just this list without rebuilding
-// the modal that holds it.
 function phSlabRowsHTML(){
   const iInfo='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
   const iTrash='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
@@ -5204,27 +5896,41 @@ function phSlabRowsHTML(){
       +'<div class="ep-form-group"><label class="ep-form-label">Value <span class="req">*</span></label>'
         +'<input class="ep-form-input" id="ph-slab-val-'+i+'" type="number" min="0" step="0.01" value="'+attrSafe(s.value)+'" placeholder="Value"></div>'
       +'<div class="ep-form-group"><label class="ep-form-label">Calc Method <span class="req">*</span></label>'
-        +customSelect('ph-slab-m-'+i,s.method,PH_METHODS,'Select Method')+'</div>'
+        +apCS('ph-slab-m-'+i,PH_METHODS,s.method,'Select Method')+'</div>'
+      // The legacy formulas, as a plain dropdown: attendance, pf_under_15000, basic_after_EPF.
+      +'<div class="ep-form-group"><label class="ep-form-label">Formula</label>'
+        +apCS('ph-slab-f-'+i,PH_FORMULA_NAMES,s.formula||'','Select Formula')+'</div>'
       +'<button class="ph-slab-del" onclick="phRemoveSlab('+i+')" title="'
         +(only?'A payhead needs at least one slab':'Remove this slab')+'"'+(only?' disabled':'')+'>'+iTrash+'</button>'
       +'</div>';
   }).join('');
 }
-/* Same popup every other creation form uses — .ct-modal-overlay / .ct-modal,
-   .ep-form-grid inside, Cancel and the primary action on one right-aligned
-   row. It was briefly built as its own page; a create form is a create form,
-   and having one of them behave differently was the only thing that made it
-   feel like a different app. Only the width differs, because a slab row is
-   five controls wide and 560px would stack them into unreadable columns. */
+/* Validated per slab, so the message can name WHICH band is wrong. Shared by
+   create and the panel's edit. */
+function phCheckSlabs(slabs,calc){
+  for(let i=0;i<slabs.length;i++){
+    const s=slabs[i],n=i+1;
+    if(s.value===''){showToast('Slab '+n+' has no Value','error');return false;}
+    if(!s.method){showToast('Slab '+n+' has no Calc Method','error');return false;}
+    if(s.method==='Formula'&&!s.formula){showToast('Slab '+n+' has no Formula','error','Pick the formula this slab’s value is handed to.');return false;}
+    if(s.to!==''&&parseFloat(s.to)<=parseFloat(s.from)){
+      showToast('Slab '+n+' ends before it starts','error','To Value must be above '+s.from+'.');return false;}
+    if(s.to===''&&i<slabs.length-1){
+      showToast('Slab '+n+' has no To Value','error','Only the last slab can be open-ended.');return false;}
+    if(s.method==='Percentage'&&parseFloat(s.value)>100){
+      showToast('Slab '+n+' is over 100%','error','A percentage of '+calc+' cannot exceed 100.');return false;}
+  }
+  return true;
+}
 function buildCreatePayheadModalHTML(){
   if(!phDraftSlabs.length)phDraftSlabs=[phBlankSlab()];
   phChainFrom();
   const xSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
   return '<div class="ct-modal-overlay">'
-    +'<div class="ct-modal ct-modal--form" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal ct-modal--form ph-modal" onclick="event.stopPropagation()">'
     +'<div class="ct-modal-hdr"><span class="ct-modal-title">Create Payhead</span>'
       +'<button class="ct-modal-close" onclick="cancelAddPayhead()">'+xSvg+'</button></div>'
-
+    +'<p class="ct-modal-sub">A payhead is one line on the payslip and the rule that produces it. Assign it to people on Employees → Salary Details.</p>'
     +'<div class="ep-form-grid">'
     +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Name <span class="req">*</span></label>'
       +'<input type="text" class="ep-form-input" id="ph-new-name" placeholder="Payhead Name"></div>'
@@ -5233,7 +5939,6 @@ function buildCreatePayheadModalHTML(){
     +'<div class="ep-form-group"><label class="ep-form-label">Calculation On <span class="req">*</span></label>'
       +customSelect('ph-new-calc','',PH_CALC_ON,'Select Calculation Type')+'</div>'
     +'</div>'
-
     +'<div class="ep-form-card ph-slab-card">'
     +'<div class="ph-slab-head">'
       +'<span class="ep-form-title">Slab Configuration</span>'
@@ -5241,7 +5946,6 @@ function buildCreatePayheadModalHTML(){
     +'</div>'
     +'<div class="ph-slab-body" id="ph-slab-list">'+phSlabRowsHTML()+'</div>'
     +'</div>'
-
     +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
     +'<button class="ep-cancel-btn" onclick="cancelAddPayhead()">Cancel</button>'
     +'<button class="ep-save-btn" onclick="submitAddPayhead()">Create Payhead</button>'
@@ -5254,30 +5958,22 @@ function submitAddPayhead(){
   const name=nameEl?nameEl.value.trim():'';
   const cat=getCustomSelectValue('ph-new-cat'),calc=getCustomSelectValue('ph-new-calc');
   if(!name){showToast('Please enter a Payhead Name','error');nameEl&&nameEl.focus();return;}
+  /* Structures and payslips name payheads; two with one name would print two
+     identical lines that pay different amounts. */
+  if(payheadsData.some(function(p){return p.name.toLowerCase()===name.toLowerCase();})){
+    showToast('A payhead with this name exists','error','"'+name+'" is already on the list — edit its slabs instead.');nameEl&&nameEl.focus();return;}
   if(!cat){showToast('Please select a Category','error');return;}
   if(!calc){showToast('Please select a Calculation On','error');return;}
-  /* Validated per slab rather than once at the end, so the message can name
-     WHICH band is wrong — "slab 3" is actionable, "check your slabs" is not. */
-  for(let i=0;i<phDraftSlabs.length;i++){
-    const s=phDraftSlabs[i],n=i+1;
-    if(s.value===''){showToast('Slab '+n+' has no Value','error');return;}
-    if(!s.method){showToast('Slab '+n+' has no Calc Method','error');return;}
-    if(s.to!==''&&parseFloat(s.to)<=parseFloat(s.from)){
-      showToast('Slab '+n+' ends before it starts','error','To Value must be above '+s.from+'.');return;}
-    if(s.to===''&&i<phDraftSlabs.length-1){
-      showToast('Slab '+n+' has no To Value','error','Only the last slab can be open-ended.');return;}
-    if(s.method==='Percentage'&&parseFloat(s.value)>100){
-      showToast('Slab '+n+' is over 100%','error','A percentage of '+calc+' cannot exceed 100.');return;}
-  }
+  if(!phCheckSlabs(phDraftSlabs,calc))return;
   const now=new Date();
   const stamp=now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})
     +' | '+now.toLocaleTimeString('en-US',{hour12:true});
   lpLanded('payheads',payheadNextId);
   payheadsData.unshift({id:payheadNextId++,name:name,category:cat,calcOn:calc,status:'Active',
-    createdBy:CURRENT_USER,createdAt:stamp,slabs:phDraftSlabs.slice(),logs:[]});
-  phDraftSlabs=[];
+    createdBy:CURRENT_USER,createdAt:stamp,slabs:phDraftSlabs.map(function(s){return Object.assign({},s);}),logs:[]});
+  phDraftSlabs=[];phModalOpen=false;
   page='payheads';renderADTPage();
-  showToast('Payhead created','success','"'+name+'" added as an active '+cat.toLowerCase()+'.');
+  showToast('Payhead created','success','"'+name+'" added as an active '+cat.toLowerCase()+'. Assign it on Employees → Salary Details.');
 }
 
 /* ══ HOLIDAYS ══════════════════════════════════════════════════════════════
@@ -6889,11 +7585,24 @@ function buildMyTimesheetHTML(viewingOther) {
     + '<button class="ts-btn-search">Search</button>'
     + '</div>';
 
+  /* HR reading someone's month is one click from paying it: Get Salary opens
+     Salary Calculation (js/at-salary.js) for this employee and the month the
+     picker beside it shows - the legacy screen's button, next to the month it
+     acts on. Shown only when the sheet is someone else's; the badge says where
+     that month's pay already stands. */
+  const salRec = viewingOther && emp.empId && typeof AT_PAY !== 'undefined' && AT_PAY[emp.empId] && y === AT_YEAR
+    ? atSalRec(emp.empId, mShort[m]) : null;
+  const salCta = viewingOther && emp.empId
+    ? '<div class="ts-sal-cta">'
+      + (salRec ? '<span class="ts-sal-state">'+mShort[m]+' salary <span class="lp-status-badge tone-'+atSalTone(salRec)+'">'+atSalStatusLabel(salRec)+'</span></span>' : '')
+      + '<button class="btn-primary" onclick="tsGetSalary()">'+(salRec && salRec.status !== 'draft' ? 'View Salary' : 'Get Salary')+'</button></div>'
+    : '';
+
   // ── User bar ──
   const userBar = '<div class="ts-user-bar">'
     + '<div class="ts-user-left"><div class="ts-user-av">'+emp.initials+'</div>'
     + '<div><div class="ts-user-name">'+emp.name+'</div><div class="ts-user-role">'+emp.role+'</div></div></div>'
-    + '<div class="ts-user-right">'
+    + '<div class="ts-user-right">' + salCta
     + '<button class="ts-refresh-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>'
     + '<div class="ts-month-wrap">'
     + '<button class="ts-month-btn" onclick="tsToggleMonthPicker(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'+mName+' '+y+'<svg class="ts-date-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>'
@@ -7348,7 +8057,7 @@ function buildAllTimesheetHTML(){
       +'<td class="at-td">'+salBadge(emp)+'</td>'
       +'<td class="at-td" onclick="event.stopPropagation()"><div class="at-actions">'
       +'<button class="at-act-btn" title="View Calendar" onclick="atViewCalendar(\''+emp.empId+'\',\''+emp.name+'\',\''+emp.initials+'\',\''+emp.role+'\')">'+calIco+'</button>'
-      +'<button class="at-act-btn" title="Get Salary" onclick="openAtSidebar(\''+emp.empId+'\',\'salary\')">'+salIco+'</button>'
+      +'<button class="at-act-btn" title="Get Salary" onclick="openSalaryCalc(\''+emp.empId+'\',atMonth,\'all-timesheet\')">'+salIco+'</button>'
       +'<button class="at-act-btn" title="View Details" onclick="openAtSidebar(\''+emp.empId+'\')">'+listIco+atReqDotHTML(emp.empId,'at-req-dot at-act-dot')+'</button>'
       +'</div></td>'
       +'</tr>';
@@ -7843,7 +8552,7 @@ function buildProfTabContent(){
   const iBell='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
   const iCheck='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
   const iPaperclip='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
-  const iUpload='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+  const iUpload='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>';
   const iBank='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
   const iHash='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>';
   const iDl='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';

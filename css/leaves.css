@@ -561,6 +561,26 @@ tr.lp-row-selected>td:first-child,
 .ct-act-item:hover:not(.done):not(.current){background:var(--btn-ghost-bg);color:var(--btn-accent)}
 .ct-act-item.current{color:var(--orange);font-weight:700;background:#f1f5f9;cursor:default}
 .ct-act-item.done{color:#9ca3af;cursor:default}
+/* Contracts: a stage another role records (pages.js CT_STAGE_OWNER) - owner named at the end. */
+/* Contracts Logs: the document a log entry is about (pages.js ctDocLogLinkHTML). */
+.ct-doc-chip{display:flex;width:fit-content;max-width:100%;align-items:center;gap:8px;margin-top:8px;padding:4px 8px 4px 4px;
+  border:1px solid var(--border);border-radius:9px;background:#fff;cursor:pointer;font-family:inherit;
+  transition:border-color .12s,background .12s,box-shadow .12s}
+.ct-doc-chip:hover{border-color:#cbd5e1;background:var(--light);box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.ct-doc-chip:focus-visible{outline:2px solid var(--btn-accent,#2563eb);outline-offset:2px}
+.ct-doc-chip-ico{width:22px;height:22px;flex-shrink:0;border-radius:6px;background:var(--light);color:var(--gray);display:flex;align-items:center;justify-content:center}
+.ct-doc-chip-ico svg{width:13px;height:13px}
+.ct-doc-chip:hover .ct-doc-chip-ico{background:#fff}
+.ct-doc-chip-name{font-size:12px;font-weight:600;color:var(--navy);white-space:nowrap}
+.ct-doc-chip-st{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.ct-doc-chip-st.is-ok{background:var(--st-ok-bg);color:var(--st-ok-fg);border-color:var(--st-ok-bd)}
+.ct-doc-chip-st.is-wait{background:var(--st-wait-bg);color:var(--st-wait-fg);border-color:var(--st-wait-bd)}
+.ct-doc-chip-st.is-bad{background:var(--st-bad-bg);color:var(--st-bad-fg);border-color:var(--st-bad-bd)}
+.ct-doc-chip-st.is-idle{background:var(--st-idle-bg);color:var(--st-idle-fg);border-color:var(--st-idle-bd)}
+.ct-doc-chip-go{color:#94a3b8;flex-shrink:0;transition:color .12s,transform .12s}
+.ct-doc-chip:hover .ct-doc-chip-go{color:var(--navy);transform:translate(1px,-1px)}
+@media (prefers-reduced-motion:reduce){.ct-doc-chip-go{transition:none}.ct-doc-chip:hover .ct-doc-chip-go{transform:none}}
+.ct-act-owner{margin-left:auto;padding-left:12px;font-size:10.5px;font-weight:600;color:#94a3b8;white-space:nowrap}
 .ct-act-step{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
 .ct-act-step.done{background:var(--st-ok-bg);color:var(--st-ok-fg)}
 .ct-act-step.current{background:var(--orange);color:#fff}
@@ -1180,10 +1200,10 @@ tr.lp-row-selected>td:first-child,
 .lp-isb:has(>.sb-pop-head) .lp-isb-tabbar .lp-isb-close{display:none}
 .lp-isb:has(>.sb-pop-head) .lp-isb-tabbar .lp-isb-right:not(:has(>:not(.lp-isb-close))){display:none}
 .lp-isb:has(>.sb-pop-head) .lp-isb-body .sb-tool-wide{display:none}
-.lp-isb:has(>.sb-pop-head) .sb-body-tools:not(:has(.sb-tool:not(.sb-tool-wide))){display:none}
+.lp-isb:has(>.sb-pop-head) .sb-body-tools:not(:has(.sb-tool-edit)){display:none}
 /* The header card a tab was given only to hold the tools repeats the popup's
    own header - so in the popup it goes, unless it still carries an Edit. */
-.lp-isb:has(>.sb-pop-head) .sb-hero-auto:not(:has(.sb-tool:not(.sb-tool-wide))){display:none}
+.lp-isb:has(>.sb-pop-head) .sb-hero-auto:not(:has(.sb-tool-edit)){display:none}
 @media (max-width:640px){
   .sb-pop-head{padding:12px 14px;gap:10px}
   .sb-pop-title{flex-wrap:wrap;gap:6px}
