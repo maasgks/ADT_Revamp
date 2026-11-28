@@ -78,7 +78,7 @@ function renderPageContent(target){
   if(page==='rbac-workspaces'){el.innerHTML=buildRbacWorkspacesHTML();return;}
   if(page==='events'){el.innerHTML=buildEventsHTML();return;}
   if(page==='event-categories'){el.innerHTML=buildEventCategoriesHTML();return;}
-  if(page==='event-sub-categories'){el.innerHTML=buildEventSubCategoriesHTML();return;}
+  if(page==='event-sub-categories'){el.innerHTML=buildEventSubCategoriesHTML();return;} // old route: the same listing
   if(page==='email-templates'){el.innerHTML=buildEmailTemplatesHTML();return;}
   if(page==='payments'){el.innerHTML=buildPaymentsHTML();return;}
   if(page==='compliance'){el.innerHTML=buildComplianceItemsHTML();return;}
@@ -253,7 +253,7 @@ function renderADTPage(){
     const show=!noAddPages.includes(page);
     addBtn.style.display=show?'':'none';
     if(show){
-      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'vendors':()=>startAddVn(),'logistic-bp':()=>startAddLbp(),'skills':()=>startAddSk(),'skill-sets':()=>startAddSs(),'skill-main-categories':()=>skTxStartAdd('main'),'skill-sub-categories':()=>skTxStartAdd('sub'),'skill-grand-categories':()=>skTxStartAdd('grand'),'rbac-templates':()=>startAddRb(),'rbac-workspaces':()=>startAddWs(),'events':()=>startAddEv(),'event-categories':()=>ecStartAdd('cat'),'event-sub-categories':()=>ecStartAdd('sub'),'email-templates':()=>startAddEt()};
+      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'vendors':()=>startAddVn(),'logistic-bp':()=>startAddLbp(),'skills':()=>startAddSk(),'skill-sets':()=>startAddSs(),'skill-main-categories':()=>skTxStartAdd('main'),'skill-sub-categories':()=>skTxStartAdd('sub'),'skill-grand-categories':()=>skTxStartAdd('grand'),'rbac-templates':()=>startAddRb(),'rbac-workspaces':()=>startAddWs(),'events':()=>startAddEv(),'event-categories':()=>ecStartAdd('cat'),'email-templates':()=>startAddEt()};
       addBtn.onclick=specialHandlers[page]||(()=>addListingItem(page));
     }
   }

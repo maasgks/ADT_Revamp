@@ -169,10 +169,10 @@ const sidebarItems=[
   // js/event-categories.js, js/email-templates.js).
   {dropdown:'Events',color:'slate',icon:sbIco.bolt,children:[
     {id:'events',label:'All Events',color:'slate',icon:sbIco.bolt},
-    {id:'event-categories',label:'Categories',color:'slate',icon:sbIco.tag},
-    {id:'event-sub-categories',label:'Sub Categories',color:'slate',icon:sbIco.listTree}
+    {id:'email-templates',label:'Email Templates',color:'slate',icon:sbIco.mail},
+    // Categories and their sub categories are one tree listing.
+    {id:'event-categories',label:'Categories',color:'slate',icon:sbIco.tag}
   ]},
-  {id:'email-templates',label:'Email Templates',color:'slate',icon:sbIco.mail},
 
   {section:'Support'},
   {id:'chats',label:'Chats',color:'indigo',icon:sbIco.chatLines},

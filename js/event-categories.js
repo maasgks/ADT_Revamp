@@ -2,10 +2,17 @@
    Governance → Events → Categories and Sub Categories. What an event is filed
    under (js/events.js).
 
-   TWO PAGES, ONE MODULE. A category and a sub category are the same record
-   apart from the sub category's parent, so one set of functions serves both,
-   told which by `k` ('cat' or 'sub'). The onclick wrappers at the end of this
-   file give each page the plain function names the shared parts expect.
+   ONE PAGE, TWO KINDS. The old screen had four sidebar entries (All / Add
+   Category, All / Add Sub Category). A sub category only means something
+   under its category, so they are one listing: each category row with its
+   sub categories nested beneath it, folded open or shut by the chevron. The
+   Level filter flattens it to one kind. + Add opens one form whose segmented
+   control picks which kind is being added. One panel at a time.
+
+   A category and a sub category are the same record apart from the sub
+   category's parent, so one set of functions serves both, told which by `k`
+   ('cat' or 'sub'). The onclick wrappers at the end of this file give the
+   plain function names the shared parts expect.
 
    Built from the same parts as Capping Limit (js/capping-limit.js): the
    standard listing, panel, Logs and + Add form.
@@ -69,8 +76,13 @@ const EC_MOVES={'Active':['Inactive','Deleted'],'Inactive':['Active','Deleted'],
 const EC_MOVE_LABELS={'Active':'Mark Active','Inactive':'Mark Inactive','Deleted':'Delete'};
 
 /* ── State ─────────────────────────────────────────────────────────────── */
-function ecFresh(){return {sel:null,tab:'basic-details',q:'',statusF:'',catF:'',editing:false,draft:null,orig:'',modal:false};}
+function ecFresh(){return {sel:null,tab:'basic-details',editing:false,draft:null,orig:'',modal:false};}
 const ecState={cat:ecFresh(),sub:ecFresh()};
+/* The listing's own state: filters cover both kinds. fold[catId] = shut. */
+const EC_PAGE='event-categories';
+const ecPg={q:'',statusF:'',catF:'',level:'',fold:{}};
+const EC_LEVELS={'Categories':'cat','Sub Categories':'sub'};
+function ecLevelLabel(v){return Object.keys(EC_LEVELS).find(function(l){return EC_LEVELS[l]===v;})||'';}
 
 /* ── Derived values ────────────────────────────────────────────────────── */
 function ecRec(k,id){return EC_KIND[k].data.find(function(x){return x.id===id;})||null;}
@@ -130,33 +142,54 @@ const EC_ICO={
 };
 
 /* ── Filters ───────────────────────────────────────────────────────────── */
-function ecRows(k){
-  const s=ecState[k];
-  return ecLive(k).filter(function(r){
-    if(s.catF&&ecCatName(r.catId)!==s.catF)return false;
-    if(s.statusF&&r.status!==s.statusF)return false;
-    return true;
-  });
+function ecHit(k,r){
+  const n=String(ecPg.q||'').trim().toLowerCase();
+  return !n||lpSearchMatch(n,r)||ecKey(k,r).toLowerCase().indexOf(n)>=0;
 }
-function ecSearchRows(k,rows,q){
-  const n=String(q||'').trim().toLowerCase();
-  if(!n)return rows;
-  return rows.filter(function(r){return lpSearchMatch(n,r)||ecKey(k,r).toLowerCase().indexOf(n)>=0;});
+function ecStatusOk(r){return !ecPg.statusF||r.status===ecPg.statusF;}
+/* What the listing shows, as items: a category with the sub categories under
+   it that pass ({c,subs,ctx}), or - Level = Sub Categories - one sub category
+   ({s}). A category that fails the filter but holds a sub category that
+   passes still shows, greyed (ctx), so the sub category is never orphaned.
+   Searching a category's name brings all its sub categories with it. */
+function ecItems(){
+  const p=ecPg;
+  const cats=ecLive('cat').filter(function(c){return !p.catF||c.name===p.catF;});
+  if(p.level==='sub'){
+    const out=[];
+    cats.forEach(function(c){ecSubsOf(c.id).forEach(function(s){if(ecStatusOk(s)&&ecHit('sub',s))out.push({s:s});});});
+    return out;
+  }
+  return cats.map(function(c){
+    const cHit=ecHit('cat',c),cOk=ecStatusOk(c)&&cHit;
+    if(p.level==='cat')return cOk?{c:c,subs:[],ctx:false}:null;
+    const subs=ecSubsOf(c.id).filter(function(s){return ecStatusOk(s)&&((p.q&&cHit)||ecHit('sub',s));});
+    return cOk||subs.length?{c:c,subs:subs,ctx:!cOk}:null;
+  }).filter(Boolean);
 }
-function ecToggleStat(k,v){const s=ecState[k];s.statusF=s.statusF===v?'':v;s.sel=null;renderADTPage();}
-function ecApply(k){
-  const s=ecState[k];
-  if(k==='sub')s.catF=getCSValue('esub-f-cat');
-  s.q=lpSearchValue(EC_KIND[k].pre+'-f-q');
-  s.sel=null;renderADTPage();
+function ecToggleStat(v){ecPg.statusF=ecPg.statusF===v?'':v;renderADTPage();}
+function ecApply(){
+  ecPg.catF=getCSValue('ec-f-cat');
+  ecPg.level=EC_LEVELS[getCSValue('ec-f-level')]||'';
+  ecPg.q=lpSearchValue('ec-f-q');
+  renderADTPage();
 }
-function ecReset(k){const s=ecState[k];s.q='';s.statusF='';s.catF='';s.sel=null;renderADTPage();}
+function ecReset(){ecPg.q='';ecPg.statusF='';ecPg.catF='';ecPg.level='';renderADTPage();}
+function ecFold(catId){ecPg.fold[catId]=!ecPg.fold[catId];renderADTPage();}
 
 /* ── Detail panel ──────────────────────────────────────────────────────── */
 function ecDropEdit(k){const s=ecState[k];s.editing=false;s.draft=null;}
 function ecOpen(k,id,tab){
   const s=ecState[k],K=EC_KIND[k],pre=K.pre;
   if(s.sel!=null&&s.sel!==id&&sbLeaveGuard(pre,function(){ecOpen(k,id,tab);}))return;
+  /* One panel at a time: the other kind's panel closes first. */
+  const o=k==='cat'?'sub':'cat',os=ecState[o],opre=EC_KIND[o].pre;
+  if(os.sel!=null){
+    if(sbLeaveGuard(opre,function(){ecOpen(k,id,tab);}))return;
+    ecDropEdit(o);os.sel=null;
+    const ob=document.getElementById(opre+'-split-sb');if(ob)ob.classList.remove('open');
+    document.querySelectorAll('.'+opre+'-row').forEach(function(r){r.classList.remove('lp-row-selected');});
+  }
   if(s.sel!==id)ecDropEdit(k);
   s.tab=tab||sbKeepTab(s.sel,s.tab);s.sel=id;
   const sb=document.getElementById(pre+'-split-sb');if(sb)sb.classList.add('open');
@@ -205,7 +238,8 @@ function ecRender(k){
       +'<div class="lp-sb-detail-grid">'
       +axField(AX_ICO.fTag,K.noun+' Name',sbEsc(r.name))
       +(k==='sub'?axField(EC_ICO.tag,'Category',sbEsc(ecCatName(r.catId)))
-        :axField(EC_ICO.tags,'Sub Categories',subs.length?sbEsc(subs.map(function(x){return x.name;}).reverse().join(', ')):'None yet'))
+        :axField(EC_ICO.tags,'Sub Categories',(subs.length?sbEsc(subs.map(function(x){return x.name;}).reverse().join(', ')):'None yet')
+          +' <span class="ax-sub"><a class="rb-link" onclick="ecStartAdd(\'sub\',\''+attrSafe(r.name)+'\')">Add one</a></span>'))
       +axField(AX_ICO.fHash,u.tab,used.length?ecPlural(used.length,u.one,u.many)+' <span class="ax-sub"><a class="rb-link" onclick="'+K.nav+'(\'events\')">See the list</a></span>':'Not used by any '+u.one+' yet')
       +axField(AX_ICO.fUser,'Created By',r.createdBy)
       +axField(AX_ICO.fCal,'Created On',String(r.createdAt).split(' | ')[0])
@@ -309,22 +343,35 @@ function ecSaveEdit(k){
 }
 
 /* ── + Add ─────────────────────────────────────────────────────────────── */
-function ecStartAdd(k){
-  const s=ecState[k],K=EC_KIND[k];
-  if(page!==K.page)navigatePage(K.page);
-  ecDropEdit(k);
-  s.draft={name:'',desc:'',cat:s.catF||'',status:'Active'};
+/* catName presets the parent: from a category's panel, or the Category filter. */
+function ecStartAdd(k,catName){
+  const s=ecState[k],o=ecState[k==='cat'?'sub':'cat'];
+  if(page!==EC_PAGE)navigatePage(EC_PAGE);
+  ecDropEdit(k);o.modal=false;
+  s.draft={name:'',desc:'',cat:catName||ecPg.catF||'',status:'Active'};
   s.modal=true;
   renderADTPage();
 }
 function ecCancelAdd(k){const s=ecState[k];s.modal=false;s.draft=null;renderADTPage();}
+/* The form's Category / Sub Category switch. What is typed carries across. */
+function ecAddSwitch(to){
+  const from=to==='cat'?'sub':'cat',f=ecState[from];if(!f.modal)return;
+  ecSync(from);
+  const d=f.draft||{};
+  f.modal=false;f.draft=null;
+  ecState[to].draft={name:d.name||'',desc:d.desc||'',cat:d.cat||ecPg.catF||'',status:d.status||'Active'};
+  ecState[to].modal=true;
+  renderADTPage();
+}
 function ecModalHTML(k){
   const K=EC_KIND[k],pre=K.pre;
+  const seg=function(v,label){return '<button type="button" class="seg-btn'+(k===v?' active':'')+'" onclick="ecAddSwitch(\''+v+'\')">'+label+'</button>';};
   return '<div class="ct-modal-overlay">'
     +'<div class="ct-modal ct-modal--form ax-modal" onclick="event.stopPropagation()">'
     +'<div class="ct-modal-hdr"><span class="ct-modal-title">Add Event '+K.noun+'</span>'
       +'<button class="ct-modal-close" onclick="ecCancelAdd(\''+k+'\')">'+AX_ICO.x+'</button></div>'
     +'<p class="ct-modal-sub">'+(k==='cat'?'A group of related events.':'A group inside a category. An event is filed under both.')+' Fields marked <span class="req">*</span> are required.</p>'
+    +'<div class="segmented is-compact ec-add-seg">'+seg('cat','Category')+seg('sub','Sub Category')+'</div>'
     +'<div class="ep-form-grid" id="'+pre+'-m-grid">'+ecFieldsHTML(k)+'</div>'
     +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
       +'<button class="ep-cancel-btn" onclick="ecCancelAdd(\''+k+'\')">Cancel</button>'
@@ -343,6 +390,12 @@ function ecSubmitAdd(k){
   r.logs=[{date:stamp.date,time:stamp.time,user:CURRENT_USER,status:d.status,action:K.noun+' created as '+d.status+'.'}];
   K.data.unshift(r);
   lpLanded(K.page,r.id);
+  /* A new sub category lands inside its category, opened, on that page. */
+  if(c){
+    ecPg.fold[c.id]=false;
+    const at=ecItems().findIndex(function(x){return (x.c&&x.c.id===c.id)||(x.s&&x.s.id===r.id);});
+    if(at>=0)lpLandedAt(EC_PAGE,at);
+  }
   s.modal=false;s.draft=null;
   renderADTPage();
   showToast(K.noun+' added','success',ecKey(k,r)+' · '+r.name+'.');
@@ -352,55 +405,85 @@ function ecSubmitAdd(k){
 function ecCount(n,one,many){
   return n?'<div class="lp-c-plain">'+ecPlural(n,one,many)+'</div>':'<div class="lp-c-plain is-none">None</div>';
 }
-function ecRowHTML(k,r,i){
-  const s=ecState[k],K=EC_KIND[k],pre=K.pre;
-  return '<tr class="'+pre+'-row'+(s.sel===r.id?' lp-row-selected':'')+'" id="'+pre+'-row-'+r.id+'" style="cursor:pointer" onclick="'+K.open+'('+r.id+')">'
-    +'<td class="lp-c-n">'+(i+1)+'</td>'
-    +'<td><div class="lp-c-main ax-c-link ax-c-trunc" title="'+attrSafe(r.name)+'">'+sbEsc(r.name)+'</div><div class="lp-c-sub">'+ecKey(k,r)+'</div></td>'
-    +(k==='cat'
-      ?'<td>'+ecCount(ecSubsOf(r.id).length,'sub category','sub categories')+'</td>'
-      :'<td><div class="lp-c-plain">'+sbEsc(ecCatName(r.catId))+'</div></td>')
-    +'<td>'+(function(u){return ecCount(u.rows.length,u.one,u.many);})(ecUsed(k,r))+'</td>'
+const EC_FOLD_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+/* One row. n is its S. No; tree marks a sub category drawn under its
+   category; fold is the chevron state of a category row (null = no chevron);
+   ctx greys a category that is only there to hold a matching sub category. */
+function ecRowHTML(k,r,n,o){
+  o=o||{};
+  const s=ecState[k],K=EC_KIND[k],pre=K.pre,u=ecUsed(k,r);
+  const lead=k==='cat'
+    ?(o.fold==null?'<span class="ec-fold is-empty"></span>'
+      :'<button type="button" class="ec-fold'+(o.fold?' is-shut':'')+'" title="'+(o.fold?'Show':'Hide')+' sub categories" aria-label="'+(o.fold?'Show':'Hide')+' sub categories" aria-expanded="'+!o.fold+'" onclick="event.stopPropagation();ecFold('+r.id+')">'+EC_FOLD_ICO+'</button>')
+    :(o.tree?'<span class="ec-elbow"></span>':'');
+  const level=k==='cat'
+    ?'<div class="lp-c-plain">Category</div><div class="lp-c-sub">'+ecPlural(ecSubsOf(r.id).length,'sub category','sub categories')+'</div>'
+    :'<div class="lp-c-plain">Sub Category</div><div class="lp-c-sub">in '+sbEsc(ecCatName(r.catId))+'</div>';
+  return '<tr class="'+pre+'-row ec-row-'+k+(o.ctx?' ec-ctx':'')+(s.sel===r.id?' lp-row-selected':'')+'" id="'+pre+'-row-'+r.id+'" style="cursor:pointer" onclick="ecOpen(\''+k+'\','+r.id+')">'
+    +'<td class="lp-c-n">'+n+'</td>'
+    +'<td><div class="ec-name'+(o.tree?' is-sub':'')+'">'+lead
+      +'<div class="ec-name-txt"><div class="lp-c-main ax-c-link ax-c-trunc" title="'+attrSafe(r.name)+'">'+sbEsc(r.name)+'</div><div class="lp-c-sub">'+ecKey(k,r)+'</div></div></div></td>'
+    +'<td>'+level+'</td>'
+    +'<td>'+ecCount(u.rows.length,u.one,u.many)+'</td>'
     +'<td>'+axBadge(statusTone(r.status),r.status)+'</td>'
     +'<td onclick="event.stopPropagation()">'+rowLogCell(K.page,r.id)+'</td>'
     +'</tr>';
 }
-function ecListHTML(k){
-  const s=ecState[k],K=EC_KIND[k],pre=K.pre;
-  const live=ecLive(k);
-  const count=function(st){return live.filter(function(r){return r.status===st;}).length;};
-  const shown=ecSearchRows(k,ecRows(k),s.q);
-  if(s.sel&&!shown.some(function(r){return r.id===s.sel;}))s.sel=null;
-  const pgn=listPage(K.page,[s.catF,s.statusF,s.q].join('|'),shown.map(function(r,i){return ecRowHTML(k,r,i);}),
-    '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--gray)">No '+(k==='cat'?'categories':'sub categories')+' match this filter.</td></tr>');
+/* An item's rows: a category and, unless folded, its sub categories. A
+   search or status filter always shows them - folding hides what is there,
+   never what was searched for. */
+function ecItemHTML(x,i){
+  if(x.s)return ecRowHTML('sub',x.s,i+1);
+  const forced=!!(ecPg.q||ecPg.statusF);
+  const has=ecPg.level!=='cat'&&ecSubsOf(x.c.id).length>0;
+  const shut=has&&!forced&&!!ecPg.fold[x.c.id];
+  return ecRowHTML('cat',x.c,i+1,{fold:has&&!forced?shut:null,ctx:x.ctx})
+    +(shut?'':x.subs.map(function(s,j){return ecRowHTML('sub',s,(i+1)+'.'+(j+1),{tree:true});}).join(''));
+}
+function buildEventCategoriesHTML(){
+  const p=ecPg,cs=ecState.cat,ss=ecState.sub;
+  const all=ecLive('cat').concat(ecLive('sub'));
+  const count=function(st){return all.filter(function(r){return r.status===st;}).length;};
+  const items=ecItems();
+  /* A panel whose row the filter has taken away closes. */
+  if(cs.sel&&!items.some(function(x){return x.c&&x.c.id===cs.sel&&!x.ctx;}))cs.sel=null;
+  if(ss.sel&&!items.some(function(x){return (x.s&&x.s.id===ss.sel)||(x.subs&&x.subs.some(function(s){return s.id===ss.sel;}));}))ss.sel=null;
+  const pgn=listPage(EC_PAGE,[p.catF,p.statusF,p.q,p.level].join('|'),items.map(ecItemHTML),
+    '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--gray)">No categories or sub categories match this filter.</td></tr>');
   const stat=function(st){
-    return '<div class="listing-stat'+(s.statusF===st?' stat-selected':'')+'" onclick="'+K.stat+'(\''+st+'\')">'
+    return '<div class="listing-stat'+(p.statusF===st?' stat-selected':'')+'" onclick="ecToggleStat(\''+st+'\')">'
       +'<div class="listing-stat-count" style="color:var(--st-'+statusTone(st)+'-fg)">'+count(st)+'</div><div class="listing-stat-label">'+st+'</div></div>';
   };
+  const panel=function(k,sel){
+    const pre=EC_KIND[k].pre;
+    return '<div class="lp-split-sb'+(sel?' open':'')+'" id="'+pre+'-split-sb"><div class="lp-isb" id="'+pre+'-isb-inner">'+(sel?sbRender(function(){return ecRender(k);},pre):'')+'</div></div>';
+  };
+  const modal=cs.modal?ecModalHTML('cat'):ss.modal?ecModalHTML('sub'):'';
   return '<div class="lp-page">'
     +dashboardBackHTML()
     +'<div class="exp-top ec-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
-    +lpSearchField(pre+'-f-q',s.q,'Search '+(k==='cat'?'categories':'sub categories'),K.apply+'()')
-    +(k==='sub'?apCS('esub-f-cat',ecLive('cat').map(function(c){return c.name;}).reverse(),s.catF,'All Categories'):'')
-    +clearFiltersBtn([s.catF,s.statusF,s.q],K.reset+'()')
-    +'<button class="lp-pill-search" onclick="'+K.apply+'()">Search</button>'
+    +lpSearchField('ec-f-q',p.q,'Search by name or key','ecApply()')
+    +apCS('ec-f-level',Object.keys(EC_LEVELS),ecLevelLabel(p.level),'All Levels')
+    +apCS('ec-f-cat',ecLive('cat').map(function(c){return c.name;}).reverse(),p.catF,'All Categories')
+    +clearFiltersBtn([p.catF,p.statusF,p.q,p.level],'ecReset()')
+    +'<button class="lp-pill-search" onclick="ecApply()">Search</button>'
     +'</div></div>'
     +'<div class="listing-stats">'+EC_TILES.map(stat).join('')+'</div></div>'
-    +'<div class="lp-split-wrap ax-split-wrap" style="margin-top:14px" id="'+pre+'-split-wrap"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
-    +'<table class="lp-table ax-table ec-table"><thead><tr><th>S. No</th><th>'+K.noun+'</th><th>'+(k==='cat'?'Sub Categories':'Category')+'</th><th>Events</th>'
+    +'<div class="lp-split-wrap ax-split-wrap" style="margin-top:14px" id="ec-split-wrap"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
+    +'<table class="lp-table ax-table ec-table"><thead><tr><th>S. No</th><th>Name</th><th>Level</th><th>Events</th>'
       +'<th>Status</th><th>Action</th></tr></thead>'
     +'<tbody>'+pgn.rows+'</tbody></table>'
     +pgn.pager
     +'</div></div>'
-    +'<div class="lp-split-sb'+(s.sel?' open':'')+'" id="'+pre+'-split-sb"><div class="lp-isb" id="'+pre+'-isb-inner">'+(s.sel?sbRender(function(){return ecRender(k);},pre):'')+'</div></div>'
+    +panel('cat',cs.sel)+panel('sub',ss.sel)
     +'</div></div>'
-    +(s.modal?ecModalHTML(k):'');
+    +modal;
 }
-function buildEventCategoriesHTML(){return ecListHTML('cat');}
-function buildEventSubCategoriesHTML(){return ecListHTML('sub');}
+/* The old Sub Categories page is this listing, flattened to that level. */
+function buildEventSubCategoriesHTML(){return buildEventCategoriesHTML();}
 
 /* ── Wiring ────────────────────────────────────────────────────────────── */
 /* Plain names for the parts that call a function by name. */
@@ -410,12 +493,12 @@ function closeEcatSidebar(){ecClose('cat');}
 function closeEsubSidebar(){ecClose('sub');}
 function navEcatTab(t){ecNav('cat',t);}
 function navEsubTab(t){ecNav('sub',t);}
-function applyEcatFilters(){ecApply('cat');}
-function applyEsubFilters(){ecApply('sub');}
-function resetEcatFilters(){ecReset('cat');}
-function resetEsubFilters(){ecReset('sub');}
-function ecatToggleStat(v){ecToggleStat('cat',v);}
-function esubToggleStat(v){ecToggleStat('sub',v);}
+function applyEcatFilters(){ecApply();}
+function applyEsubFilters(){ecApply();}
+function resetEcatFilters(){ecReset();}
+function resetEsubFilters(){ecReset();}
+function ecatToggleStat(v){ecToggleStat(v);}
+function esubToggleStat(v){ecToggleStat(v);}
 function ecatStartEdit(){ecStartEdit('cat');}
 function esubStartEdit(){ecStartEdit('sub');}
 function ecatCancelEdit(){ecCancelEdit('cat');}
