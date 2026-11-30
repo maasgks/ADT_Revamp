@@ -141,8 +141,19 @@ const sidebarItems=[
     {id:'expenses',label:'Expenses',color:'green',icon:sbIco.receipt},
     {id:'capping-limit',label:'Capping Limit',color:'green',icon:sbIco.gauge}
   ]},
+  // Old OpenDhi Finance Business Partner + Finance Analytical Data (js/finance.js).
   {dropdown:'Finance',color:'green',icon:sbIco.wallet,children:[
-    {id:'payments',label:'Payments',color:'green',icon:sbIco.card}
+    {id:'payments',label:'Payments',color:'green',icon:sbIco.card},
+    {id:'fin-bp',label:'Business Partners',color:'green',icon:sbIco.store},
+    {id:'fin-reports',label:'Reports',color:'green',icon:sbIco.gauge}
+  ]},
+  // Old Finance Transaction Data: 15 pages as five listings (js/finance.js).
+  {dropdown:'Accounting',color:'green',icon:sbIco.fileText,children:[
+    {id:'fin-plan',label:'Planning Numbers',color:'green',icon:sbIco.sliders},
+    {id:'fin-prov',label:'Provisions',color:'green',icon:sbIco.fileText},
+    {id:'fin-pay',label:'Payments & Receipts',color:'green',icon:sbIco.dollar},
+    {id:'fin-vch',label:'Vouchers',color:'green',icon:sbIco.fileCheck},
+    {id:'fin-bank',label:'Banking',color:'green',icon:sbIco.building}
   ]},
 
   {section:'Governance'},

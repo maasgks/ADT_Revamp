@@ -69,6 +69,8 @@ function renderPageContent(target){
   if(page==='capping-limit'){el.innerHTML=buildCappingLimitHTML();return;}
   if(page==='vendors'){el.innerHTML=buildVendorsHTML();return;}
   if(page==='logistic-bp'){el.innerHTML=buildLogisticBpHTML();return;}
+  if(page==='fin-reports'){el.innerHTML=buildFinReportsHTML();return;}
+  if(typeof FIN_BY_PAGE!=='undefined'&&FIN_BY_PAGE[page]){el.innerHTML=finBuild(page);return;}
   if(page==='skills'){el.innerHTML=buildSkillsHTML();return;}
   if(page==='skill-sets'){el.innerHTML=buildSkillSetsHTML();return;}
   if(page==='skill-main-categories'){el.innerHTML=buildSkillMainCategoriesHTML();return;}
@@ -249,12 +251,13 @@ function renderADTPage(){
   // Show/hide + button in topbar based on current page
   const addBtn=document.getElementById('tb-page-add-btn');
   if(addBtn){
-    const noAddPages=['dashboard','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','salary-calc','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
+    const noAddPages=['fin-reports','dashboard','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','salary-calc','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
     const show=!noAddPages.includes(page);
     addBtn.style.display=show?'':'none';
     if(show){
       const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'vendors':()=>startAddVn(),'logistic-bp':()=>startAddLbp(),'skills':()=>startAddSk(),'skill-sets':()=>startAddSs(),'skill-main-categories':()=>skTxStartAdd('main'),'skill-sub-categories':()=>skTxStartAdd('sub'),'skill-grand-categories':()=>skTxStartAdd('grand'),'rbac-templates':()=>startAddRb(),'rbac-workspaces':()=>startAddWs(),'events':()=>startAddEv(),'event-categories':()=>ecStartAdd('cat'),'email-templates':()=>startAddEt()};
-      addBtn.onclick=specialHandlers[page]||(()=>addListingItem(page));
+      const fin=typeof FIN_BY_PAGE!=='undefined'&&FIN_BY_PAGE[page];
+      addBtn.onclick=specialHandlers[page]||(fin?()=>finStartAdd(fin.pre):null)||(()=>addListingItem(page));
     }
   }
   /* The Cost Calculator prices an employment cost - gross to total employer

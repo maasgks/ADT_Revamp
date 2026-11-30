@@ -1,0 +1,50 @@
+/* ══ FINANCE & ACCOUNTING (js/finance.js) ══════════════════════════════════
+   The pages are the standard listing + detail panel (lp-*, .ax-table, sbHero,
+   lpLogsView). Only what those do not cover is here: money columns, the
+   plan progress bar, the voucher lines editor and the report table. */
+
+/* Filters */
+.lp-page .fin-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:200px}
+.fin-top .lp-filter-bar-row .cs-wrap{width:140px}
+
+/* Money reads right-aligned, in tabular figures, never wrapped. */
+.fin-num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.fin-num{text-align:right!important}
+.fin-table .ax-c-trunc{max-width:260px}
+.lp-table-card:has(>.fin-table){overflow-x:auto;overscroll-behavior-x:contain}
+.fin-table td .lp-status-badge{white-space:nowrap}
+.fin-of{color:var(--gray)}
+/* An exception is the one thing coloured: overdue money. */
+.fin-late,.fin-table .lp-c-sub.fin-late{color:var(--st-bad-fg)}
+
+/* How much of a plan is provisioned. Ink on a light track - no semantic colour. */
+.fin-prog{width:128px;height:4px;margin-top:6px;border-radius:999px;background:#eef0f3;overflow:hidden}
+.fin-prog>i{display:block;height:100%;background:var(--orange);border-radius:inherit;transition:width 260ms var(--ease-out,ease-out)}
+
+/* Panel */
+.fin-lock{font-size:12.5px;line-height:1.45;color:var(--gray);background:#f8fafc;border:1px solid var(--border);
+  border-radius:var(--r-control);padding:9px 12px;margin-bottom:12px}
+.fin-gap{margin-top:18px}
+.fin-mini td,.fin-mini th{white-space:nowrap}
+.fin-note{margin-top:6px;font-size:12px;color:var(--gray);line-height:1.4}
+
+/* Voucher lines editor */
+.fin-lines table{width:100%;border-collapse:collapse}
+.fin-lines th{font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#94a3b8;text-align:left;padding:0 8px 6px 0}
+.fin-lines td{padding:0 8px 8px 0;vertical-align:middle}
+.fin-lines td:first-child{width:52%}
+.fin-lines td:last-child,.fin-lines th:last-child{width:34px;padding-right:0}
+.fin-lines input.fin-num{text-align:right}
+.fin-lines tfoot td{padding-top:4px;font-size:13px;color:var(--navy)}
+.fin-lines .att-row-btn[disabled]{opacity:.35;cursor:not-allowed}
+.fin-diff{margin-top:4px;font-size:12px;color:var(--st-ok-fg)}
+.fin-diff.is-off{color:var(--st-bad-fg)}
+
+/* Reports */
+.fin-rep-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.listing-stat.fin-static{cursor:default}
+.listing-stat.fin-static:hover{background:inherit}
+.fin-rep-card{overflow-x:auto}
+.fin-rep .fin-grp td{background:#f8fafc;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#64748b;padding-top:10px;padding-bottom:10px}
+.fin-rep .fin-total td{border-top:1.5px solid var(--orange);color:var(--navy)}
+@media (prefers-reduced-motion:reduce){.fin-prog>i{transition:none}}
