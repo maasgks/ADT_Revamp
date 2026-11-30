@@ -1028,11 +1028,14 @@ function vnSendEvent(ev){
 }
 
 /* Deals (the old Vendor Deal History): where the vendor has been put forward. */
+/* A deal id links to the deal (CRM › ADT Deals or Deals) when it is one. */
+function vnDealLink(id){const a=typeof adtByKey==='function'&&adtByKey(id),d=!a&&typeof dealByKey==='function'&&dealByKey(id);
+  return a?finLink('adt',a):d?finLink('deal',d):'<b>'+id+'</b>';}
 function vnDealsHTML(r){
   return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Deal History</span><span class="ax-count">'+r.deals.length+'</span></div>'
     +(r.deals.length?'<div class="sb-hist-wrap"><table class="ax-hist"><thead><tr><th>S. No</th><th>Deal ID</th><th>Deal Status</th><th>Vendor Status</th><th>Added From</th><th>Created By</th><th>Date</th></tr></thead><tbody>'
       +r.deals.map(function(d,i){
-        return '<tr><td>'+(i+1)+'</td><td><b>'+d.id+'</b></td><td>'+d.status+'</td><td>'+axBadge(statusTone(d.vstatus),d.vstatus)+'</td><td>'+d.from+'</td><td>'+sbEsc(d.by)+'</td><td>'+d.at.split(' | ')[0]+'</td></tr>';
+        return '<tr><td>'+(i+1)+'</td><td>'+vnDealLink(d.id)+'</td><td>'+d.status+'</td><td>'+axBadge(statusTone(d.vstatus),d.vstatus)+'</td><td>'+d.from+'</td><td>'+sbEsc(d.by)+'</td><td>'+d.at.split(' | ')[0]+'</td></tr>';
       }).join('')+'</tbody></table></div>':'<div class="lp-wf-empty">Not put forward for any deal yet.</div>');
 }
 

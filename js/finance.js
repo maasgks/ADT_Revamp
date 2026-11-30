@@ -292,7 +292,9 @@ function finRender(p){
     const block=c.blockers?c.blockers(r):[];
     const sub=(c.logSub?c.logSub(r):'Change this '+c.noun.toLowerCase()+'\'s status and say why.')
       +(block.length&&(c.moves[r.status]||[]).indexOf(finBlockMove(c,r))>=0?' '+(c.blockMsg?c.blockMsg(r,block):(c.labels[finBlockMove(c,r)]||finBlockMove(c,r))+' is available once nothing depends on it - '+block.join(' and ')+' still '+(block.length===1&&/^1 /.test(block[0])?'does':'do')+'.'):'');
-    body=lpLogsView(finSeedLogs(p,r),skLogFormHTML(p,r,finMoves(p,r),sub,'finSaveLog(\''+p+'\','+r.id+')','finNav_'+p),{labels:c.labels});
+    /* With every move blocked the log view shows no form, so say why above it. */
+    const why=!finMoves(p,r).length&&block.length?'<div class="fin-lock">'+(c.blockMsg?c.blockMsg(r,block):(c.labels[finBlockMove(c,r)]||finBlockMove(c,r))+' is waiting on '+block.join(' and ')+'.')+'</div>':'';
+    body=why+lpLogsView(finSeedLogs(p,r),skLogFormHTML(p,r,finMoves(p,r),sub,'finSaveLog(\''+p+'\','+r.id+')','finNav_'+p),{labels:c.labels});
   }else if(s.tab==='history'){
     body=sbHistoryHTML(r);
   }else if(s.tab==='workflow'){
