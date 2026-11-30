@@ -145,6 +145,7 @@ const sidebarItems=[
   {dropdown:'Finance',color:'green',icon:sbIco.wallet,children:[
     {id:'payments',label:'Payments',color:'green',icon:sbIco.card},
     {id:'fin-bp',label:'Business Partners',color:'green',icon:sbIco.store},
+    {id:'fin-groups',label:'BP Groups',color:'green',icon:sbIco.listTree},
     {id:'fin-reports',label:'Reports',color:'green',icon:sbIco.gauge}
   ]},
   // Old Finance Transaction Data: 15 pages as five listings (js/finance.js).

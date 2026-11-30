@@ -1,68 +1,87 @@
 /* ══ FINANCE & ACCOUNTING ═══════════════════════════════════════════════════
    Rebuilt from the old OpenDhi Finance menus - Finance Business Partner,
    Finance Transaction Data and Finance Analytical Data, 22 pages in all -
-   as seven:
+   as eight:
 
    Time & Pay → Finance
-     Business Partners  old Finance BP (list + Add), BP Group and BP Ledgers.
-                        A group is a field on the partner (+ Add on the form
-                        adds one); a ledger is the partner's Ledger tab.
-     Reports            old Trial Balance, Sales Report, Purchase Report: one
-                        page, a segmented switch picks the report.
+     Business Partners  old Finance BP (list + Add). Each partner's Ledger tab
+                        is its ledger.
+     BP Groups          old BP Group (list + Add): parent and child groups,
+                        shared with entities.
+     Reports            old Trial Balance, Ledgers, Sales Report, Purchase
+                        Report: one page, a segmented switch picks the report.
    Time & Pay → Accounting
-     Planning Numbers   old Direct Expense Numbers + Direct Revenue Numbers.
-     Provisions         old Direct / Indirect × Expense (Payable) / Revenue
-                        (Receivable) Provision - four pages, one listing.
+     Planning Numbers   old Direct Expense + Direct Revenue Planning Numbers,
+                        generated from contracts month by month (Run Script).
+     Provisions         old Direct / Indirect × Expense (Account Payable) /
+                        Revenue (Account Receivable) Provision - one listing.
      Payments & Receipts old Direct / Indirect Expense Payment and Revenue
-                        Receipt - four pages, one listing.
+                        Receipt - one listing.
      Vouchers           old Add Voucher Entries + All Voucher Entries.
      Banking            old Banking Process.
 
    Every variant the old menu split into pages (direct / indirect, expense /
    revenue) is a filter here, and the + Add form asks for it first.
 
-   THE FLOW IS ONE CHAIN, linked by id. A planning number budgets direct
-   spend or income with one partner; a direct provision books an invoice
-   against it (it cannot exceed what is left); an indirect provision is an
-   overhead and needs no plan. A payment or receipt settles a provision
-   (never more than is outstanding). A bank statement line is matched to the
-   payment or receipt it is. Nothing further down can be cancelled out from
-   under the things that depend on it - the Logs form says what is in the way.
+   THE FLOW IS ONE CHAIN, linked by id. A contract gives a planning number
+   each month; a direct provision is booked against one (its NF Type) and
+   cannot exceed what it has left; an indirect provision is an overhead and
+   needs none. A payment or receipt settles a provision (never more than is
+   outstanding). A bank statement line is matched to the payment or receipt
+   it is. Nothing further down can be cancelled out from under the things that
+   depend on it - the Logs form says what is in the way.
 
-   NOTHING IS TYPED THAT CAN BE DERIVED. Provisioned-against-plan,
-   outstanding, a partner's balance, the trial balance and the registers are
-   all computed from approved records (finPostings), so they always agree.
-   Only Approved records post; approval freezes a document (Edit is offered
-   while it is Pending only).
+   NOTHING IS TYPED THAT CAN BE DERIVED. Planning figures, totals after tax,
+   provisioned-against-plan, outstanding, a partner's balance, the ledgers,
+   the trial balance and the registers are all computed (finPostings reads
+   approved records only), so they always agree. Approval freezes a document
+   (Edit is offered while it is Pending only).
 
    Bank accounts are business partners of category Entity Bank - so a bank is
    added the same way as anyone else, and has a ledger like anyone else.
 
-   ONE ENGINE, SEVEN CONFIGS. Every listing here is the standard one (filter
+   ONE ENGINE, EIGHT CONFIGS. Every listing here is the standard one (filter
    bar + count tiles, .lp-table, right panel with Basic Details / Logs /
    History / Workflow, + Add popup), drawn by finBuild from a config - the
    same parts as Logistic Partners (js/logistic-bp.js) and Skills.
 
-   NOT KNOWN from the old screens, so built from accounting practice: the
-   fields of the transaction pages, Banking Process (built as statement lines
-   matched to payments and receipts) and the reports' columns. */
+   Taken from the old screens: BP Group, Ledgers, the Planning Numbers
+   columns, the Provision form. NOT KNOWN from them, so built from
+   accounting practice: Payments & Receipts, Vouchers and Banking fields, the
+   Expense For and Transaction Type options, the due date (30 days) and the
+   UK period (an April year, like India's). */
 
 /* ── Reference data ────────────────────────────────────────────────────── */
 const FIN_BP_CATS=['Third Party','Group BP','Director','Assets','VDBP','Statutory','Entity Bank','Vendor CBP','User CBP','Vendor GBP','User GBP',
   'Entity Indirect Sale','Entity Indirect Purchase','Entity Liability','Statutory Indirect','Entity Indirect Revenues'];
-const FIN_GROUPS=['Sundry Creditors','Sundry Debtors','Bank Accounts','Duties & Taxes','Directors','Fixed Assets','Current Liabilities',
-  'Capital Account','Direct Expenses','Direct Income','Indirect Expenses','Indirect Income'];
+/* The entity whose books these are (the header's entity picker), and the
+   entities a BP Group can be shared with. */
+const FIN_ENTITY='Open Dhi Private Limited';
+const FIN_ENTITIES=['Open Dhi Private Limited','ADT Global Services Pvt Ltd','ADT Sweden AB','Northwind Software','Epix Global'];
 const FIN_BRANCHES=['Hyderabad','Bengaluru','Gurugram','Mumbai'];
-const FIN_EXP_HEADS=['Office Rent','Professional Fees','Travel','Telephone & Internet','Courier & Logistics','Depreciation','Bank Charges'];
+/* Ledgers a provision debits (expense) or credits (revenue). Direct ones carry
+   contract cost and billing - the NF Types of the planning numbers. */
+const FIN_DIR_EXP=['Payroll Cost','Contractor Fees'];
+const FIN_DIR_REV=['EOR Fees','Contractor Billing'];
+const FIN_EXP_HEADS=['Office Rent','Cloud Hosting','Professional Fees','Travel','Telephone & Internet','Courier & Logistics','Depreciation','Bank Charges'];
 const FIN_REV_HEADS=['Consulting Income','Interest Income','Training Income'];
+const FIN_EXP_FOR=['Contract','Entity','Employee','Contractor'];
+const FIN_TXN_TYPES=['Invoice','Reimbursement','Advance','Others'];
+const FIN_GROUP_CUR='GBP';
+/* Months a planning number can be for: FY 2026-27. */
+const FIN_MONTHS=['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12','2027-01','2027-02','2027-03'];
+const FIN_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function finMonthLabel(ym){const p=String(ym||'').split('-');return p.length<2?'':FIN_MON[+p[1]-1]+' '+p[0];}
+function finMonthOf(label){return FIN_MONTHS.find(function(m){return finMonthLabel(m)===label;})||'';}
 const FIN_GST=['0%','5%','12%','18%','28%'];
 const FIN_MODES=['NEFT','RTGS','IMPS','Cheque','UPI'];
 const FIN_VCH_TYPES=['Journal','Contra','Adjustment'];
 const FIN_SIDES=['Expense','Revenue'];
 const FIN_NATURES=['Direct','Indirect'];
 /* Ledgers that are not partners, with their group. Heads added from a form join these. */
-const FIN_SYS_LEDGERS={'Direct Expenses':'Direct Expenses','Direct Revenue':'Direct Income','GST Input':'Duties & Taxes','GST Output':'Duties & Taxes',
-  'Office Equipment':'Fixed Assets','Share Capital':'Capital Account'};
+const FIN_SYS_LEDGERS={'GST Input':'Duties & Taxes','GST Output':'Duties & Taxes','Office Equipment':'Fixed Assets','Share Capital':'Capital Account'};
+FIN_DIR_EXP.forEach(function(h){FIN_SYS_LEDGERS[h]='Direct Expenses';});
+FIN_DIR_REV.forEach(function(h){FIN_SYS_LEDGERS[h]='Direct Income';});
 FIN_EXP_HEADS.forEach(function(h){FIN_SYS_LEDGERS[h]='Indirect Expenses';});
 FIN_REV_HEADS.forEach(function(h){FIN_SYS_LEDGERS[h]='Indirect Income';});
 
@@ -88,6 +107,8 @@ function finAmt(v){
   const n=Math.round((+v||0)*100)/100;
   return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 }
+function finGbp(v){return '£'+(Math.round((+v||0)*100)/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function finAddDays(iso,n){const d=cdParse(iso);if(!d)return '';d.setDate(d.getDate()+n);return cdISO(d);}
 function finStamp(iso,time){return cdLabel(iso)+' | '+(time||'10:00:00 AM');}
 function finGstPct(s){return parseFloat(String(s||'0'))||0;}
 function finToday(){return cdISO(new Date());}
@@ -149,12 +170,24 @@ function finMoves(p,r){
 /* ── Filters ───────────────────────────────────────────────────────────── */
 function finRows(p){
   const c=FIN[p],s=c.st,n=String(s.q||'').trim().toLowerCase();
-  return finLive(p).filter(function(r){
+  const out=finLive(p).filter(function(r){
     if(s.statusF&&r.status!==s.statusF)return false;
     for(let i=0;i<c.filters.length;i++){const f=c.filters[i],v=s.f[f.id];if(v&&f.get(r)!==v)return false;}
     if(n&&(r.keyStr+' '+c.hay(r)).toLowerCase().indexOf(n)<0)return false;
     return true;
   });
+  return c.order?c.order(out):out;
+}
+/* Export: the rows the filters show, every column (the listing shows fewer). */
+function finExport(p){
+  const c=FIN[p],rows=finRows(p);
+  const esc=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const text=[c.csv.head].concat(rows.map(c.csv.row)).map(function(r){return r.map(esc).join(',');}).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));
+  a.download=c.page+'-'+finToday()+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  showToast('Exported','success',rows.length+' '+c.plural+' in '+a.download);
 }
 function finApply(p){
   const c=FIN[p],s=c.st;
@@ -256,23 +289,36 @@ function finSaveLog(p,id){
 
 /* ── The form: + Add and the panel's Edit share it ─────────────────────── */
 function finShown(f,d){return !f.show||f.show(d);}
+function finLab(f,d){return typeof f.label==='function'?f.label(d):f.label;}
+/* Field kinds beyond the plain ones: section (a heading row, as the old
+   forms grouped them), seg (No / Yes and other short picks), calc (worked
+   out from the other fields, never typed), ms (pick several). */
 function finFieldsHTML(p){
   const c=FIN[p],s=c.st,d=s.draft;
   return c.form.map(function(f){
     if(f.edit===false&&!s.modal)return '';
+    const lab=finLab(f,d);
+    if(f.kind==='section')return finShown(f,d)?'<div class="ep-form-group ep-form-full fin-fsec"><div class="policy-section-title">'+lab+'</div></div>':'';
     const id=p+'-e-'+f.k,on=finShown(f,d),req=typeof f.req==='function'?f.req(d):f.req;
-    const label=f.add?axAddLabel(f.label,req,f.k,'finOpenAdd_'+p)
-      :'<label class="ep-form-label"'+(f.kind==='text'||f.kind==='money'?' for="'+id+'"':'')+'>'+f.label+(req?' <span class="req">*</span>':'')+'</label>';
+    const label=f.add?axAddLabel(lab,req,f.k,'finOpenAdd_'+p)
+      :'<label class="ep-form-label"'+(f.kind==='text'||f.kind==='money'?' for="'+id+'"':'')+'>'+lab+(req?' <span class="req">*</span>':'')+'</label>';
     let ctl='';
     const v=d[f.k]==null?'':d[f.k];
     if(f.kind==='sel'){
       const opts=f.opts(d);
       /* A dimmed field still shows what it inherits (a direct provision's partner, from its plan). */
-      ctl=axCS(id,opts,on?v:'',on?(f.ph||'Select '+f.label):(v||(f.hint?f.hint(d):f.ph||'Select '+f.label)),f.hook?'finHook_'+p:undefined);
+      ctl=axCS(id,opts,on?v:'',on?(f.ph||'Select '+lab):(v||(f.hint?f.hint(d):f.ph||'Select '+lab)),f.hook?'finHook_'+p:undefined);
+    }else if(f.kind==='seg'){
+      ctl='<div class="segmented is-compact fin-seg">'+f.opts(d).map(function(o){
+        return '<button type="button" class="seg-btn'+(v===o?' active':'')+'" onclick="finSeg(\''+p+'\',\''+f.k+'\',\''+attrSafe(o)+'\')">'+o+'</button>';}).join('')+'</div>';
+    }else if(f.kind==='calc'){
+      ctl='<div class="ep-form-input fin-calc" id="'+id+'">'+f.calc(d)+'</div>';
+    }else if(f.kind==='ms'){
+      ctl=apMS(id,f.opts(d),Array.isArray(v)?v:[],f.ph||'Select '+lab);
     }else if(f.kind==='date'){
-      ctl=apCD(id,v,'dd-mm-yyyy');
+      ctl=apCD(id,v,'dd-mm-yyyy',f.hook?'finHook_'+p:undefined);
     }else if(f.kind==='money'){
-      ctl='<div class="ax-currency"><span>₹</span><input class="ep-form-input" id="'+id+'" type="number" min="0" step="0.01" value="'+attrSafe(v)+'" placeholder="'+attrSafe(f.ph||'0')+'"></div>';
+      ctl='<div class="ax-currency"><span>₹</span><input class="ep-form-input" id="'+id+'" type="number" min="0" step="0.01" value="'+attrSafe(v)+'" placeholder="'+attrSafe(f.ph||'0')+'" oninput="finRecalc(\''+p+'\')"></div>';
     }else if(f.kind==='area'){
       ctl='<textarea class="ep-form-input ax-notes" id="'+id+'" placeholder="'+attrSafe(f.ph||'')+'">'+attrSafe(v)+'</textarea>';
     }else if(f.kind==='custom'){
@@ -290,6 +336,8 @@ function finSync(p){
   const c=FIN[p],d=c.st.draft;if(!d)return;
   c.form.forEach(function(f){
     const id=p+'-e-'+f.k;
+    if(f.kind==='section'||f.kind==='seg'||f.kind==='calc')return;
+    if(f.kind==='ms'){if(document.getElementById('msw-'+id))d[f.k]=getMSValue(id);return;}
     if(f.kind==='sel'){if(document.getElementById('csw-'+id))d[f.k]=getCSValue(id);}
     else if(f.kind==='date'){const el=document.getElementById(id);if(el)d[f.k]=el.value;}
     else if(f.kind==='custom'){if(f.sync)f.sync(d,p);}
@@ -297,6 +345,13 @@ function finSync(p){
   });
 }
 function finHook(p){finSync(p);const c=FIN[p];if(c.onChange)c.onChange(c.st.draft);renderADTPage();}
+function finSeg(p,k,v){finSync(p);const c=FIN[p];c.st.draft[k]=v;if(c.onChange)c.onChange(c.st.draft);renderADTPage();}
+/* Calculated fields follow the figures as they are typed. */
+function finRecalc(p){
+  const c=FIN[p];if(!c.st.draft||!c.form.some(function(f){return f.kind==='calc';}))return;
+  finSync(p);
+  c.form.forEach(function(f){if(f.kind!=='calc')return;const el=document.getElementById(p+'-e-'+f.k);if(el)el.innerHTML=f.calc(c.st.draft);});
+}
 function finOpenAdd(p,k){finSync(p);const s=FIN[p].st;s.addOpen=s.addOpen===k?'':k;renderADTPage();axFocus(p+'-new-'+k);}
 function finCancelInline(p){finSync(p);FIN[p].st.addOpen='';renderADTPage();}
 function finSaveAdd(p,k){
@@ -316,9 +371,10 @@ function finCheck(p,d,self){
   for(let i=0;i<c.form.length;i++){
     const f=c.form[i];
     if(f.edit===false&&self)continue;
+    if(f.kind==='section'||f.kind==='calc')continue;
     const req=typeof f.req==='function'?f.req(d):f.req;
-    if(req&&finShown(f,d)&&f.kind!=='custom'&&!String(d[f.k]==null?'':d[f.k]).trim()){showToast(f.label+' is required','error');return false;}
-    if(f.kind==='money'&&finShown(f,d)&&d[f.k]!==''&&d[f.k]!=null&&!(parseFloat(d[f.k])>=0)){showToast(f.label+' must be a number','error');return false;}
+    if(req&&finShown(f,d)&&f.kind!=='custom'&&!String(d[f.k]==null?'':d[f.k]).trim()){showToast(finLab(f,d)+' is required','error');return false;}
+    if(f.kind==='money'&&finShown(f,d)&&d[f.k]!==''&&d[f.k]!=null&&!(parseFloat(d[f.k])>=0)){showToast(finLab(f,d)+' must be a number','error');return false;}
   }
   const err=c.check?c.check(d,self):null;
   if(err){showToast(err[0],'error',err[1]);return false;}
@@ -388,6 +444,7 @@ function finBuild(pg){
     '<tr><td colspan="'+cols+'" style="padding:24px;text-align:center;color:var(--gray)">No '+c.plural+' match this filter.</td></tr>');
   return '<div class="lp-page">'
     +dashboardBackHTML()
+    +(c.actions?'<div class="fin-rep-head"><p class="fin-lede">'+c.actions.lede+'</p><div class="fin-acts">'+c.actions.html()+'</div></div>':'')
     +'<div class="exp-top ec-top fin-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
@@ -422,6 +479,134 @@ function finTable(head,rows,empty,numCols){
     +rows.map(function(cells){return '<tr>'+cells.map(function(x,i){return '<td'+(numCols.indexOf(i)>=0?' class="fin-num"':'')+'>'+x+'</td>';}).join('')+'</tr>';}).join('')
     +'</tbody></table></div>';
 }
+
+/* ══ BP GROUPS ══════════════════════════════════════════════════════════════
+   Old BP Group (list + Add). A group is a parent (a primary group such as
+   Current Liabilities) or a child under one (Salary Payable). It is shared
+   with one or more entities. Partners and system ledgers sit in a group;
+   the trial balance and the Ledger report are read by group.
+   A group cannot go Inactive while partners, ledgers or child groups still
+   sit in it; a rename carries through to all of them. */
+function fgrSeed(id,key,level,name,parent,ents,status,by,at){
+  return {id:id,key:key,level:level,name:name,parent:parent||'',entities:ents||[FIN_ENTITY],status:status,createdBy:by,createdAt:at};
+}
+const FIN_ALL_ENTS=FIN_ENTITIES.slice(0,3);
+const finGroupData=[
+  fgrSeed(19,721,'Child','Account Payable','Current Liabilities',null,'Pending','Syed Ayaz','24 Nov 2026 | 04:10:00 PM'),
+  fgrSeed(18,720,'Child','Profit & Loss On Currency Exchange','Profit and Loss',FIN_ALL_ENTS,'Active','Shaun Test1','18 Nov 2026 | 06:45:06 PM'),
+  fgrSeed(17,650,'Child','Petty Cash','Current Assets',null,'Inactive','Pardeep Singh','5 May 2026 | 11:00:00 AM'),
+  fgrSeed(16,646,'Child','Directors','Capital Account',null,'Active','Shaun Test1','1 Apr 2026 | 09:00:00 AM'),
+  fgrSeed(15,645,'Child','Credit Card Liability','Current Liabilities',FIN_ALL_ENTS,'Active','Shaun Test1','1 Apr 2026 | 09:00:00 AM'),
+  fgrSeed(14,644,'Child','Salary Payable','Current Liabilities',FIN_ALL_ENTS,'Active','Shaun Test1','1 Apr 2026 | 09:00:00 AM'),
+  fgrSeed(13,643,'Child','Duties & Taxes','Current Liabilities',FIN_ALL_ENTS,'Active','Shaun Test1','1 Apr 2026 | 09:00:00 AM'),
+  fgrSeed(12,642,'Child','Sundry Creditors','Current Liabilities',FIN_ALL_ENTS,'Active','Shaun Test1','1 Apr 2026 | 09:00:00 AM'),
+  fgrSeed(11,641,'Child','Bank Accounts','Current Assets',FIN_ALL_ENTS,'Active','Shaun Test1','1 Apr 2026 | 09:00:00 AM'),
+  fgrSeed(10,640,'Child','Sundry Debtors','Current Assets',FIN_ALL_ENTS,'Active','Shaun Test1','1 Apr 2026 | 09:00:00 AM'),
+  fgrSeed(9,609,'Parent','Profit and Loss','',FIN_ENTITIES,'Active','Shaun Test1','1 Apr 2026 | 08:30:00 AM'),
+  fgrSeed(8,608,'Parent','Indirect Income','',FIN_ENTITIES,'Active','Shaun Test1','1 Apr 2026 | 08:30:00 AM'),
+  fgrSeed(7,607,'Parent','Indirect Expenses','',FIN_ENTITIES,'Active','Shaun Test1','1 Apr 2026 | 08:30:00 AM'),
+  fgrSeed(6,606,'Parent','Direct Income','',FIN_ENTITIES,'Active','Shaun Test1','1 Apr 2026 | 08:30:00 AM'),
+  fgrSeed(5,605,'Parent','Direct Expenses','',FIN_ENTITIES,'Active','Shaun Test1','1 Apr 2026 | 08:30:00 AM'),
+  fgrSeed(4,604,'Parent','Capital Account','',FIN_ENTITIES,'Active','Shaun Test1','1 Apr 2026 | 08:30:00 AM'),
+  fgrSeed(3,603,'Parent','Fixed Assets','',FIN_ENTITIES,'Active','Shaun Test1','1 Apr 2026 | 08:30:00 AM'),
+  fgrSeed(2,602,'Parent','Current Liabilities','',FIN_ENTITIES,'Active','Shaun Test1','1 Apr 2026 | 08:30:00 AM'),
+  fgrSeed(1,601,'Parent','Current Assets','',FIN_ENTITIES,'Active','Shaun Test1','1 Apr 2026 | 08:30:00 AM')
+];
+function finGroup(name){return finGroupData.find(function(g){return g.status!=='Deleted'&&g.name===name;})||null;}
+/* Tree order: each parent, then its children, oldest first. */
+function finGroupTree(list){
+  const byKey=function(a,b){return a.key-b.key;};
+  const parents=list.filter(function(g){return g.level==='Parent';}).sort(byKey);
+  const out=[];
+  parents.forEach(function(pg){out.push(pg);list.filter(function(g){return g.level==='Child'&&g.parent===pg.name;}).sort(byKey).forEach(function(ch){out.push(ch);});});
+  list.forEach(function(g){if(out.indexOf(g)<0)out.push(g);});
+  return out;
+}
+/* Groups a partner can be put in: the active ones, in tree order. */
+function finGroupNames(cur){
+  return finGroupTree(finGroupData.filter(function(g){return g.status==='Active'||g.name===cur;})).map(function(g){return g.name;});
+}
+function finGroupParents(cur){return finGroupData.filter(function(g){return g.level==='Parent'&&(g.status==='Active'||g.name===cur);}).sort(function(a,b){return a.key-b.key;}).map(function(g){return g.name;});}
+function finGroupMembers(g){
+  return {bps:finBpData.filter(function(b){return b.status!=='Deleted'&&b.group===g.name;}),
+    ledgers:Object.keys(FIN_SYS_LEDGERS).filter(function(l){return FIN_SYS_LEDGERS[l]===g.name;}),
+    kids:finGroupData.filter(function(x){return x.status!=='Deleted'&&x.level==='Child'&&x.parent===g.name;})};
+}
+function finEntList(a){return sbEsc(a[0]||'')+(a.length>1?' <span class="ax-sub">+'+(a.length-1)+' more</span>':'');}
+finReg({page:'fin-groups',pre:'fgr',title:'BP Groups',noun:'BP Group',plural:'groups',data:finGroupData,
+  keyOf:function(r){return 'GRP-'+r.key;},name:function(r){return r.name;},
+  hay:function(r){return [r.name,r.parent,r.level].concat(r.entities).join(' ');},
+  searchPh:'Search group name or key',
+  tiles:['Pending','Active','Inactive'],
+  moves:{'Pending':['Active','Inactive'],'Active':['Inactive'],'Inactive':['Active'],'Deleted':[]},
+  labels:{'Active':'Activate','Inactive':'Mark Inactive'},
+  path:{Active:['Active'],Inactive:['Inactive']},
+  notes:function(r,st){return {Active:'Checked against the chart of accounts, activated.',Inactive:'Not used any more.'}[st];},
+  left:{'Pending':[{title:'Activate',owner:'Finance Admin'}]},
+  blockMove:'Inactive',
+  blockers:function(r){const m=finGroupMembers(r),out=[];
+    if(m.bps.length)out.push(m.bps.length+' partner'+(m.bps.length===1?'':'s'));
+    if(m.ledgers.length)out.push(m.ledgers.length+' ledger'+(m.ledgers.length===1?'':'s'));
+    const kids=m.kids.filter(function(k){return k.status!=='Inactive';});
+    if(kids.length)out.push(kids.length+' child group'+(kids.length===1?'':'s'));
+    return out;},
+  order:finGroupTree,
+  filters:[
+    {id:'level',ph:'All Levels',opts:function(){return ['Parent Groups','Child Groups'];},get:function(r){return r.level+' Groups';}},
+    {id:'type',ph:'All Group Types',opts:function(){return finGroupParents();},get:function(r){return r.level==='Parent'?r.name:r.parent;}},
+    {id:'ent',ph:'All Entities',opts:function(){return FIN_ENTITIES;},get:function(r){const v=FIN.fgr.st.f.ent;return r.entities.indexOf(v)>=0?v:'';}}
+  ],
+  cols:[
+    {h:'Group Name',td:function(r){return '<div class="fin-gname'+(r.level==='Child'?' is-sub':'')+'">'+finMain(r.name,r.keyStr,true)+'</div>';}},
+    {h:'Group Type',td:function(r){return r.level==='Parent'?finPlain('Parent group'):finPlain(sbEsc(r.parent),'Child group');}},
+    {h:'Entity Name',td:function(r){return '<div class="lp-c-plain">'+finEntList(r.entities)+'</div>';}},
+    {h:'In Use',td:function(r){const m=finGroupMembers(r),n=m.bps.length+m.ledgers.length;
+      return finPlain(n?n+' ledger'+(n===1?'':'s'):'',r.level==='Parent'&&m.kids.length?m.kids.length+' child group'+(m.kids.length===1?'':'s'):'');}},
+    {h:'Created',td:function(r){return finPlain(String(r.createdAt).split(' | ')[0],sbEsc(r.createdBy));}}
+  ],
+  hero:function(r){return {icon:SK_ICO.layers,meta:[r.keyStr,r.level==='Parent'?'Parent group':'Under '+r.parent]};},
+  detail:function(r){
+    return axField(SK_ICO.layers,'Group Name',sbEsc(r.name))
+      +axField(EC_ICO.tag,'Group Type',r.level==='Parent'?'Parent group':sbEsc(r.parent)+' <span class="ax-sub">child group</span>')
+      +axField(AX_ICO.fBuild,'Entity Name',sbEsc(r.entities.join(', ')),true);
+  },
+  tabs:[{id:'members',label:'In This Group',html:function(r){
+    const m=finGroupMembers(r);
+    const rows=m.kids.map(function(k){return ['<a class="rb-link" onclick="finGo(\'fgr\','+k.id+')">'+sbEsc(k.name)+'</a>','Child group',axBadge(statusTone(k.status),k.status)];})
+      .concat(m.bps.map(function(b){return ['<a class="rb-link" onclick="finGo(\'fbp\','+b.id+')">'+sbEsc(b.name)+'</a>','Partner · '+sbEsc(b.cat),axBadge(statusTone(b.status),b.status)];}))
+      .concat(m.ledgers.map(function(l){return [sbEsc(l),'System ledger',''];}));
+    return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">In This Group</span><span class="ax-count">'+rows.length+'</span></div>'
+      +finTable(['Name','Kind','Status'],rows,'Nothing sits in this group yet. Partners are put in a group from Business Partners.');
+  }}],
+  form:[
+    {k:'level',label:'Group Level',kind:'seg',req:true,edit:false,opts:function(){return ['Parent Group','Child Group'];}},
+    {k:'parent',label:'Group Type',kind:'sel',req:true,show:function(d){return d.level==='Child Group';},hint:function(){return 'Child groups only';},
+      opts:function(d){return finGroupParents(d.parent);},ph:'Select Parent Group'},
+    {k:'name',label:'Group Name',kind:'text',req:true,ph:'Enter Group Category'},
+    {k:'entities',label:'Entity Name',kind:'ms',req:true,full:true,opts:function(){return FIN_ENTITIES;},ph:'Select Entities'}
+  ],
+  onChange:function(d){if(d.level!=='Child Group')d.parent='';},
+  check:function(d,self){
+    if(/['"]/.test(d.name))return ['Quotes are not allowed in a name'];
+    const twin=finGroupData.find(function(g){return g!==self&&g.status!=='Deleted'&&g.name.toLowerCase()===d.name.toLowerCase();});
+    if(twin)return ['A group with this name exists',twin.keyStr];
+    return null;
+  },
+  blank:function(f){return {level:f.level==='Child Groups'?'Child Group':'Parent Group',parent:f.type&&f.level!=='Parent Groups'?f.type:'',name:'',entities:[FIN_ENTITY]};},
+  draftOf:function(r){return {level:r.level+' Group',parent:r.parent,name:r.name,entities:r.entities.slice()};},
+  /* A rename carries through to the partners, ledgers and child groups in it. */
+  make:function(d,self){
+    const level=self?self.level:(d.level==='Child Group'?'Child':'Parent');
+    if(self&&self.name!==d.name){
+      const was=self.name;
+      finBpData.forEach(function(b){if(b.group===was)b.group=d.name;});
+      Object.keys(FIN_SYS_LEDGERS).forEach(function(l){if(FIN_SYS_LEDGERS[l]===was)FIN_SYS_LEDGERS[l]=d.name;});
+      finGroupData.forEach(function(g){if(g.parent===was)g.parent=d.name;});
+    }
+    return {key:self?self.key:finGroupData.reduce(function(m,x){return Math.max(m,x.key);},0)+1,level:level,parent:level==='Child'?d.parent:'',name:d.name,entities:d.entities.slice()};
+  },
+  addSub:'A parent group (a primary group such as Current Liabilities) or a child group under one. Partners are put in a group; it is added as Pending and activated from its Logs.'
+});
 
 /* ══ BUSINESS PARTNERS ══════════════════════════════════════════════════════ */
 function fbpSeed(id,key,cat,name,group,branch,o,status,by,at){
@@ -468,7 +653,7 @@ finReg({page:'fin-bp',pre:'fbp',title:'Business Partners',noun:'Business Partner
   logSub:function(r){return r.status==='Pending'?'Approve this partner once KYC and bank details are checked, or reject it, and say why.':'Change this partner\'s status and say why.';},
   filters:[
     {id:'cat',ph:'All Categories',opts:function(){return FIN_BP_CATS;},get:function(r){return r.cat;}},
-    {id:'group',ph:'All Groups',opts:function(){return FIN_GROUPS;},get:function(r){return r.group;}},
+    {id:'group',ph:'All Groups',opts:function(){return finGroupNames();},get:function(r){return r.group;}},
     {id:'branch',ph:'All Branches',opts:function(){return FIN_BRANCHES;},get:function(r){return r.branch;}}
   ],
   cols:[
@@ -482,7 +667,7 @@ finReg({page:'fin-bp',pre:'fbp',title:'Business Partners',noun:'Business Partner
   detail:function(r){
     const bank=r.cat==='Entity Bank';
     return axField(EC_ICO.tag,'BP Category Type',sbEsc(r.cat))
-      +axField(SK_ICO.layers,'BP Group',sbEsc(r.group))
+      +axField(SK_ICO.layers,'BP Group',finGroup(r.group)?'<a class="rb-link" onclick="finGo(\'fgr\','+finGroup(r.group).id+')">'+sbEsc(r.group)+'</a>':sbEsc(r.group))
       +axField(AX_ICO.fBuild,'Branch',sbEsc(r.branch))
       +axField(FIN_ICO.pay,'Balance',finDrCr(finBalance(r.name))+' <span class="ax-sub"><a class="rb-link" onclick="finNav(\'fbp\',\'ledger\')">See the ledger</a></span>')
       +(bank?axField(AX_ICO.fHash,'Account Number',sbEsc(r.acct))+axField(AX_ICO.fHash,'IFSC',sbEsc(r.ifsc))
@@ -502,8 +687,8 @@ finReg({page:'fin-bp',pre:'fbp',title:'Business Partners',noun:'Business Partner
   form:[
     {k:'cat',label:'BP Category Type',kind:'sel',req:true,hook:true,opts:function(){return FIN_BP_CATS;},ph:'Select Category'},
     {k:'name',label:'Name',kind:'text',req:true,ph:'e.g. Swift Staffing Solutions'},
-    {k:'group',label:'BP Group',kind:'sel',req:true,opts:function(){return FIN_GROUPS;},ph:'Select Group',
-      add:{noun:'BP Group',list:function(){return FIN_GROUPS;}}},
+    {k:'group',label:'BP Group',kind:'sel',req:true,opts:function(d){return finGroupNames(d.group);},ph:'Select Group',
+      note:function(){return 'Active groups from BP Groups.';}},
     {k:'branch',label:'Branch',kind:'sel',req:true,opts:function(){return FIN_BRANCHES;},ph:'Select Branch'},
     {k:'acct',label:'Account Number',kind:'text',ph:'Bank account number',req:true,show:function(d){return d.cat==='Entity Bank';}},
     {k:'ifsc',label:'IFSC',kind:'text',ph:'e.g. HDFC0000123',req:true,show:function(d){return d.cat==='Entity Bank';}},
@@ -537,20 +722,73 @@ finReg({page:'fin-bp',pre:'fbp',title:'Business Partners',noun:'Business Partner
   addSub:'A partner is anyone money moves to or from - a vendor, a customer, a director, a tax authority - or one of the entity\'s own bank accounts. It is added as Pending and approved from its Logs.'
 });
 
-/* ══ PLANNING NUMBERS ═══════════════════════════════════════════════════════ */
-function fplSeed(id,key,side,title,bp,branch,from,to,amount,status,by){
-  return {id:id,key:key,side:side,title:title,bp:bp,branch:branch,from:from,to:to,amount:amount,desc:'',status:status,createdBy:by,createdAt:finStamp(from,'11:00:00 AM')};
-}
-const finPlanData=[
-  fplSeed(7,206,'Revenue','Helios – payroll services H2','Helios Retail Pvt Ltd','Gurugram','2026-10-01','2027-03-31',720000,'Pending','Meera Iyer'),
-  fplSeed(6,105,'Expense','Device rollout – staffing support','Swift Staffing Solutions','Hyderabad','2026-12-01','2027-02-28',240000,'Pending','Tarak Swain'),
-  fplSeed(5,104,'Expense','Recruitment drive – Q2','Kestrel Consulting','Mumbai','2026-07-01','2026-09-30',150000,'Rejected','Syed Ayaz'),
-  fplSeed(4,205,'Revenue','Brightpath – training rollout','Brightpath Learning LLP','Bengaluru','2026-07-01','2026-12-31',480000,'Approved','Meera Iyer'),
-  fplSeed(3,204,'Revenue','Acme Robotics – EOR fees Q3','Acme Robotics India Pvt Ltd','Hyderabad','2026-10-01','2026-12-31',1500000,'Approved','Tarak Swain'),
-  fplSeed(2,103,'Expense','Cloud hosting FY 2026-27','Nimbus Cloud Services Pvt Ltd','Bengaluru','2026-04-01','2027-03-31',600000,'Approved','Meera Iyer'),
-  fplSeed(1,102,'Expense','Q4 contract staffing – Acme project','Swift Staffing Solutions','Hyderabad','2026-10-01','2026-12-31',900000,'Approved','Tarak Swain')
+/* ══ PLANNING NUMBERS ═══════════════════════════════════════════════════════
+   Old Direct Expense Planning Numbers + Direct Revenue Planning Numbers.
+   They are not typed. Each month every live contract gives one expense
+   number (what we pay the vendor for the worker) and one revenue number (what
+   we bill the client), worked out from its rates - the old Run Script.
+   Generate for Month does that for the month in the filter, skipping a
+   contract that already has its numbers for that month.
+   Amount, tax, the totals and the UK / India / calendar periods are worked
+   out, never typed. While a number is Pending only Amount Units (days
+   worked), the exchange rate and the comment can change. */
+const FIN_CONTRACTS=[
+  {ref:'CON-2041',refType:'EOR Contract',user:'Ravi Kumar',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
+   start:'2026-04-01',end:'2027-03-31',client:'Acme Robotics India Pvt Ltd',vendor:'Swift Staffing Solutions',payType:'Monthly',rateType:'Fixed',
+   cost:300000,bill:360000,nfExp:'Payroll Cost',nfRev:'EOR Fees',factoring:'No',branch:'Hyderabad'},
+  {ref:'CON-2057',refType:'Contractor Contract',user:'Anita Desai',category:'Contractor',vendorCat:'Staffing Vendor',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
+   start:'2026-07-01',end:'2026-12-31',client:'Brightpath Learning LLP',vendor:'Swift Staffing Solutions',payType:'Daily',rateType:'Day Rate',
+   cost:12000,bill:15000,nfExp:'Contractor Fees',nfRev:'Contractor Billing',factoring:'Yes',branch:'Bengaluru'},
+  {ref:'CON-2063',refType:'EOR Contract',user:'Karthik Rao',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Tarak Swain',am:'Meera Iyer',
+   start:'2026-10-01',end:'2027-09-30',client:'Helios Retail Pvt Ltd',vendor:'Swift Staffing Solutions',payType:'Monthly',rateType:'Fixed',
+   cost:220000,bill:270000,nfExp:'Payroll Cost',nfRev:'EOR Fees',factoring:'No',branch:'Gurugram'}
 ];
-function finPlanLabel(r){return r.keyStr+' · '+r.title;}
+/* One rupee in pounds at month end (the group reports in GBP). */
+const FIN_EXC={'2026-10':0.00905,'2026-11':0.00893};
+function finExcFor(ym){return FIN_EXC[ym]||0.0089;}
+function finWorkDays(ym){
+  const p=ym.split('-'),m=+p[1]-1;let n=0;
+  for(let d=new Date(+p[0],m,1);d.getMonth()===m;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6)n++;}
+  return n;
+}
+function finMonthEnd(ym){const p=ym.split('-');return cdISO(new Date(+p[0],+p[1],0));}
+/* UK and India both keep an April-to-March year here; Cal is the calendar month. */
+function finFyPeriod(ym){const p=ym.split('-'),y=+p[0],m=+p[1],fy=m>=4?y:y-1;return 'P'+finPad(((m+8)%12)+1,2)+' FY'+String(fy).slice(2)+'-'+String(fy+1).slice(2);}
+function finCalPeriod(ym){const p=ym.split('-');return 'P'+p[1]+' '+p[0];}
+function finPlanCalc(r){
+  r.amount=Math.round(r.rate*r.units*100)/100;
+  r.taxAmt=Math.round(r.amount*finGstPct(r.tax))/100;
+  r.total=Math.round((r.amount+r.taxAmt)*100)/100;
+  r.totalGroup=Math.round(r.total*r.excRate*100)/100;
+  return r;
+}
+function finPlanMake(ct,ym,side){
+  const exp=side==='Expense';
+  return finPlanCalc({side:side,ref:ct.ref,refType:ct.refType,user:ct.user,category:ct.category,vendorCat:ct.vendorCat,factoring:ct.factoring,
+    board:ct.board,sales:ct.sales,am:ct.am,start:ct.start,end:ct.end,vendor:ct.vendor,client:ct.client,
+    bp:exp?ct.vendor:ct.client,from:exp?FIN_ENTITY:ct.client,to:exp?ct.vendor:FIN_ENTITY,nfType:exp?ct.nfExp:ct.nfRev,
+    payType:ct.payType,rateType:ct.rateType,rate:exp?ct.cost:ct.bill,units:ct.payType==='Daily'?finWorkDays(ym):1,
+    tax:'18%',currency:'INR',groupCur:FIN_GROUP_CUR,excRate:finExcFor(ym),month:ym,branch:ct.branch,comment:''});
+}
+const finPlanData=[];
+(function(){
+  /* October and November have been run; Karthik Rao's November numbers wait for approval. */
+  const runs=[['2026-10',0,'Approved'],['2026-10',1,'Approved'],['2026-10',2,'Approved'],
+    ['2026-11',0,'Approved'],['2026-11',1,'Approved'],['2026-11',2,'Pending']];
+  const keys={Expense:100,Revenue:200};let id=0;
+  runs.forEach(function(x){
+    ['Expense','Revenue'].forEach(function(side){
+      const r=finPlanMake(FIN_CONTRACTS[x[1]],x[0],side);
+      id++;keys[side]++;
+      Object.assign(r,{id:id,key:keys[side],status:x[2],createdBy:'Tarak Swain',createdAt:finStamp(x[0]+'-01','09:00:00 AM')});
+      finPlanData.unshift(r);
+    });
+  });
+})();
+function finPlanLabel(r){return r.keyStr+' · '+r.nfType+' · '+r.user;}
+function finPlanFind(ref,ym,side){
+  return finPlanData.find(function(r){return r.ref===ref&&r.month===ym&&r.side===side&&r.status!=='Rejected'&&r.status!=='Cancelled';})||null;
+}
 /* What is committed against a plan: its live (Pending or Approved) provisions, before tax. */
 function finPlanUsed(pl,except){
   return finProvData.filter(function(v){return v.planId===pl.id&&v!==except&&(v.status==='Pending'||v.status==='Approved');})
@@ -560,88 +798,164 @@ function finPlanBar(pl){
   const used=finPlanUsed(pl),pct=pl.amount?Math.min(100,Math.round(used/pl.amount*100)):0;
   return '<div class="lp-c-plain">'+finAmt(used)+' <span class="fin-of">of '+finAmt(pl.amount)+'</span></div><div class="fin-prog" title="'+pct+'% provisioned"><i style="width:'+pct+'%"></i></div>';
 }
+function finPlanRun(){
+  const s=FIN.fpl.st,ym=finMonthOf(getCSValue('fpl-f-month')||s.f.month);
+  if(!ym){showToast('Pick a month first','error','Choose it in the Month filter, then generate.');return;}
+  const lo=ym+'-01',hi=finMonthEnd(ym);let n=0;
+  FIN_CONTRACTS.forEach(function(ct){
+    if(ct.start>hi||ct.end<lo)return;
+    ['Expense','Revenue'].forEach(function(side){
+      if(finPlanFind(ct.ref,ym,side))return;
+      const r=finPlanMake(ct,ym,side),st=stampNow();
+      Object.assign(r,{id:finPlanData.reduce(function(m,x){return Math.max(m,x.id);},0)+1,key:finNextKey(finPlanData,function(x){return x.side===side;}),
+        status:'Pending',createdBy:CURRENT_USER,createdAt:axStamp()});
+      r.keyStr=FIN.fpl.keyOf(r);
+      r.logs=[{date:st.date,time:st.time,user:CURRENT_USER,status:'Pending',action:'Generated from '+ct.ref+' for '+finMonthLabel(ym)+', waiting for approval.'}];
+      finPlanData.unshift(r);n++;
+    });
+  });
+  s.f.month=finMonthLabel(ym);s.statusF='';s.sel=null;
+  renderADTPage();
+  if(n)showToast(n+' planning number'+(n===1?'':'s')+' generated','success',finMonthLabel(ym)+', Pending approval.');
+  else showToast('Nothing to generate','info','Every live contract already has its numbers for '+finMonthLabel(ym)+'.');
+}
 finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number',plural:'planning numbers',data:finPlanData,
-  keyOf:function(r){return (r.side==='Expense'?'DEN-':'DRN-')+finPad(r.key);},name:function(r){return r.title;},
-  hay:function(r){return [r.title,r.bp,r.side,r.branch].join(' ');},
-  searchPh:'Search number, title, partner',
+  keyOf:function(r){return (r.side==='Expense'?'DEN-':'DRN-')+finPad(r.key);},name:function(r){return r.user+' · '+r.nfType;},
+  hay:function(r){return [r.user,r.ref,r.refType,r.nfType,r.from,r.to,r.vendor,r.category,r.vendorCat,r.sales,r.am,r.board,r.comment].join(' ');},
+  searchPh:'Search number or contract',
+  actions:{lede:'Planning numbers are worked out from live contracts, month by month. Pick a month in the filter, then generate.',
+    html:function(){return '<button class="btn-outline" onclick="finExport(\'fpl\')">Export</button><button class="btn-primary" onclick="finPlanRun()">Generate for Month</button>';}},
+  csv:{head:['Key','Type','Ref Type','Ref Id','Contract Start Date','Contract End Date','Category','Factoring Finance','Vendor Category','Exc Board Member','Sales Lead',
+      'Account Manager','User','Vendor','NF Type','From Bp Name','To Bp Name','Pay Type','Rate Type','Amount','Day Rate','Amount Units','Monthly Rate','Tax','Tax Amount',
+      'Total In Local Currency','Currency','Group Currency','Exc Rate','Total In Group Currency','Month','Uk Period','Ind Period','Cal Period','Status','Comment'],
+    row:function(r){return [r.keyStr,'Direct '+r.side,r.refType,r.ref,r.start,r.end,r.category,r.side==='Revenue'?r.factoring:'',r.vendorCat,r.board,r.sales,r.am,r.user,r.vendor,r.nfType,
+      r.from,r.to,r.payType,r.rateType,r.amount.toFixed(2),r.payType==='Daily'?r.rate.toFixed(2):'',r.units,(r.payType==='Daily'?r.amount:r.rate).toFixed(2),r.tax,r.taxAmt.toFixed(2),
+      r.total.toFixed(2),r.currency,r.groupCur,r.excRate,r.totalGroup.toFixed(2),finMonthLabel(r.month),finFyPeriod(r.month),finFyPeriod(r.month),finCalPeriod(r.month),r.status,r.comment];}},
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
-  notes:function(r,st){return {Approved:'Budget agreed with the business owner.',Rejected:'Not budgeted this year.',Cancelled:'Engagement called off.'}[st];},
+  notes:function(r,st){return {Approved:'Rates checked against the contract, approved.',Rejected:'Contract rates under review.',Cancelled:'Contract ended early.'}[st];},
   left:{'Pending':[{title:'Approve or Reject',owner:'Finance Admin'}],'Approved':[{title:'Provision against it',owner:'Accounts Team'}],'Rejected':[{title:'Reopen for Review',owner:'Finance Admin'}]},
   blockMove:'Cancelled',
   blockers:function(r){const n=finProvData.filter(function(v){return v.planId===r.id&&(v.status==='Pending'||v.status==='Approved');}).length;
     return n?[n+' provision'+(n===1?'':'s')]:[];},
   canEdit:function(r){return r.status==='Pending';},
   lockNote:function(r){return r.status==='Approved'?'Approved - the figures are frozen. Cancel it from Logs to replace it.':r.status+' - not editable.';},
+  logSub:function(r){return r.status==='Pending'?'Approve this number once the rates match the contract, or reject it, and say why.':'Change this number\'s status and say why.';},
+  order:function(list){return list.slice().sort(function(a,b){return a.month<b.month?1:a.month>b.month?-1:(a.side<b.side?-1:a.side>b.side?1:b.key-a.key);});},
   filters:[
-    {id:'side',ph:'All Types',opts:function(){return FIN_SIDES;},get:function(r){return r.side;}},
-    {id:'branch',ph:'All Branches',opts:function(){return FIN_BRANCHES;},get:function(r){return r.branch;}}
+    {id:'side',ph:'All Numbers',opts:function(){return ['Expense Numbers','Revenue Numbers'];},get:function(r){return r.side+' Numbers';}},
+    {id:'ref',ph:'All Order Types',opts:function(){return FIN_CONTRACTS.map(function(c){return c.refType;}).filter(function(v,i,a){return a.indexOf(v)===i;});},get:function(r){return r.refType;}},
+    {id:'month',ph:'All Months',opts:function(){return FIN_MONTHS.map(finMonthLabel);},get:function(r){return finMonthLabel(r.month);}}
   ],
   cols:[
-    {h:'Planning Number',td:function(r){return finMain(r.title,r.keyStr,true);}},
-    {h:'Type',td:function(r){return finPlain('Direct '+r.side,r.branch);}},
-    {h:'Business Partner',td:function(r){return finPlain(sbEsc(r.bp));}},
-    {h:'Period',td:function(r){return finPlain(axDate(r.from),'to '+axDate(r.to));}},
-    {h:'Provisioned',td:function(r){return finPlanBar(r);}}
+    {h:'Planning Number',td:function(r){return finMain(r.user,r.keyStr+' · '+sbEsc(r.nfType),true);}},
+    {h:'Reference',td:function(r){return finPlain(sbEsc(r.refType),sbEsc(r.ref));}},
+    {h:'From → To BP',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.from)+'</div><div class="lp-c-sub">to '+sbEsc(r.to)+'</div>';}},
+    {h:'Month',td:function(r){return finPlain(finMonthLabel(r.month),r.payType==='Daily'?r.units+' days × '+finAmt(r.rate):'Monthly, fixed');}},
+    {h:'Total',num:true,td:function(r){return finPlain(finAmt(r.total),finGbp(r.totalGroup));}},
+    {h:'Provisioned',td:finPlanBar}
   ],
-  hero:function(r){return {icon:FIN_ICO.plan,meta:[r.keyStr,'Direct '+r.side,finAmt(r.amount)]};},
+  hero:function(r){return {icon:FIN_ICO.plan,meta:[r.keyStr,'Direct '+r.side,finMonthLabel(r.month)]};},
   detail:function(r){
-    const used=finPlanUsed(r);
+    const used=finPlanUsed(r),rev=r.side==='Revenue';
     return axField(EC_ICO.tag,'Type','Direct '+r.side+' Planning Number')
-      +axField(FIN_ICO.bp,'Business Partner',sbEsc(r.bp))
-      +axField(AX_ICO.fCash,'Planned Amount',finAmt(r.amount))
-      +axField(AX_ICO.fCash,'Provisioned',finAmt(used)+' <span class="ax-sub">'+finAmt(Math.max(0,r.amount-used))+' left</span>')
-      +axField(AX_ICO.fCal,'Period',axDate(r.from)+' – '+axDate(r.to))
-      +axField(AX_ICO.fBuild,'Branch',sbEsc(r.branch))
-      +axField(FIN_ICO.note,'Description',sbEsc(r.desc),true);
+      +axField(AX_ICO.fHash,'Ref Type',sbEsc(r.refType))
+      +axField(AX_ICO.fHash,'Ref Id',sbEsc(r.ref))
+      +axField(AX_ICO.fCal,'Contract',axDate(r.start)+' – '+axDate(r.end))
+      +axField(SK_ICO.layers,'Category',sbEsc(r.category))
+      +axField(SK_ICO.layers,'Vendor Category',sbEsc(r.vendorCat))
+      +(rev?axField(AX_ICO.fCash,'Factoring Finance',r.factoring)+axField(FIN_ICO.bp,'Vendor',sbEsc(r.vendor)):'')
+      +axField(AX_ICO.fUser,'User',sbEsc(r.user))
+      +axField(AX_ICO.fUser,'Exc Board Member',sbEsc(r.board))
+      +axField(AX_ICO.fUser,'Sales Lead',sbEsc(r.sales))
+      +axField(AX_ICO.fUser,'Account Manager',sbEsc(r.am))
+      +axField(FIN_ICO.bp,'From BP Name',sbEsc(r.from))
+      +axField(FIN_ICO.bp,'To BP Name',sbEsc(r.to))
+      +axField(EC_ICO.tag,'NF Type',sbEsc(r.nfType))
+      +axField(AX_ICO.fCash,'Provisioned',finAmt(used)+' <span class="ax-sub">'+finAmt(Math.max(0,r.amount-used))+' left of '+finAmt(r.amount)+'</span>')
+      +axField(FIN_ICO.note,'Comment',sbEsc(r.comment),true);
+  },
+  detailAfter:function(r){
+    const sec=function(t,body){return '<div class="lp-sb-view-header fin-gap"><span class="lp-sb-section-title">'+t+'</span></div><div class="lp-sb-detail-grid">'+body+'</div>';};
+    return sec('Rate and Amount',
+        axField(SK_ICO.layers,'Pay Type',r.payType)+axField(SK_ICO.layers,'Rate Type',r.rateType)
+        +axField(AX_ICO.fCash,'Day Rate',r.payType==='Daily'?finAmt(r.rate):'—')
+        +axField(AX_ICO.fHash,'Amount Units',r.units+(r.payType==='Daily'?' days':' month'))
+        +axField(AX_ICO.fCash,'Monthly Rate',finAmt(r.payType==='Daily'?r.amount:r.rate))
+        +axField(AX_ICO.fCash,'Amount',finAmt(r.amount))
+        +axField(AX_ICO.fCash,'Tax',r.tax)
+        +axField(AX_ICO.fCash,'Tax Amount',finAmt(r.taxAmt))
+        +axField(AX_ICO.fCash,'Total in Local Currency',finAmt(r.total)+' <span class="ax-sub">'+r.currency+'</span>'))
+      +sec('Group Currency and Periods',
+        axField(AX_ICO.fCash,'Group Currency',r.groupCur)
+        +axField(AX_ICO.fHash,'Exc Rate',String(r.excRate))
+        +axField(AX_ICO.fCash,'Total in Group Currency',finGbp(r.totalGroup))
+        +axField(AX_ICO.fCal,'Month',finMonthLabel(r.month))
+        +axField(AX_ICO.fCal,'UK Period',finFyPeriod(r.month))
+        +axField(AX_ICO.fCal,'Ind Period',finFyPeriod(r.month))
+        +axField(AX_ICO.fCal,'Cal Period',finCalPeriod(r.month)));
   },
   tabs:[{id:'provisions',label:'Provisions',html:function(r){
     const list=finProvData.filter(function(v){return v.planId===r.id&&v.status!=='Deleted';});
     return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Provisions Against This Number</span><span class="ax-count">'+list.length+'</span></div>'
-      +finTable(['Provision','Invoice','Amount','Status'],list.map(function(v){return [finLink('fpv',v),sbEsc(v.invoice)+' · '+axDate(v.invDate),finAmt(v.amount),axBadge(statusTone(v.status),v.status)];}),
+      +finTable(['Provision','Invoice','Amount','Status'],list.map(function(v){return [finLink('fpv',v),sbEsc(v.invoice||'—')+' · '+axDate(v.invDate),finAmt(v.amount),axBadge(statusTone(v.status),v.status)];}),
         'No provision has been booked against this number yet.',[2]);
   }}],
+  /* Only these change, and only while Pending; everything else comes from the contract. */
   form:[
-    {k:'side',label:'Planning For',kind:'sel',req:true,edit:false,opts:function(){return FIN_SIDES;},ph:'Expense or Revenue'},
-    {k:'title',label:'Title',kind:'text',req:true,ph:'e.g. Q4 contract staffing – Acme project'},
-    {k:'bp',label:'Business Partner',kind:'sel',req:true,opts:function(d){return finCounterparties(d.bp);},ph:'Select Partner'},
-    {k:'branch',label:'Branch',kind:'sel',req:true,opts:function(){return FIN_BRANCHES;},ph:'Select Branch'},
-    {k:'from',label:'Period From',kind:'date',req:true},
-    {k:'to',label:'Period To',kind:'date',req:true},
-    {k:'amount',label:'Planned Amount',kind:'money',req:true,ph:'Before tax'},
-    {k:'desc',label:'Description',kind:'area',full:true,ph:'What this budget covers'}
+    {k:'units',label:'Amount Units',kind:'text',req:true,ph:'Days worked',show:function(d){return d.payType==='Daily';},hint:function(){return 'Monthly contract, always 1';},
+      note:function(d){return d.payType==='Daily'?'Days worked in the month.':'';}},
+    {k:'excRate',label:'Exc Rate',kind:'text',req:true,ph:'INR to GBP',note:function(){return 'One rupee in pounds, at month end.';}},
+    {k:'comment',label:'Comment',kind:'area',full:true,ph:'Why the figures changed'}
   ],
   check:function(d,self){
-    if(d.to<d.from)return ['Period To is before Period From'];
-    const a=parseFloat(d.amount);if(!(a>0))return ['Planned Amount must be more than zero'];
-    if(self){const used=finPlanUsed(self);if(a<used)return ['Planned Amount is below what is provisioned',finAmt(used)+' is already booked against it.'];}
+    const u=parseFloat(d.units),x=parseFloat(d.excRate);
+    if(self.payType==='Daily'&&!(u>0&&u<=31))return ['Amount Units must be between 1 and 31','Days worked in '+finMonthLabel(self.month)+'.'];
+    if(!(x>0))return ['Exc Rate must be more than zero'];
+    if(self.payType==='Daily'){const used=finPlanUsed(self);if(self.rate*u<used-0.005)return ['That is below what is provisioned',finAmt(used)+' is already booked against it.'];}
     return null;
   },
-  blank:function(f){return {side:f.side||'',title:'',bp:'',branch:f.branch||'',from:'',to:'',amount:'',desc:''};},
-  draftOf:function(r){return {side:r.side,title:r.title,bp:r.bp,branch:r.branch,from:r.from,to:r.to,amount:String(r.amount),desc:r.desc};},
-  make:function(d,self){const side=self?self.side:d.side;return {key:self?self.key:finNextKey(finPlanData,function(x){return x.side===side;}),side:side,title:d.title,bp:d.bp,branch:d.branch,from:d.from,to:d.to,amount:parseFloat(d.amount),desc:d.desc};},
-  addSub:'A budget for direct spend or income with one partner. Direct provisions are booked against it and cannot go past it.'
+  blank:function(){return {payType:'',units:'',excRate:'',comment:''};},
+  draftOf:function(r){return {payType:r.payType,units:String(r.units),excRate:String(r.excRate),comment:r.comment};},
+  make:function(d,self){
+    return finPlanCalc({rate:self.rate,tax:self.tax,units:self.payType==='Daily'?parseFloat(d.units):1,excRate:parseFloat(d.excRate),comment:d.comment});
+  },
+  addSub:''
 });
 
-/* ══ PROVISIONS ═════════════════════════════════════════════════════════════ */
-function fpvSeed(id,key,side,nature,planId,bp,head,invoice,invDate,due,amount,gst,branch,status,by){
-  return {id:id,key:key,side:side,nature:nature,planId:planId||null,bp:bp,head:head||'',invoice:invoice,invDate:invDate,due:due,
-    amount:amount,gst:gst,branch:branch,narr:'',status:status,createdBy:by,createdAt:finStamp(invDate,'12:00:00 PM')};
+/* ══ PROVISIONS ═════════════════════════════════════════════════════════════
+   Old Direct / Indirect × Expense (Account Payable) / Revenue (Account
+   Receivable) Provision. The form follows the old one: Date, Business
+   Partner Details, Taxes, Other.
+   A direct provision is booked against a planning number - its NF Type -
+   found from the NF Type Date (the month) and the partner; when one number
+   fits it is picked, with the amount it has left. The total after tax is
+   worked out. Due is 30 days after the invoice date (the old form had no
+   due date). */
+function fpvSeed(id,key,side,nature,plan,bp,head,invoice,date,amount,taxable,status,by,particulars){
+  const pl=plan?finPlanFind(plan[0],plan[1],side):null;
+  return {id:id,key:key,side:side,nature:nature,planId:pl?pl.id:null,bp:bp,head:head,expFor:pl?'Contract':'Entity',txnType:'Invoice',
+    vchDate:date,invDate:date,nfDate:pl?plan[1]+'-01':'',particulars:particulars,invoice:invoice,email:'',
+    amount:amount==null?(pl?pl.amount:0):amount,taxable:taxable?'Yes':'No',gst:taxable?'18%':'0%',inst:'No',instN:'',
+    branch:(finBp(bp)||{}).branch||'',status:status,createdBy:by,createdAt:finStamp(date,'12:00:00 PM')};
 }
 const finProvData=[
-  fpvSeed(11,3007,'Expense','Indirect',null,'Tarak Swain','Travel','EXP-TS-0911','2026-09-11','2026-09-30',12500,'0%','Hyderabad','Rejected','Tarak Swain'),
-  fpvSeed(10,4004,'Revenue','Indirect',null,'Helios Retail Pvt Ltd','Consulting Income','ODH/26-27/0390','2026-09-15','2026-10-15',40000,'18%','Gurugram','Approved','Meera Iyer'),
-  fpvSeed(9,4003,'Revenue','Direct',4,'Brightpath Learning LLP','','ODH/26-27/0302','2026-08-31','2026-09-30',160000,'18%','Bengaluru','Approved','Meera Iyer'),
-  fpvSeed(8,4002,'Revenue','Direct',3,'Acme Robotics India Pvt Ltd','','ODH/26-27/0466','2026-11-30','2026-12-30',500000,'18%','Hyderabad','Pending','Tarak Swain'),
-  fpvSeed(7,4001,'Revenue','Direct',3,'Acme Robotics India Pvt Ltd','','ODH/26-27/0418','2026-10-31','2026-11-30',500000,'18%','Hyderabad','Approved','Tarak Swain'),
-  fpvSeed(6,3006,'Expense','Indirect',null,'Regus Workspaces','Office Rent','RW/HYD/1126','2026-11-01','2026-11-10',85000,'18%','Hyderabad','Approved','Tarak Swain'),
-  fpvSeed(5,3005,'Expense','Indirect',null,'Regus Workspaces','Office Rent','RW/HYD/1026','2026-10-01','2026-10-10',85000,'18%','Hyderabad','Approved','Tarak Swain'),
-  fpvSeed(4,3004,'Expense','Direct',2,'Nimbus Cloud Services Pvt Ltd','','NCS-INV-8012','2026-10-31','2026-11-15',50000,'18%','Bengaluru','Approved','Meera Iyer'),
-  fpvSeed(3,3003,'Expense','Direct',2,'Nimbus Cloud Services Pvt Ltd','','NCS-INV-7781','2026-09-30','2026-10-15',50000,'18%','Bengaluru','Approved','Meera Iyer'),
-  fpvSeed(2,3002,'Expense','Direct',1,'Swift Staffing Solutions','','SSS/26/1251','2026-11-28','2026-12-13',300000,'18%','Hyderabad','Pending','Tarak Swain'),
-  fpvSeed(1,3001,'Expense','Direct',1,'Swift Staffing Solutions','','SSS/26/1184','2026-10-31','2026-11-15',300000,'18%','Hyderabad','Approved','Tarak Swain')
+  fpvSeed(13,4005,'Revenue','Direct',['CON-2063','2026-10'],'Helios Retail Pvt Ltd','EOR Fees','ODH/26-27/0425','2026-10-31',null,true,'Approved','Meera Iyer','EOR fees, Karthik Rao, October'),
+  fpvSeed(12,4004,'Revenue','Indirect',null,'Helios Retail Pvt Ltd','Consulting Income','ODH/26-27/0390','2026-09-15',40000,true,'Approved','Meera Iyer','Store rollout consulting'),
+  fpvSeed(11,4003,'Revenue','Direct',['CON-2057','2026-10'],'Brightpath Learning LLP','Contractor Billing','ODH/26-27/0421','2026-10-31',null,true,'Approved','Meera Iyer','Contractor billing, Anita Desai, October'),
+  fpvSeed(10,4002,'Revenue','Direct',['CON-2041','2026-11'],'Acme Robotics India Pvt Ltd','EOR Fees','ODH/26-27/0466','2026-11-30',null,true,'Pending','Tarak Swain','EOR fees, Ravi Kumar, November'),
+  fpvSeed(9,4001,'Revenue','Direct',['CON-2041','2026-10'],'Acme Robotics India Pvt Ltd','EOR Fees','ODH/26-27/0418','2026-10-31',null,true,'Approved','Tarak Swain','EOR fees, Ravi Kumar, October'),
+  fpvSeed(8,3008,'Expense','Indirect',null,'Tarak Swain','Travel','EXP-TS-0911','2026-09-11',12500,false,'Rejected','Tarak Swain','Client visit, Pune'),
+  fpvSeed(7,3007,'Expense','Indirect',null,'Regus Workspaces','Office Rent','RW/HYD/1126','2026-11-01',85000,true,'Approved','Tarak Swain','Office rent, Hyderabad, November'),
+  fpvSeed(6,3006,'Expense','Indirect',null,'Regus Workspaces','Office Rent','RW/HYD/1026','2026-10-01',85000,true,'Approved','Tarak Swain','Office rent, Hyderabad, October'),
+  fpvSeed(5,3005,'Expense','Indirect',null,'Nimbus Cloud Services Pvt Ltd','Cloud Hosting','NCS-INV-8012','2026-10-31',50000,true,'Approved','Meera Iyer','Cloud hosting, October'),
+  fpvSeed(4,3004,'Expense','Indirect',null,'Nimbus Cloud Services Pvt Ltd','Cloud Hosting','NCS-INV-7781','2026-09-30',50000,true,'Approved','Meera Iyer','Cloud hosting, September'),
+  fpvSeed(3,3003,'Expense','Direct',['CON-2057','2026-10'],'Swift Staffing Solutions','Contractor Fees','SSS/26/1190','2026-10-31',null,true,'Approved','Tarak Swain','Contractor fees, Anita Desai, October'),
+  fpvSeed(2,3002,'Expense','Direct',['CON-2041','2026-11'],'Swift Staffing Solutions','Payroll Cost','SSS/26/1251','2026-11-28',null,true,'Pending','Tarak Swain','Payroll, Ravi Kumar, November'),
+  fpvSeed(1,3001,'Expense','Direct',['CON-2041','2026-10'],'Swift Staffing Solutions','Payroll Cost','SSS/26/1184','2026-10-31',null,true,'Approved','Tarak Swain','Payroll, Ravi Kumar, October')
 ];
 function finProvTax(v){return Math.round(v.amount*finGstPct(v.gst))/100;}
 function finProvTotal(v){return v.amount+finProvTax(v);}
+function finProvDue(v){return finAddDays(v.invDate||v.vchDate,30);}
 /* Settled = approved payments; pending ones are counted when deciding how much
    more can be paid, so two drafts cannot pay the same invoice twice. */
 function finProvPaid(v,incPending,except){
@@ -650,19 +964,29 @@ function finProvPaid(v,incPending,except){
 }
 function finProvOut(v){return Math.max(0,Math.round((finProvTotal(v)-finProvPaid(v))*100)/100);}
 function finProvLabel(v){return v.keyStr+' · '+v.bp+' · '+finAmt(finProvTotal(v)-finProvPaid(v,true))+' open';}
-function finSideLabel(side){return side==='Expense'?'Expense (Payable)':'Revenue (Receivable)';}
+function finSideLabel(side){return side==='Expense'?'Expense (Account Payable)':'Revenue (Account Receivable)';}
 function finPlan(id){return finPlanData.find(function(x){return x.id===id;})||null;}
+function finProvSide(d){return String(d.side||'').split(' ')[0];}
+function finProvHeads(side,nature){return side==='Revenue'?(nature==='Direct'?FIN_DIR_REV:FIN_REV_HEADS):(nature==='Direct'?FIN_DIR_EXP:FIN_EXP_HEADS);}
+function finProvSelf(){return FIN.fpv.st.editing?finRec('fpv',FIN.fpv.st.sel):null;}
+/* Planning numbers a direct provision can be booked against: approved, same
+   side, same partner, the NF Type Date's month, with something left. */
+function finProvPlans(d){
+  const side=finProvSide(d),ym=String(d.nfDate||'').slice(0,7),self=finProvSelf();
+  return finPlanData.filter(function(pl){return pl.side===side&&pl.status==='Approved'&&pl.bp===d.bp&&pl.month===ym
+    &&(pl.amount-finPlanUsed(pl,self)>0.005||finPlanLabel(pl)===d.plan);});
+}
 function finOutCell(v){
   if(v.status!=='Approved')return '<div class="lp-c-plain is-none">—</div>';
   const out=finProvOut(v);
   if(out<0.005)return '<div class="lp-c-plain">Settled</div>';
-  const late=v.due<finToday();
-  return '<div class="lp-c-plain'+(late?' fin-late':'')+'">'+finAmt(out)+'</div>'+(late?'<div class="lp-c-sub fin-late">Overdue</div>':'<div class="lp-c-sub">due '+axDate(v.due)+'</div>');
+  const due=finProvDue(v),late=due<finToday();
+  return '<div class="lp-c-plain'+(late?' fin-late':'')+'">'+finAmt(out)+'</div>'+(late?'<div class="lp-c-sub fin-late">Overdue</div>':'<div class="lp-c-sub">due '+axDate(due)+'</div>');
 }
 finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'provisions',data:finProvData,
   keyOf:function(r){return 'PRV-'+r.key;},name:function(r){return r.bp;},
-  hay:function(r){const pl=finPlan(r.planId);return [r.bp,r.invoice,r.head,r.side,r.nature,r.branch,pl?pl.keyStr:''].join(' ');},
-  searchPh:'Search provision, invoice, partner',
+  hay:function(r){const pl=finPlan(r.planId);return [r.bp,r.invoice,r.email,r.particulars,r.head,r.side,r.nature,r.expFor,r.txnType,pl?pl.keyStr+' '+pl.nfType:''].join(' ');},
+  searchPh:'Search provision, invoice, BP',
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
   notes:function(r,st){return {Approved:'Invoice checked against the order, approved.',Rejected:'Bill not supported by a receipt.',Cancelled:'Invoice withdrawn by the partner.'}[st];},
   left:{'Pending':[{title:'Approve or Reject',owner:'Finance Admin'}],'Approved':[{title:'Settle (pay or receive)',owner:'Accounts Team'}],'Rejected':[{title:'Reopen for Review',owner:'Finance Admin'}]},
@@ -674,30 +998,37 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
   filters:[
     {id:'side',ph:'All Sides',opts:function(){return FIN_SIDES.map(finSideLabel);},get:function(r){return finSideLabel(r.side);}},
     {id:'nature',ph:'All Natures',opts:function(){return FIN_NATURES;},get:function(r){return r.nature;}},
-    {id:'branch',ph:'All Branches',opts:function(){return FIN_BRANCHES;},get:function(r){return r.branch;}}
+    {id:'expFor',ph:'All Purposes',opts:function(){return FIN_EXP_FOR;},get:function(r){return r.expFor;}},
+    {id:'month',ph:'All Months',opts:function(){return FIN_MONTHS.map(finMonthLabel);},get:function(r){return finMonthLabel(String(r.vchDate).slice(0,7));}}
   ],
   cols:[
     {h:'Provision',td:function(r){return finMain(r.bp,r.keyStr,true);}},
-    {h:'Type',td:function(r){const pl=finPlan(r.planId);return finPlain(r.nature+' '+r.side,pl?pl.keyStr:sbEsc(r.head));}},
-    {h:'Invoice',td:function(r){return finPlain(sbEsc(r.invoice),axDate(r.invDate));}},
-    {h:'Total',num:true,td:function(r){return finPlain(finAmt(finProvTotal(r)),'GST '+r.gst);}},
+    {h:'Type',td:function(r){const pl=finPlan(r.planId);return finPlain(r.nature+' '+r.side,pl?pl.keyStr+' · '+sbEsc(pl.nfType):sbEsc(r.head));}},
+    {h:'Invoice',td:function(r){return finPlain(sbEsc(r.invoice),axDate(r.vchDate));}},
+    {h:'Total',num:true,td:function(r){return finPlain(finAmt(finProvTotal(r)),r.taxable==='Yes'?'GST '+r.gst:'Not taxable');}},
     {h:'Outstanding',num:true,td:finOutCell}
   ],
   hero:function(r){return {icon:FIN_ICO.doc,meta:[r.keyStr,r.nature+' '+finSideLabel(r.side),finAmt(finProvTotal(r))]};},
   detail:function(r){
-    const pl=finPlan(r.planId),settled=finProvPaid(r);
+    const pl=finPlan(r.planId),settled=finProvPaid(r),exp=r.side==='Expense';
     return axField(EC_ICO.tag,'Type',r.nature+' '+finSideLabel(r.side))
-      +axField(FIN_ICO.bp,r.side==='Expense'?'Vendor / Payee':'Customer',sbEsc(r.bp))
-      +(r.nature==='Direct'?axField(FIN_ICO.plan,'Planning Number',pl?finLink('fpl',pl)+' <span class="ax-sub">'+sbEsc(pl.title)+'</span>':'')
-        :axField(SK_ICO.layers,r.side==='Expense'?'Expense Head':'Revenue Head',sbEsc(r.head)))
-      +axField(AX_ICO.fHash,'Invoice / Bill No',sbEsc(r.invoice))
+      +axField(AX_ICO.fCal,'Voucher Date',axDate(r.vchDate))
       +axField(AX_ICO.fCal,'Invoice Date',axDate(r.invDate))
-      +axField(AX_ICO.fCal,'Due Date',axDate(r.due))
-      +axField(AX_ICO.fCash,'Amount',finAmt(r.amount)+' <span class="ax-sub">+ GST '+r.gst+' '+finAmt(finProvTax(r))+'</span>')
-      +axField(AX_ICO.fCash,'Total',finAmt(finProvTotal(r)))
-      +axField(AX_ICO.fCash,r.side==='Expense'?'Paid':'Received',r.status==='Approved'?finAmt(settled)+' <span class="ax-sub">'+finAmt(finProvOut(r))+' outstanding</span>':'Once approved')
+      +(r.nature==='Direct'?axField(AX_ICO.fCal,'NF Type Date',axDate(r.nfDate))
+        +axField(FIN_ICO.plan,'NF Type',pl?finLink('fpl',pl)+' <span class="ax-sub">'+sbEsc(pl.nfType)+' · '+sbEsc(pl.user)+'</span>':''):'')
+      +axField(SK_ICO.layers,exp?'Expense For':'Revenue For',sbEsc(r.expFor))
+      +axField(SK_ICO.layers,(exp?'Dr. ':'Cr. ')+r.nature+(exp?' Expense':' Revenue'),sbEsc(r.head))
+      +axField(FIN_ICO.bp,exp?'Cr. To BP':'Dr. From BP',sbEsc(r.bp))
+      +axField(EC_ICO.tag,'Transaction Type',sbEsc(r.txnType))
+      +axField(AX_ICO.fCash,'Amount',finAmt(r.amount)+' <span class="ax-sub">INR</span>')
+      +axField(AX_ICO.fCash,'Taxable',r.taxable==='Yes'?'Yes <span class="ax-sub">GST '+r.gst+' · '+finAmt(finProvTax(r))+'</span>':'No')
+      +axField(AX_ICO.fCash,'Total Amount (After Tax)',finAmt(finProvTotal(r)))
+      +axField(AX_ICO.fCash,exp?'Paid':'Received',r.status==='Approved'?finAmt(settled)+' <span class="ax-sub">'+finAmt(finProvOut(r))+' outstanding, due '+axDate(finProvDue(r))+'</span>':'Once approved')
+      +axField(SK_ICO.layers,'Payment in Installments',r.inst==='Yes'?'Yes <span class="ax-sub">'+sbEsc(r.instN)+' installments</span>':'No')
+      +axField(AX_ICO.fHash,'Invoice Reference',sbEsc(r.invoice))
+      +axField(AX_ICO.fMail,'Email Reference',sbEsc(r.email))
       +axField(AX_ICO.fBuild,'Branch',sbEsc(r.branch))
-      +axField(FIN_ICO.note,'Narration',sbEsc(r.narr),true);
+      +axField(FIN_ICO.note,'Particulars',sbEsc(r.particulars),true);
   },
   tabs:[{id:'settlements',label:function(r){return r.side==='Expense'?'Payments':'Receipts';},html:function(r){
     const list=finPayData.filter(function(y){return y.provId===r.id&&y.status!=='Deleted';});
@@ -707,74 +1038,107 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
         'Nothing has been '+(r.side==='Expense'?'paid':'received')+' against this provision yet.',[2]);
   }}],
   form:[
+    {k:'sec0',kind:'section',label:'Provision',edit:false},
     {k:'side',label:'Provision For',kind:'sel',req:true,hook:true,edit:false,opts:function(){return FIN_SIDES.map(finSideLabel);},ph:'Payable or Receivable'},
-    {k:'nature',label:'Nature',kind:'sel',req:true,hook:true,edit:false,opts:function(){return FIN_NATURES;},ph:'Direct or Indirect',
-      note:function(d){return d.nature==='Direct'?'Direct: booked against a planning number.':d.nature==='Indirect'?'Indirect: an overhead, booked to a head.':'';}},
-    {k:'plan',label:'Planning Number',kind:'sel',hook:true,req:true,
-      show:function(d){return !!d.side&&d.nature==='Direct';},
-      hint:function(d){return !d.side?'Pick Provision For first':'Direct provisions only';},
-      opts:function(d){const side=String(d.side).split(' ')[0];
-        return finPlanData.filter(function(pl){return pl.side===side&&pl.status==='Approved'&&(pl.amount-finPlanUsed(pl)>0||finPlanLabel(pl)===d.plan);}).map(finPlanLabel).reverse();},
-      note:function(d){const pl=finByKey(finPlanData,d.plan);return pl?finAmt(Math.max(0,pl.amount-finPlanUsed(pl,FIN.fpv.st.editing?finRec('fpv',FIN.fpv.st.sel):null)))+' left of '+finAmt(pl.amount)+'.':'';}},
-    {k:'bp',label:'Business Partner',kind:'sel',req:true,
-      show:function(d){return d.nature!=='Direct';},hint:function(d){return d.nature==='Direct'?'Comes from the planning number':'Select Partner';},
-      opts:function(d){return finCounterparties(d.bp);},ph:'Select Partner'},
-    {k:'head',label:'Head',kind:'sel',req:true,
-      show:function(d){return !!d.side&&d.nature==='Indirect';},hint:function(){return 'Indirect provisions only';},
-      opts:function(d){return String(d.side).indexOf('Expense')===0?FIN_EXP_HEADS:FIN_REV_HEADS;},ph:'Select Head',
-      add:{noun:'Head',list:function(d){return String(d.side).indexOf('Expense')===0?FIN_EXP_HEADS:FIN_REV_HEADS;},
-        after:function(v,d){FIN_SYS_LEDGERS[v]=String(d.side).indexOf('Expense')===0?'Indirect Expenses':'Indirect Income';}}},
-    {k:'invoice',label:'Invoice / Bill No',kind:'text',req:true,ph:'As on the invoice'},
-    {k:'branch',label:'Branch',kind:'sel',req:true,opts:function(){return FIN_BRANCHES;},ph:'Select Branch',
-      show:function(d){return d.nature!=='Direct';},hint:function(d){return d.nature==='Direct'?'Comes from the planning number':'Select Branch';}},
-    {k:'invDate',label:'Invoice Date',kind:'date',req:true},
-    {k:'due',label:'Due Date',kind:'date',req:true},
-    {k:'amount',label:'Amount (before tax)',kind:'money',req:true},
-    {k:'gst',label:'GST',kind:'sel',req:true,opts:function(){return FIN_GST;},ph:'Select Rate'},
-    {k:'narr',label:'Narration',kind:'area',full:true,ph:'What this invoice is for'}
+    {k:'nature',label:'Nature',kind:'seg',req:true,edit:false,opts:function(){return FIN_NATURES;},
+      note:function(d){return d.nature==='Direct'?'Direct: booked against a planning number (its NF Type).':'Indirect: an overhead, booked to a head.';}},
+    {k:'sec1',kind:'section',label:'Date'},
+    {k:'vchDate',label:'Voucher Date',kind:'date',req:true},
+    {k:'invDate',label:'Invoice Date',kind:'date'},
+    {k:'nfDate',label:'NF Type Date',kind:'date',req:true,hook:true,show:function(d){return d.nature==='Direct';},
+      note:function(d){return d.nature==='Direct'?'Any day in the month the work was done.':'';}},
+    {k:'expFor',label:function(d){return finProvSide(d)==='Revenue'?'Revenue For':'Expense For';},kind:'sel',req:true,opts:function(){return FIN_EXP_FOR;},ph:'Select Option'},
+    {k:'particulars',label:'Particulars',kind:'text',req:true,full:true,ph:'Particulars'},
+    {k:'sec2',kind:'section',label:'Business Partner Details'},
+    {k:'bp',label:function(d){return finProvSide(d)==='Revenue'?'Dr. From BP':'Cr. To BP';},kind:'sel',req:true,hook:true,
+      opts:function(d){return finCounterparties(d.bp);},ph:'Select BP'},
+    {k:'head',label:function(d){const s=finProvSide(d);return (s==='Revenue'?'Cr. ':'Dr. ')+d.nature+(s==='Revenue'?' Revenue':' Expense');},kind:'sel',req:true,
+      show:function(d){return !!d.side;},hint:function(){return 'Pick Provision For first';},
+      opts:function(d){return finProvHeads(finProvSide(d),d.nature);},ph:'Select Ledger',
+      add:{noun:'Ledger',list:function(d){return finProvHeads(finProvSide(d),d.nature);},
+        after:function(v,d){FIN_SYS_LEDGERS[v]=(d.nature==='Direct'?'Direct ':'Indirect ')+(finProvSide(d)==='Revenue'?'Income':'Expenses');}}},
+    {k:'plan',label:'NF Type',kind:'sel',req:true,hook:true,
+      show:function(d){return d.nature==='Direct'&&!!d.side&&!!d.bp&&!!d.nfDate;},
+      hint:function(d){return d.nature!=='Direct'?'Direct provisions only':'Pick the BP and NF Type Date first';},
+      opts:function(d){return finProvPlans(d).map(finPlanLabel);},ph:'Select Planning Number',
+      note:function(d){
+        if(d.nature!=='Direct')return '';
+        const pl=finByKey(finPlanData,d.plan);
+        if(pl)return finAmt(Math.max(0,pl.amount-finPlanUsed(pl,finProvSelf())))+' left of '+finAmt(pl.amount)+' on '+pl.keyStr+'.';
+        return d.bp&&d.nfDate&&!finProvPlans(d).length?'No approved planning number for '+sbEsc(d.bp)+' in '+finMonthLabel(String(d.nfDate).slice(0,7))+'.':'';}},
+    {k:'txnType',label:'Transaction Type',kind:'sel',req:true,opts:function(){return FIN_TXN_TYPES;},ph:'Select Type'},
+    {k:'amount',label:'Amount',kind:'money',req:true,ph:'Net Amount'},
+    {k:'sec3',kind:'section',label:'Taxes'},
+    {k:'taxable',label:'Taxable',kind:'seg',req:true,opts:function(){return ['No','Yes'];}},
+    {k:'gst',label:'GST Rate',kind:'sel',req:true,show:function(d){return d.taxable==='Yes';},hint:function(){return 'Not taxable';},
+      hook:true,opts:function(){return FIN_GST.filter(function(g){return g!=='0%';});},ph:'Select Rate'},
+    {k:'total',label:'Total Amount (After Tax)',kind:'calc',calc:function(d){
+      const a=parseFloat(d.amount)||0,t=d.taxable==='Yes'?Math.round(a*finGstPct(d.gst))/100:0;
+      return finAmt(a+t)+(t?' <span class="ax-sub">incl. GST '+finAmt(t)+'</span>':'');}},
+    {k:'sec4',kind:'section',label:'Other'},
+    {k:'inst',label:'Payment in Installments?',kind:'seg',req:true,opts:function(){return ['No','Yes'];}},
+    {k:'instN',label:'Number of Installments',kind:'text',req:true,ph:'e.g. 3',show:function(d){return d.inst==='Yes';},hint:function(){return 'One payment';}},
+    {k:'invoice',label:'Invoice Reference',kind:'text',ph:'Invoice Reference'},
+    {k:'email',label:'Email Reference',kind:'text',ph:'Email Reference'}
   ],
-  /* Direct: partner and branch follow the plan. Side changes clear what no longer fits. */
+  /* Changing what the provision is clears what no longer fits; when one
+     planning number fits it is picked, with what it has left. */
   onChange:function(d){
-    const pl=finByKey(finPlanData,d.plan),side=String(d.side).split(' ')[0];
-    if(pl&&pl.side!==side)d.plan='';
-    if(d.nature==='Direct'){const p2=finByKey(finPlanData,d.plan);if(p2){d.bp=p2.bp;d.branch=p2.branch;}d.head='';}
-    else d.plan='';
-    if(d.head&&(side==='Expense'?FIN_EXP_HEADS:FIN_REV_HEADS).indexOf(d.head)<0)d.head='';
+    const side=finProvSide(d);
+    if(d.head&&finProvHeads(side,d.nature).indexOf(d.head)<0)d.head='';
+    if(d.nature!=='Direct'){d.plan='';d.nfDate='';}
+    else{
+      const list=finProvPlans(d);
+      if(d.plan&&!list.some(function(pl){return finPlanLabel(pl)===d.plan;}))d.plan='';
+      if(!d.plan&&list.length===1)d.plan=finPlanLabel(list[0]);
+      const pl=finByKey(finPlanData,d.plan);
+      if(pl){if(!d.head)d.head=pl.nfType;if(!d.amount)d.amount=String(Math.max(0,pl.amount-finPlanUsed(pl,finProvSelf())));}
+    }
+    if(d.taxable!=='Yes')d.gst='';else if(!d.gst)d.gst='18%';
+    if(d.inst!=='Yes')d.instN='';
   },
   check:function(d,self){
-    if(d.due<d.invDate)return ['Due Date is before the Invoice Date'];
+    if(d.invDate&&d.vchDate<d.invDate)return ['Voucher Date is before the Invoice Date'];
     const a=parseFloat(d.amount);if(!(a>0))return ['Amount must be more than zero'];
+    if(d.inst==='Yes'&&!(parseInt(d.instN,10)>=2))return ['Number of Installments must be 2 or more'];
     if(d.nature==='Direct'){
-      const pl=finByKey(finPlanData,d.plan);if(!pl)return ['Planning Number is required'];
+      const pl=finByKey(finPlanData,d.plan);if(!pl)return ['NF Type is required','Pick the planning number this is booked against.'];
       const left=pl.amount-finPlanUsed(pl,self);
-      if(a>left+0.005)return ['Amount is more than the plan has left',finAmt(Math.max(0,left))+' left on '+pl.keyStr+'.'];
+      if(a>left+0.005)return ['Amount is more than the planning number has left',finAmt(Math.max(0,left))+' left on '+pl.keyStr+'.'];
     }
-    const twin=finProvData.find(function(v){return v!==self&&v.status!=='Rejected'&&v.status!=='Cancelled'&&v.bp===(d.nature==='Direct'?(finByKey(finPlanData,d.plan)||{}).bp:d.bp)&&v.invoice.toLowerCase()===d.invoice.toLowerCase();});
+    if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))return ['Email Reference is not a valid email',d.email];
+    const twin=d.invoice&&finProvData.find(function(v){return v!==self&&v.status!=='Rejected'&&v.status!=='Cancelled'&&v.bp===d.bp&&v.invoice.toLowerCase()===d.invoice.toLowerCase();});
     if(twin)return ['This invoice is already provisioned',twin.keyStr+' · '+twin.bp];
     return null;
   },
-  blank:function(f){return {side:f.side||'',nature:f.nature||'',plan:'',bp:'',head:'',invoice:'',branch:f.branch||'',invDate:'',due:'',amount:'',gst:'18%',narr:''};},
+  blank:function(f){return {side:f.side||'',nature:f.nature||'Direct',vchDate:finToday(),invDate:finToday(),nfDate:'',expFor:f.expFor||'',particulars:'',
+    bp:'',head:'',plan:'',txnType:'Others',amount:'',taxable:'No',gst:'',inst:'No',instN:'',invoice:'',email:''};},
   draftOf:function(r){const pl=finPlan(r.planId);
-    return {side:finSideLabel(r.side),nature:r.nature,plan:pl?finPlanLabel(pl):'',bp:r.bp,head:r.head,invoice:r.invoice,branch:r.branch,invDate:r.invDate,due:r.due,amount:String(r.amount),gst:r.gst,narr:r.narr};},
+    return {side:finSideLabel(r.side),nature:r.nature,vchDate:r.vchDate,invDate:r.invDate,nfDate:r.nfDate,expFor:r.expFor,particulars:r.particulars,
+      bp:r.bp,head:r.head,plan:pl?finPlanLabel(pl):'',txnType:r.txnType,amount:String(r.amount),taxable:r.taxable,gst:r.taxable==='Yes'?r.gst:'',
+      inst:r.inst,instN:r.instN,invoice:r.invoice,email:r.email};},
   make:function(d,self){
-    const side=self?self.side:String(d.side).split(' ')[0],nature=self?self.nature:d.nature,pl=nature==='Direct'?finByKey(finPlanData,d.plan):null;
-    return {key:self?self.key:finNextKey(finProvData,function(x){return x.side===side;}),side:side,nature:nature,planId:pl?pl.id:null,bp:pl?pl.bp:d.bp,head:nature==='Indirect'?d.head:'',invoice:d.invoice,
-      branch:pl?pl.branch:d.branch,invDate:d.invDate,due:d.due,amount:parseFloat(d.amount),gst:d.gst,narr:d.narr};
+    const side=self?self.side:finProvSide(d),nature=self?self.nature:d.nature,pl=nature==='Direct'?finByKey(finPlanData,d.plan):null;
+    return {key:self?self.key:finNextKey(finProvData,function(x){return x.side===side;}),side:side,nature:nature,planId:pl?pl.id:null,
+      bp:d.bp,head:d.head,expFor:d.expFor,txnType:d.txnType,vchDate:d.vchDate,invDate:d.invDate||d.vchDate,nfDate:nature==='Direct'?d.nfDate:'',
+      particulars:d.particulars,invoice:d.invoice,email:d.email,amount:parseFloat(d.amount),taxable:d.taxable,gst:d.taxable==='Yes'?d.gst:'0%',
+      inst:d.inst,instN:d.inst==='Yes'?d.instN:'',branch:(finBp(d.bp)||{}).branch||''};
   },
-  addSub:'An invoice owed to a vendor (payable) or by a customer (receivable). It posts to the ledger once approved.'
+  addSub:'An invoice owed to a vendor (account payable) or by a client (account receivable). It posts to the ledger once approved.'
 });
 
 /* ══ PAYMENTS & RECEIPTS ════════════════════════════════════════════════════ */
 function fpySeed(id,key,side,provId,amount,date,bank,mode,ref,status,by){
+  if(amount==null){const v=finProvData.find(function(x){return x.id===provId;});amount=v?finProvTotal(v):0;}
   return {id:id,key:key,side:side,provId:provId,amount:amount,date:date,bank:bank,mode:mode,ref:ref,narr:'',status:status,createdBy:by,createdAt:finStamp(date,'02:00:00 PM')};
 }
 const finPayData=[
-  fpySeed(7,6003,'Revenue',10,47200,'2026-10-20','HDFC Bank – Current A/c','NEFT','HDFCR26293004418','Approved','Meera Iyer'),
-  fpySeed(6,6002,'Revenue',7,300000,'2026-11-25','HDFC Bank – Current A/c','RTGS','HDFCR26329001187','Approved','Tarak Swain'),
-  fpySeed(5,6001,'Revenue',9,188800,'2026-09-28','ICICI Bank – Current A/c','NEFT','ICICN26271008831','Approved','Meera Iyer'),
-  fpySeed(4,5004,'Expense',4,59000,'2026-11-29','ICICI Bank – Current A/c','NEFT','ICICN26333002214','Pending','Meera Iyer'),
-  fpySeed(3,5003,'Expense',5,100300,'2026-10-09','HDFC Bank – Current A/c','IMPS','628212345678','Approved','Tarak Swain'),
-  fpySeed(2,5002,'Expense',3,59000,'2026-10-14','ICICI Bank – Current A/c','NEFT','ICICN26287004402','Approved','Meera Iyer'),
+  fpySeed(7,6003,'Revenue',12,47200,'2026-10-20','HDFC Bank – Current A/c','NEFT','HDFCR26293004418','Approved','Meera Iyer'),
+  fpySeed(6,6002,'Revenue',9,300000,'2026-11-25','HDFC Bank – Current A/c','RTGS','HDFCR26329001187','Approved','Tarak Swain'),
+  fpySeed(5,6001,'Revenue',11,null,'2026-11-20','ICICI Bank – Current A/c','NEFT','ICICN26324008831','Approved','Meera Iyer'),
+  fpySeed(4,5004,'Expense',5,59000,'2026-11-29','ICICI Bank – Current A/c','NEFT','ICICN26333002214','Pending','Meera Iyer'),
+  fpySeed(3,5003,'Expense',6,100300,'2026-10-09','HDFC Bank – Current A/c','IMPS','628212345678','Approved','Tarak Swain'),
+  fpySeed(2,5002,'Expense',4,59000,'2026-10-14','ICICI Bank – Current A/c','NEFT','ICICN26287004402','Approved','Meera Iyer'),
   fpySeed(1,5001,'Expense',1,354000,'2026-11-14','HDFC Bank – Current A/c','NEFT','HDFCN26318002211','Approved','Tarak Swain')
 ];
 function finProv(id){return finProvData.find(function(x){return x.id===id;})||null;}
@@ -807,7 +1171,7 @@ finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Rec
     const v=finProv(r.provId),m=finBankData.find(function(b){return b.matchId===r.id&&b.status==='Matched';});
     return axField(EC_ICO.tag,'Type',(v?v.nature+' ':'')+(r.side==='Expense'?'Expense Payment':'Revenue Receipt'))
       +axField(FIN_ICO.bp,r.side==='Expense'?'Paid To':'Received From',v?sbEsc(v.bp):'')
-      +axField(FIN_ICO.doc,'Against Provision',v?finLink('fpv',v)+' <span class="ax-sub">'+sbEsc(v.invoice)+' · '+finAmt(finProvOut(v))+' still outstanding</span>':'')
+      +axField(FIN_ICO.doc,'Against Provision',v?finLink('fpv',v)+' <span class="ax-sub">'+sbEsc(v.invoice||v.particulars)+' · '+finAmt(finProvOut(v))+' still outstanding</span>':'')
       +axField(AX_ICO.fCash,'Amount',finAmt(r.amount))
       +axField(AX_ICO.fCal,finPayWord(r.side)+' Date',axDate(r.date))
       +axField(FIN_ICO.bank,'Bank Account',sbEsc(r.bank))
@@ -821,7 +1185,7 @@ finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Rec
     {k:'prov',label:'Against Provision',kind:'sel',req:true,hook:true,full:true,show:function(d){return !!d.side;},hint:function(){return 'Pick the type first';},
       opts:function(d){const side=String(d.side).indexOf('Payment')===0?'Expense':'Revenue',self=FIN.fpy.st.editing?finRec('fpy',FIN.fpy.st.sel):null;
         return finProvData.filter(function(v){return v.side===side&&v.status==='Approved'&&(finProvTotal(v)-finProvPaid(v,true,self)>0.005||(self&&self.provId===v.id));}).map(finProvLabel).reverse();},
-      note:function(d){const v=finByKey(finProvData,d.prov);return v?v.nature+' · '+sbEsc(v.invoice)+' · due '+axDate(v.due):'Only approved provisions with something left to settle are listed.';}},
+      note:function(d){const v=finByKey(finProvData,d.prov);return v?v.nature+' · '+sbEsc(v.invoice||v.particulars)+' · due '+axDate(finProvDue(v)):'Only approved provisions with something left to settle are listed.';}},
     {k:'amount',label:'Amount',kind:'money',req:true},
     {k:'date',label:'Date',kind:'date',req:true},
     {k:'bank',label:'Bank Account',kind:'sel',req:true,opts:function(d){return finBanks(d.bank);},ph:'Select Bank'},
@@ -840,7 +1204,7 @@ finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Rec
     const a=parseFloat(d.amount);if(!(a>0))return ['Amount must be more than zero'];
     const left=finProvTotal(v)-finProvPaid(v,true,self);
     if(a>left+0.005)return ['Amount is more than is outstanding',finAmt(Math.max(0,left))+' left on '+v.keyStr+'.'];
-    if(d.date<v.invDate)return ['Date is before the invoice date',v.invoice+' is dated '+axDate(v.invDate)+'.'];
+    if(d.date<v.invDate)return ['Date is before the invoice date',v.keyStr+' is dated '+axDate(v.invDate)+'.'];
     return null;
   },
   blank:function(f){return {side:f.kind==='Receipts'?'Receipt (Revenue)':f.kind==='Payments'?'Payment (Expense)':'',prov:'',amount:'',date:finToday(),bank:f.bank||'',mode:'',ref:'',narr:''};},
@@ -979,7 +1343,7 @@ function fbkSeed(id,key,bank,date,desc,dir,amount,ref,status,matchId){
 const finBankData=[
   fbkSeed(8,9008,'ICICI Bank – Current A/c','2026-11-05','TRF FROM HDFC 50200012344521','Money In',200000,'TRF-1105','Excluded'),
   fbkSeed(7,9007,'HDFC Bank – Current A/c','2026-10-20','NEFT CR HELIOS RETAIL PVT LTD','Money In',47200,'HDFCR26293004418','Unmatched'),
-  fbkSeed(6,9006,'ICICI Bank – Current A/c','2026-09-28','NEFT CR BRIGHTPATH LEARNING','Money In',188800,'ICICN26271008831','Matched',5),
+  fbkSeed(6,9006,'ICICI Bank – Current A/c','2026-11-20','NEFT CR BRIGHTPATH LEARNING','Money In',finPayData[2].amount,'ICICN26324008831','Matched',5),
   fbkSeed(5,9005,'HDFC Bank – Current A/c','2026-11-30','BANK CHARGES NOV-26','Money Out',590,'','Excluded'),
   fbkSeed(4,9004,'HDFC Bank – Current A/c','2026-10-09','IMPS DR REGUS WORKSPACES','Money Out',100300,'628212345678','Unmatched'),
   fbkSeed(3,9003,'ICICI Bank – Current A/c','2026-10-14','NEFT DR NIMBUS CLOUD SERVICES','Money Out',59000,'ICICN26287004402','Matched',2),
@@ -1076,38 +1440,38 @@ finReg({page:'fin-bank',pre:'fbk',title:'Banking',noun:'Bank Transaction',plural
 });
 
 /* ══ POSTINGS: everything approved, as debits and credits ═════════════════
-   Expense provision: Dr expense (direct, or the head) + Dr GST Input, Cr partner.
-   Revenue provision: Dr partner, Cr revenue (direct, or the head) + Cr GST Output.
+   Expense provision: Dr its ledger (Payroll Cost, Office Rent...) + Dr GST Input, Cr partner.
+   Revenue provision: Dr partner, Cr its ledger (EOR Fees...) + Cr GST Output. On the voucher date.
    Payment: Dr partner, Cr bank.  Receipt: Dr bank, Cr partner.
    Voucher: its lines. */
 function finPostings(){
   const out=[];
-  const post=function(date,ledger,dr,cr,rec,p,narr,branch){
-    out.push({date:date,ledger:ledger,group:finLedgerGroup(ledger),dr:dr||0,cr:cr||0,ref:rec.keyStr,link:finLink(p,rec),narr:narr,branch:branch});
+  const post=function(date,ledger,dr,cr,rec,p,narr,branch,kind){
+    out.push({date:date,ledger:ledger,group:finLedgerGroup(ledger),dr:dr||0,cr:cr||0,ref:rec.keyStr,link:finLink(p,rec),narr:narr,branch:branch,kind:kind});
   };
   finProvData.forEach(function(v){
     if(v.status!=='Approved')return;
-    const tax=finProvTax(v),tot=finProvTotal(v),n='Invoice '+v.invoice;
+    const tax=finProvTax(v),tot=finProvTotal(v),n=v.particulars+(v.invoice?' · '+v.invoice:''),d=v.vchDate;
     if(v.side==='Expense'){
-      post(v.invDate,v.nature==='Direct'?'Direct Expenses':v.head,v.amount,0,v,'fpv',n,v.branch);
-      if(tax)post(v.invDate,'GST Input',tax,0,v,'fpv',n,v.branch);
-      post(v.invDate,v.bp,0,tot,v,'fpv',n,v.branch);
+      post(d,v.head,v.amount,0,v,'fpv',n,v.branch,'Expense');
+      if(tax)post(d,'GST Input',tax,0,v,'fpv',n,v.branch,'Expense');
+      post(d,v.bp,0,tot,v,'fpv',n,v.branch,'Expense');
     }else{
-      post(v.invDate,v.bp,tot,0,v,'fpv',n,v.branch);
-      post(v.invDate,v.nature==='Direct'?'Direct Revenue':v.head,0,v.amount,v,'fpv',n,v.branch);
-      if(tax)post(v.invDate,'GST Output',0,tax,v,'fpv',n,v.branch);
+      post(d,v.bp,tot,0,v,'fpv',n,v.branch,'Revenue');
+      post(d,v.head,0,v.amount,v,'fpv',n,v.branch,'Revenue');
+      if(tax)post(d,'GST Output',0,tax,v,'fpv',n,v.branch,'Revenue');
     }
   });
   finPayData.forEach(function(y){
     if(y.status!=='Approved')return;
     const v=finProv(y.provId);if(!v)return;
-    const n=finPayWord(y.side)+' · '+y.mode+' '+y.ref;
-    if(y.side==='Expense'){post(y.date,v.bp,y.amount,0,y,'fpy',n,v.branch);post(y.date,y.bank,0,y.amount,y,'fpy',n,v.branch);}
-    else{post(y.date,y.bank,y.amount,0,y,'fpy',n,v.branch);post(y.date,v.bp,0,y.amount,y,'fpy',n,v.branch);}
+    const n=finPayWord(y.side)+' · '+y.mode+' '+y.ref,k=finPayWord(y.side);
+    if(y.side==='Expense'){post(y.date,v.bp,y.amount,0,y,'fpy',n,v.branch,k);post(y.date,y.bank,0,y.amount,y,'fpy',n,v.branch,k);}
+    else{post(y.date,y.bank,y.amount,0,y,'fpy',n,v.branch,k);post(y.date,v.bp,0,y.amount,y,'fpy',n,v.branch,k);}
   });
   finVchData.forEach(function(x){
     if(x.status!=='Approved')return;
-    x.lines.forEach(function(l){post(x.date,l.ledger,l.dr,l.cr,x,'fvc',x.narr,x.branch);});
+    x.lines.forEach(function(l){post(x.date,l.ledger,l.dr,l.cr,x,'fvc',x.narr,x.branch,x.type);});
   });
   return out;
 }
@@ -1116,19 +1480,21 @@ function finBalance(ledger){
 }
 
 /* ══ REPORTS ════════════════════════════════════════════════════════════════
-   Old Trial Balance, Sales Report and Purchase Report: one page, picked by
-   the segmented switch. All three read finPostings / approved provisions,
+   Old Trial Balance, Ledgers, Sales Report and Purchase Report: one page,
+   picked by the segmented switch. All three read finPostings / approved provisions,
    so they always agree with the listings. */
-const FIN_PERIODS={'FY 2026-27':['2026-04-01','2027-03-31'],'This Quarter':['2026-10-01','2026-12-31'],'This Month':['2026-11-01','2026-11-30']};
-const finRep={view:'tb',period:'FY 2026-27',branch:'',nature:''};
+const FIN_PERIODS={'Today':[finToday(),finToday()],'FY 2026-27':['2026-04-01','2027-03-31'],'This Quarter':['2026-10-01','2026-12-31'],'This Month':['2026-11-01','2026-11-30']};
+const FIN_REP_GROUP='Sundry Creditors';
+const finRep={view:'tb',period:'FY 2026-27',branch:'',nature:'',group:FIN_REP_GROUP};
 function finInPeriod(iso){const p=FIN_PERIODS[finRep.period];return !p||(iso>=p[0]&&iso<=p[1]);}
 function finRepView(v){finRep.view=v;renderADTPage();}
 function finRepApply(){
   finRep.period=getCSValue('frp-f-period')||'';finRep.branch=getCSValue('frp-f-branch')||'';
   if(document.getElementById('csw-frp-f-nature'))finRep.nature=getCSValue('frp-f-nature')||'';
+  if(document.getElementById('csw-frp-f-group'))finRep.group=getCSValue('frp-f-group')||'';
   renderADTPage();
 }
-function finRepReset(){finRep.period='FY 2026-27';finRep.branch='';finRep.nature='';renderADTPage();}
+function finRepReset(){finRep.period='FY 2026-27';finRep.branch='';finRep.nature='';finRep.group=FIN_REP_GROUP;renderADTPage();}
 /* Trial balance: one row per ledger with a balance, grouped. */
 function finTrialRows(){
   const by={};
@@ -1139,7 +1505,7 @@ function finTrialRows(){
   });
   return Object.keys(by).map(function(k){const r=by[k],n=r.dr-r.cr;return {ledger:r.ledger,group:r.group,dr:n>0?n:0,cr:n<0?-n:0};})
     .filter(function(r){return r.dr>0.005||r.cr>0.005;})
-    .sort(function(a,b){return FIN_GROUPS.indexOf(a.group)-FIN_GROUPS.indexOf(b.group)||a.ledger.localeCompare(b.ledger);});
+    .sort(function(a,b){const order=finGroupNames();return order.indexOf(a.group)-order.indexOf(b.group)||a.ledger.localeCompare(b.ledger);});
 }
 function finRegisterRows(side){
   return finProvData.filter(function(v){
@@ -1149,7 +1515,34 @@ function finRegisterRows(side){
 function finRepTile(label,val,tone){
   return '<div class="listing-stat fin-static"><div class="listing-stat-count"'+(tone?' style="color:var(--st-'+tone+'-fg)"':'')+'>'+val+'</div><div class="listing-stat-label">'+label+'</div></div>';
 }
+/* Old Ledgers: every posting to the ledgers of one group in the period, with
+   the balance brought in, the period's totals and the balance carried out. */
+function finLedgerView(){
+  const g=finRep.group,per=FIN_PERIODS[finRep.period];
+  const all=finPostings().filter(function(x){return (!g||x.group===g)&&(!finRep.branch||x.branch===finRep.branch);});
+  const open=all.filter(function(x){return per&&x.date<per[0];}).reduce(function(t,x){return t+x.dr-x.cr;},0);
+  const rows=all.filter(function(x){return finInPeriod(x.date);}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+  const td=rows.reduce(function(t,x){return t+x.dr;},0),tc=rows.reduce(function(t,x){return t+x.cr;},0),close=open+td-tc;
+  const side=function(n){return n>0.005?['<td class="fin-num">'+finAmt(n)+'</td>','<td></td>']:n<-0.005?['<td></td>','<td class="fin-num">'+finAmt(-n)+'</td>']:['<td class="fin-num">'+finAmt(0)+'</td>','<td></td>'];};
+  const foot=function(label,cells){return '<tr class="fin-total"><td colspan="5" class="fin-foot-l">'+label+'</td>'+cells.join('')+'</tr>';};
+  let html=rows.map(function(x){
+    const b=finBp(x.ledger);
+    return '<tr><td>'+axDate(x.date)+'</td><td>'+x.kind+'</td><td>'+(b?'<a class="rb-link" onclick="finGo(\'fbp\','+b.id+',\'ledger\')">'+sbEsc(x.ledger)+'</a>':sbEsc(x.ledger))+'</td>'
+      +'<td><div class="ax-c-trunc fin-part" title="'+attrSafe(x.narr)+'">'+sbEsc(x.narr)+'</div></td><td>'+x.link+'</td>'
+      +'<td class="fin-num">'+(x.dr?finAmt(x.dr):'')+'</td><td class="fin-num">'+(x.cr?finAmt(x.cr):'')+'</td></tr>';
+  }).join('');
+  html=(html||'<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">Nothing posted to '+(g?sbEsc(g):'any group')+' in this period.</td></tr>')
+    +foot('Opening Balance',side(open))
+    +foot('Current Total',['<td class="fin-num">'+finAmt(td)+'</td>','<td class="fin-num">'+finAmt(tc)+'</td>'])
+    +foot('Closing Balance',side(close));
+  const csv=rows.map(function(x){return [x.date,x.kind,x.ledger,x.narr,x.ref,x.dr.toFixed(2),x.cr.toFixed(2)];})
+    .concat([['','','','Opening Balance','',open>0?open.toFixed(2):'',open<0?(-open).toFixed(2):''],['','','','Current Total','',td.toFixed(2),tc.toFixed(2)],
+      ['','','','Closing Balance','',close>0?close.toFixed(2):'',close<0?(-close).toFixed(2):'']]);
+  return {head:['Date','Revenue / Expense','Name','Particulars','Reference ID','Debit','Credit'],num:[5,6],rows:html,csv:csv,file:'ledger-'+(g||'all-groups').replace(/[^a-z0-9]+/gi,'-').toLowerCase(),
+    tiles:finRepTile('Opening',finDrCr(open))+finRepTile('Debits',finAmt(td))+finRepTile('Credits',finAmt(tc))+finRepTile('Closing',finDrCr(close)),empty:''};
+}
 function finRepData(){
+  if(finRep.view==='ledger')return finLedgerView();
   if(finRep.view==='tb'){
     const rows=finTrialRows(),td=rows.reduce(function(t,r){return t+r.dr;},0),tc=rows.reduce(function(t,r){return t+r.cr;},0);
     const head=['Group','Ledger','Debit','Credit'];
@@ -1170,10 +1563,10 @@ function finRepData(){
   const side=finRep.view==='sales'?'Revenue':'Expense',rows=finRegisterRows(side);
   const sum=function(f){return rows.reduce(function(t,v){return t+f(v);},0);};
   const tot=sum(finProvTotal),paid=sum(function(v){return finProvPaid(v);}),out=sum(finProvOut);
-  const late=sum(function(v){return v.due<finToday()?finProvOut(v):0;});
+  const late=sum(function(v){return finProvDue(v)<finToday()?finProvOut(v):0;});
   const head=['Date','Invoice',side==='Revenue'?'Customer':'Vendor','Type','Taxable','GST','Total',side==='Revenue'?'Received':'Paid','Outstanding'];
   const html=rows.map(function(v){
-    const o=finProvOut(v),lateRow=o>0.005&&v.due<finToday();
+    const o=finProvOut(v),lateRow=o>0.005&&finProvDue(v)<finToday();
     return '<tr><td>'+axDate(v.invDate)+'</td><td>'+finLink('fpv',v)+'<div class="lp-c-sub">'+sbEsc(v.invoice)+'</div></td><td>'+sbEsc(v.bp)+'</td><td>'+v.nature+'</td>'
       +'<td class="fin-num">'+finAmt(v.amount)+'</td><td class="fin-num">'+finAmt(finProvTax(v))+'</td><td class="fin-num">'+finAmt(finProvTotal(v))+'</td>'
       +'<td class="fin-num">'+finAmt(finProvPaid(v))+'</td><td class="fin-num'+(lateRow?' fin-late':'')+'">'+(o>0.005?finAmt(o):'Settled')+'</td></tr>';
@@ -1198,7 +1591,7 @@ function buildFinReportsHTML(){
   const d=finRepData(),seg=function(v,l){return '<button type="button" class="seg-btn'+(finRep.view===v?' active':'')+'" onclick="finRepView(\''+v+'\')">'+l+'</button>';};
   return '<div class="lp-page">'
     +dashboardBackHTML()
-    +'<div class="fin-rep-head"><div class="segmented is-compact">'+seg('tb','Trial Balance')+seg('sales','Sales Register')+seg('purchase','Purchase Register')+'</div>'
+    +'<div class="fin-rep-head"><div class="segmented is-compact">'+seg('tb','Trial Balance')+seg('ledger','Ledger')+seg('sales','Sales Register')+seg('purchase','Purchase Register')+'</div>'
     +'<button class="btn-outline" onclick="finRepExport()">Export CSV</button></div>'
     +'<div class="exp-top ec-top fin-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
@@ -1206,8 +1599,9 @@ function buildFinReportsHTML(){
     +'<div class="lp-filter-bar-row">'
     +apCS('frp-f-period',Object.keys(FIN_PERIODS),finRep.period,'All Time')
     +apCS('frp-f-branch',FIN_BRANCHES,finRep.branch,'All Branches')
-    +(finRep.view==='tb'?'':apCS('frp-f-nature',FIN_NATURES,finRep.nature,'All Natures'))
-    +clearFiltersBtn([finRep.period!=='FY 2026-27'?finRep.period||'all':'',finRep.branch,finRep.view==='tb'?'':finRep.nature],'finRepReset()')
+    +(finRep.view==='ledger'?apCS('frp-f-group',finGroupNames(finRep.group),finRep.group,'All Groups'):'')
+    +(finRep.view==='sales'||finRep.view==='purchase'?apCS('frp-f-nature',FIN_NATURES,finRep.nature,'All Natures'):'')
+    +clearFiltersBtn([finRep.period!=='FY 2026-27'?finRep.period||'all':'',finRep.branch,finRep.view==='sales'||finRep.view==='purchase'?finRep.nature:'',finRep.view==='ledger'&&finRep.group!==FIN_REP_GROUP?finRep.group||'all':''],'finRepReset()')
     +'<button class="lp-pill-search" onclick="finRepApply()">Search</button>'
     +'</div></div>'
     +'<div class="listing-stats">'+d.tiles+'</div></div>'
