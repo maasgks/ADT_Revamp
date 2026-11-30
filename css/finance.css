@@ -99,3 +99,8 @@ th.fin-num{text-align:right!important}
 /* CRM (js/crm.js) */
 .deal-text{font-size:13px;line-height:1.6;color:var(--navy);background:#f8fafc;border:1px solid var(--border);border-radius:var(--r-control);padding:12px 14px;margin-bottom:6px}
 .fin-acts-row{display:flex;gap:8px}
+/* Deal Questions answered on a deal */
+.qn-list{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:6px}
+.qn-choices{display:flex;flex-wrap:wrap;gap:8px 18px;padding:6px 0}
+.qn-opt{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--navy);cursor:pointer}
+.qn-opt input{accent-color:var(--navy);width:15px;height:15px}

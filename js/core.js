@@ -145,7 +145,9 @@ const sidebarItems=[
   {dropdown:'CRM',color:'green',icon:sbIco.users,children:[
     {id:'crm-clients',label:'Clients',color:'green',icon:sbIco.store},
     {id:'crm-deals',label:'Deals',color:'green',icon:sbIco.bolt},
-    {id:'crm-adt',label:'ADT Deals',color:'green',icon:sbIco.card}
+    {id:'crm-adt',label:'ADT Deals',color:'green',icon:sbIco.card},
+    {id:'crm-vrm',label:'VRM Deals',color:'green',icon:sbIco.award},
+    {id:'crm-questions',label:'Deal Questions',color:'green',icon:sbIco.chatLines}
   ]},
   // Old OpenDhi Orders (js/orders.js) and its Vendor / Sales / ADT Documents (js/documents.js).
   {dropdown:'Orders',color:'green',icon:sbIco.receipt,children:[

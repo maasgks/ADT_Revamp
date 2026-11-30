@@ -206,6 +206,8 @@ watch('lpCommitLog',function(rec){return rec;},{labels:function(rec){
   const out={};(getPageMeta(lstSelectedPg).columns||[]).forEach(function(c,i){out[i]=c;});return out;
 }});
 watch('empCommitLog',function(pk){return empPkRec(pk);});
+// Every listing on the shared engine (Finance, Orders, Documents, CRM): an edit saved from the panel.
+watch('finSaveEdit',function(p){return typeof FIN!=='undefined'&&FIN[p]&&FIN[p].st.editing?finRec(p,FIN[p].st.sel):null;});
 // Company settings: the tabs keep their values in drafts; history goes on the entity.
 watch('csAttSave',function(){return csHistRec(csSelectedItem);},{state:function(){return csAtt;}});
 watch('cslSave',function(){return csHistRec(csSelectedItem);},{state:function(){return csLeave;}});
