@@ -4,8 +4,9 @@
    plan progress bar, the voucher lines editor and the report table. */
 
 /* Filters */
-.lp-page .fin-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:200px;flex:0 6 200px;min-width:120px}
-.fin-top .lp-filter-bar-row .cs-wrap{width:140px;flex:0 1 140px;min-width:112px}
+/* Standard sizes (leaves.css / main.css): search 150px, dropdowns sized to their text from 120px.
+   The search keeps its 150px; dropdowns give way (to their 120px minimum) where page buttons share the line. */
+.lp-page .fin-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:150px;flex:0 0 150px}
 /* Page buttons (Export, Generate for Month...) sit after Search on the same line */
 .fin-top .lp-filter-bar-row{flex-wrap:nowrap}
 .fin-top .lp-filter-bar-row>button{flex-shrink:0;white-space:nowrap}
@@ -91,3 +92,4 @@ th.fin-num{text-align:right!important}
 .doc-sign-line{width:180px;border-top:1px solid var(--navy);margin-bottom:6px}
 .doc-sub{color:var(--gray);font-size:12px}
 .doc-miss{color:var(--st-wait-fg,#92400e);font-weight:500}
+.doc-cards{margin-bottom:0}

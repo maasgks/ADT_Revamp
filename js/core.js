@@ -146,7 +146,9 @@ const sidebarItems=[
     {id:'ord-orders',label:'Orders',color:'green',icon:sbIco.receipt},
     {id:'ord-internal',label:'Internal Orders',color:'green',icon:sbIco.fileText},
     {id:'ord-factoring',label:'Factoring Finance',color:'green',icon:sbIco.dollar},
-    {id:'ord-docs',label:'Documents',color:'green',icon:sbIco.folderDoc}
+    {id:'ord-docs-v',label:'Vendor Documents',color:'green',icon:sbIco.folderDoc},
+    {id:'ord-docs-s',label:'Sales Documents',color:'green',icon:sbIco.folderDoc},
+    {id:'ord-docs-a',label:'ADT Documents',color:'green',icon:sbIco.fileText}
   ]},
   // Old OpenDhi Finance Business Partner + Finance Analytical Data (js/finance.js).
   {dropdown:'Finance',color:'green',icon:sbIco.wallet,children:[

@@ -29,6 +29,9 @@ const DOC_DUR_TYPES=['Months','Weeks','Days'];
 const DOC_EXP_AREAS=['IT Services','Engineering','Finance','Healthcare','Logistics'];
 const DOC_REPLIED=['Yes','No'];
 const DOC_CATS=['Vendor Documents','Sales Documents','ADT Documents'];
+/* Orders > Vendor / Sales / ADT Documents: the same listing, scoped to one category. */
+const DOC_PAGES={'ord-docs-v':'Vendor Documents','ord-docs-s':'Sales Documents','ord-docs-a':'ADT Documents'};
+function docPageCat(){return DOC_PAGES[page]||'';}
 const DOC_CUR=['INR','USD','GBP','EUR','SEK','AED'];
 
 /* Every field any document asks for. kind: text | date | sel | money | area | calc */
@@ -114,41 +117,52 @@ const DOC_PAY=['currency','projectCost','rate','grossM','dedM','netM','grossY','
 const DOC_SIGN=['entity','signature','hrName'];
 /* The seventeen documents: their fields in the old form's order; opt = not required there. */
 const DOC_TYPES=[
-  {id:'legal',cat:'Vendor Documents',name:'Legal Document',order:1,vendor:1,
+  {id:'legal',desc:"Engagement terms with a vendor for a client project.",cat:'Vendor Documents',name:'Legal Document',order:1,vendor:1,
     f:['title','vendorName','vendorId','demoId','clientName','clientLoc','joinDate','mobile','dealCat','projectDuration','durationType','currency','projectCost','entity','signature'],opt:['title','vendorName','mobile']},
-  {id:'rtr',cat:'Vendor Documents',name:'RTR (UK Legal Document)',order:1,vendor:1,
+  {id:'rtr',desc:"Right to Represent the vendor for one UK deal.",cat:'Vendor Documents',name:'RTR (UK Legal Document)',order:1,vendor:1,
     f:['title','vendorName','dealId','vendorId','dealCat','clientLoc','mobile','entity']},
-  {id:'offer',cat:'Vendor Documents',name:'Offer Letter',order:1,vendor:1,
+  {id:'offer',desc:"Offer to a vendor with the salary breakdown.",cat:'Vendor Documents',name:'Offer Letter',order:1,vendor:1,
     f:['vendorId','demoId','orderId','date','joinDate','endClient','clientLoc','position','contractMonths','title','firstName','lastName','currency','grossM','dedM','netM','grossY','dedY','netY','entity','signature'],opt:['clientLoc']},
-  {id:'empiricMsa',cat:'Vendor Documents',name:'Empiric MSA',order:1,vendor:1,
+  {id:'empiricMsa',desc:"Empiric master service agreement with net pay.",cat:'Vendor Documents',name:'Empiric MSA',order:1,vendor:1,
     f:['title','vendorName','vendorId','demoId','orderId','role','clientLoc','date','targetStart','duration','durationType','currency','netOnly','entity','signature']},
-  {id:'regularMsa',cat:'Vendor Documents',name:'Regular MSA',order:1,vendor:1,
+  {id:'regularMsa',desc:"Master service agreement with the full salary breakdown.",cat:'Vendor Documents',name:'Regular MSA',order:1,vendor:1,
     f:['title','vendorName','vendorId','demoId','orderId','role','clientLoc','date','targetStart','duration','durationType','currency','grossM','dedM','netM','grossY','dedY','netY','entity','signature']},
-  {id:'vea',cat:'Vendor Documents',name:'Vendor Employment Agreement',order:1,vendor:1,
+  {id:'vea',desc:"Employment agreement with hours, profile and duties.",cat:'Vendor Documents',name:'Vendor Employment Agreement',order:1,vendor:1,
     f:['vendorId','demoId','orderId','title','firstName','lastName','startDate','endDate','workHours','consultantProfile','consultantAddress','jobDesc','currency','grossM','entity','signature']},
-  {id:'experience',cat:'Vendor Documents',name:'Vendor Experience Letter',vendor:1,
+  {id:'experience',desc:"Confirms the vendor's role and dates of service.",cat:'Vendor Documents',name:'Vendor Experience Letter',vendor:1,
     f:['title','vendorName','designation','joinDate','relieveDate','entity','hrName']},
-  {id:'relieving',cat:'Vendor Documents',name:'Vendor Relieving Letter',vendor:1,
+  {id:'relieving',desc:"Relieves the vendor from a date, dues settled.",cat:'Vendor Documents',name:'Vendor Relieving Letter',vendor:1,
     f:['empCode','title','vendorName','relieveDate','entity','hrName']},
-  {id:'extension',cat:'Vendor Documents',name:'Vendor Extension Letter',order:1,vendor:1,
+  {id:'extension',desc:"Extends a vendor's engagement on an order.",cat:'Vendor Documents',name:'Vendor Extension Letter',order:1,vendor:1,
     f:['title','vendorName','vendorId','demoId','orderId','extUntil','extStart','extEnd','entity','signature']},
-  {id:'margin',cat:'Sales Documents',name:'Margin Agreement Document',order:1,
+  {id:'margin',desc:"Rate, overtime and notice agreed with a client.",cat:'Sales Documents',name:'Margin Agreement Document',order:1,
     f:['clientName','clientAddress','title','nominated','services','assignStart','assignEnd','workingWeek','currency','rate','overtime','agency','notice']},
-  {id:'agencySvc',cat:'ADT Documents',name:'Agency Service Agreement',order:1,vendor:1,
+  {id:'agencySvc',desc:"Service agreement with a contractor agency.",cat:'ADT Documents',name:'Agency Service Agreement',order:1,vendor:1,
     f:['userId','demoId','title','contractorName','contractorAddress','contractorCity','regNo','contactNo','expArea','endClient','endClientAddress','entity','signature']},
-  {id:'agencyNda',cat:'ADT Documents',name:'Agency NDA',
+  {id:'agencyNda',desc:"Non-disclosure agreement with an agency.",cat:'ADT Documents',name:'Agency NDA',
     f:['agencyName','agencyAddress','regNo','authorised','entity','signature']},
-  {id:'endClient',cat:'ADT Documents',name:'End Client Service Agreement',order:1,
+  {id:'endClient',desc:"Service agreement with the end client.",cat:'ADT Documents',name:'End Client Service Agreement',order:1,
     f:['userId','demoId','title','clientName','clientAddress','regNo','expArea','paymentTerms','signingResp','entity','signature']},
-  {id:'assignSpec',cat:'ADT Documents',name:'Assignment Specification',order:1,
+  {id:'assignSpec',desc:"Assignment details for a client.",cat:'ADT Documents',name:'Assignment Specification',order:1,
     f:['userId','demoId','title','clientName','clientAddress','regNo','representedBy','entity','signature']},
-  {id:'coop',cat:'ADT Documents',name:'Cooperation Agreement',order:1,
+  {id:'coop',desc:"Cooperation agreement with a client.",cat:'ADT Documents',name:'Cooperation Agreement',order:1,
     f:['userId','demoId','title','clientName','clientAddress','regNo','signingResp','entity','signature']},
-  {id:'laborWith',cat:'ADT Documents',name:'Labor Agreement With Partner',order:1,vendor:1,
+  {id:'laborWith',desc:"Labour agreement where a partner company is involved.",cat:'ADT Documents',name:'Labor Agreement With Partner',order:1,vendor:1,
     f:['userId','demoId','title','surname','userCompany','regNo','date','position','workHours','repliedQ','currency','grossM','jobDesc','entity','signature']},
-  {id:'laborWithout',cat:'ADT Documents',name:'Labor Agreement Without Partner',order:1,vendor:1,
+  {id:'laborWithout',desc:"Labour agreement with no partner company.",cat:'ADT Documents',name:'Labor Agreement Without Partner',order:1,vendor:1,
     f:['userId','demoId','title','surname','userCompany','country','projectDuration','startDate','endDate','holidays','position','workHours','repliedQ','currency','grossM','jobDesc','entity','signature']}
 ];
+/* The document picker: the category's documents as standard choice cards. */
+function docTypeCards(d){
+  const list=DOC_TYPES.filter(function(t){return t.cat.indexOf(d.cat)===0;});
+  return '<div class="choice-grid cols-2 doc-cards">'+list.map(function(t){const on=d.type===t.name;
+    return '<label class="choice-card'+(on?' selected':'')+'" onclick="docPickType(\''+t.id+'\')"><input type="radio" name="doc-type"'+(on?' checked':'')+'><div class="choice-radio"></div>'
+      +'<div class="choice-body"><div class="choice-title">'+t.name+'</div><div class="choice-desc">'+t.desc+'</div></div></label>';}).join('')+'</div>';
+}
+function docPickType(id){
+  finSync('doc');const d=FIN.doc.st.draft,t=docType(id);if(!d||!t)return;
+  d.type=t.name;FIN.doc.onChange(d);renderADTPage();
+}
 function docType(id){return DOC_TYPES.find(function(t){return t.id===id;})||null;}
 function docTypeByName(n){return DOC_TYPES.find(function(t){return t.name===n;})||null;}
 function docHas(d,k){const t=docTypeByName(d.type);return !!t&&t.f.indexOf(k)>=0;}
@@ -212,9 +226,8 @@ function docSection(label,keys){return {k:'sec_'+label,kind:'section',label:labe
 const DOC_DETAIL=Object.keys(DOC_F).filter(function(k){return DOC_PAY.indexOf(k)<0&&DOC_SIGN.indexOf(k)<0;});
 const DOC_FORM=[
   {k:'s0',kind:'section',label:'Document',edit:false},
-  {k:'cat',label:'Category',kind:'seg',req:true,edit:false,opts:function(){return ['Vendor','Sales','ADT'];}},
-  {k:'type',label:'Document Type',kind:'sel',req:true,edit:false,hook:true,
-    opts:function(d){return DOC_TYPES.filter(function(t){return t.cat.indexOf(d.cat)===0;}).map(function(t){return t.name;});},ph:'Select Document'},
+  {k:'cat',label:'Category',kind:'seg',req:true,edit:false,hide:function(){return !!docPageCat();},opts:function(){return ['Vendor','Sales','ADT'];}},
+  {k:'type',label:'Document',kind:'custom',req:true,edit:false,full:true,html:function(d){return docTypeCards(d);},sync:function(){}},
   {k:'order',label:'Order',kind:'sel',hook:true,full:true,hide:function(d){const t=docTypeByName(d.type);return !t||!t.order;},
     opts:function(d){return docOrders(d.order);},ph:'Select Order',note:function(){return 'Fills the client, dates, role, pay and currency from the order.';}},
   {k:'vendor',label:'Vendor',kind:'sel',hook:true,full:true,hide:function(d){const t=docTypeByName(d.type);return !t||!t.vendor;},
@@ -335,9 +348,13 @@ docSeed('laborWithout',2063,2,'Draft','Syed Ayaz','29 Nov 2026 | 04:45:00 PM',{u
 docData.reverse();
 
 finReg({page:'ord-docs',pre:'doc',title:'Documents',noun:'Document',plural:'documents',data:docData,
-  keyOf:function(r){return 'DOC-'+finPad(r.key);},name:function(r){const t=docType(r.type);return t?t.name:'';},
+  keyOf:function(r){return 'DOC-'+finPad(r.key);},
+  pages:DOC_PAGES,
+  /* A category page lists (and counts in its tiles) only that category. */
+  listed:function(r){const c=docPageCat(),t=docType(r.type);return !c||(!!t&&t.cat===c);},
+  enter:function(pg){const s=FIN.doc.st,cat=DOC_PAGES[pg]||'';if(s.scope!==cat){s.scope=cat;s.f.cat='';s.f.type='';s.sel=null;}},name:function(r){const t=docType(r.type);return t?t.name:'';},
   hay:function(r){const t=docType(r.type),o=r.orderKey?ordByKey(r.orderKey):null;return [t?t.name:'',t?t.cat:'',docParty(r),o?o.keyStr+' '+o.client:'',r.f.clientName,r.f.endClient,r.f.userCompany,r.f.agencyName,r.f.entity,r.f.signature].join(' ');},
-  searchPh:'Search documents',
+  searchPh:'Search',
   start:'Generated',addTitle:'Add Document',addBtn:'Generate',addAlt:{label:'Save as Draft',call:'docSaveDraft()'},
   tiles:['Draft','Generated','Signed','Void'],
   moves:{'Draft':['Generated','Void'],'Generated':['Signed','Void'],'Signed':[],'Void':['Draft'],'Deleted':[]},
@@ -352,8 +369,8 @@ finReg({page:'ord-docs',pre:'doc',title:'Documents',noun:'Document',plural:'docu
   lockNote:function(r){return r.status==='Signed'?'Signed - kept as it was signed.':r.status==='Void'?'Void - move it back to Draft from Logs to reuse it.':'Generated - void it from Logs and make a new one to change it.';},
   logSub:function(r){const m=docMissing(r);return r.status==='Draft'&&m.length?'Fill in the '+m.length+' missing field'+(m.length===1?'':'s')+' from Edit, then generate it.':'Move this document along and say why.';},
   filters:[
-    {id:'cat',ph:'All Categories',opts:function(){return DOC_CATS;},get:function(r){const t=docType(r.type);return t?t.cat:'';}},
-    {id:'type',ph:'All Documents',opts:function(){const c=FIN.doc.st.f.cat;return DOC_TYPES.filter(function(t){return !c||t.cat===c;}).map(function(t){return t.name;});},get:function(r){const t=docType(r.type);return t?t.name:'';}},
+    {id:'cat',ph:'All Categories',hide:function(){return !!docPageCat();},opts:function(){return DOC_CATS;},get:function(r){const t=docType(r.type);return t?t.cat:'';}},
+    {id:'type',ph:'All Documents',opts:function(){const c=docPageCat()||FIN.doc.st.f.cat;return DOC_TYPES.filter(function(t){return !c||t.cat===c;}).map(function(t){return t.name;});},get:function(r){const t=docType(r.type);return t?t.name:'';}},
     {id:'ent',ph:'All Entities',opts:function(){return FIN_ENTITIES;},get:function(r){return r.f.entity||'';}}
   ],
   cols:[
@@ -386,14 +403,14 @@ finReg({page:'ord-docs',pre:'doc',title:'Documents',noun:'Document',plural:'docu
     docFill(d);docOrdered();
   },
   check:function(d){
-    const t=docTypeByName(d.type);if(!t)return ['Document Type is required'];
+    const t=docTypeByName(d.type);if(!t)return ['Pick a document first'];
     if(docHas(d,'mobile')&&d.mobile&&!/^[+0-9 ()-]{7,}$/.test(d.mobile))return ['Mobile is not a valid number',d.mobile];
     const pairs=[['startDate','endDate'],['assignStart','assignEnd'],['extStart','extEnd'],['joinDate','relieveDate']];
     for(let i=0;i<pairs.length;i++){const a=d[pairs[i][0]],b=d[pairs[i][1]];if(docHas(d,pairs[i][0])&&a&&b&&b<a)return [DOC_F[pairs[i][1]].label+' is before '+DOC_F[pairs[i][0]].label];}
     if(docHas(d,'dedM')&&docNum(d.dedM)>docNum(d.grossM))return ['Deductions are more than the gross salary'];
     return null;
   },
-  blank:function(f){const cat=f.cat?f.cat.split(' ')[0]:'Vendor';const d={cat:cat,type:f.type||'',order:'',vendor:''};Object.keys(DOC_F).forEach(function(k){d[k]='';});return d;},
+  blank:function(f){const cat=(docPageCat()||f.cat||'Vendor Documents').split(' ')[0];const d={cat:cat,type:f.type||'',order:'',vendor:''};Object.keys(DOC_F).forEach(function(k){d[k]='';});return d;},
   draftOf:function(r){const t=docType(r.type),o=r.orderKey?ordByKey(r.orderKey):null,v=r.vendorKey?docVendors().find(function(x){return x.key===r.vendorKey;}):null;
     const d={cat:t.cat.split(' ')[0],type:t.name,order:o?ordLabel(o):'',vendor:v?docVendorName(v):''};
     Object.keys(DOC_F).forEach(function(k){d[k]=r.f[k]==null?'':String(r.f[k]);});
@@ -405,6 +422,11 @@ finReg({page:'ord-docs',pre:'doc',title:'Documents',noun:'Document',plural:'docu
   },
   addSub:'Pick the document, then the order and vendor it is for - their details fill the form. Save as Draft keeps it unfinished; Generate needs every required field.'
 });
+/* + New Document from an order's Documents tab: the order is already picked. */
+function docNewForOrder(orderId){
+  const o=ordRec(orderId);if(!o)return;
+  finStartAdd('doc');FIN.doc.st.draft.order=ordLabel(o);renderADTPage();
+}
 /* Edit opens with the type's field order too. */
 (function(){const st=finStartEdit;window.finStartEdit=function(p){st(p);if(p==='doc'){docOrdered();renderADTPage();}};
   const sa=finStartAdd;window.finStartAdd=function(p){sa(p);if(p==='doc'){docOrdered();renderADTPage();}};})();

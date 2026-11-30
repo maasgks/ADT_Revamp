@@ -158,6 +158,10 @@ function finReg(c){
   window['finCancelAdd_'+p]=function(){finCancelInline(p);};
   supportPageMeta[c.page]={title:c.title,context:c.title,filters:[],columns:[],rows:[]};
   if(typeof LP_ROW_PREFIX!=='undefined')LP_ROW_PREFIX[c.page]=p;
+  /* A listing can sit under several sidebar entries (c.pages: {page:title}),
+     each opening it scoped by c.enter. */
+  Object.keys(c.pages||{}).forEach(function(pg){FIN_BY_PAGE[pg]=c;supportPageMeta[pg]={title:c.pages[pg],context:c.pages[pg],filters:[],columns:[],rows:[]};
+    if(typeof LP_ROW_PREFIX!=='undefined')LP_ROW_PREFIX[pg]=p;});
   if(typeof rlRegister==='function')rlRegister(c.page,{pre:p,
     rec:function(id){return finRec(p,Number(id));},
     status:function(r){return r.status;},
@@ -174,6 +178,7 @@ function finReg(c){
     drop:function(){finDropEdit(p);}});
   return c;
 }
+function finOnPage(c){return page===c.page||!!(c.pages&&c.pages[page]);}
 function finRec(p,id){return FIN[p].data.find(function(x){return x.id===id;})||null;}
 function finLive(p){return FIN[p].data.filter(function(x){return x.status!=='Deleted';});}
 /* A config may list only some records (c.listed) and open the rest from a
@@ -209,7 +214,7 @@ function finExport(p){
 }
 function finApply(p){
   const c=FIN[p],s=c.st;
-  c.filters.forEach(function(f){s.f[f.id]=getCSValue(p+'-f-'+f.id);});
+  c.filters.forEach(function(f){if(!(f.hide&&f.hide()))s.f[f.id]=getCSValue(p+'-f-'+f.id);});
   s.q=lpSearchValue(p+'-f-q');s.sel=null;renderADTPage();
 }
 function finReset(p){const s=FIN[p].st;s.q='';s.f={};s.statusF='';s.sel=null;renderADTPage();}
@@ -219,7 +224,7 @@ function finStat(p,v){const s=FIN[p].st;s.statusF=s.statusF===v?'':v;s.sel=null;
 function finDropEdit(p){const s=FIN[p].st;s.editing=false;s.draft=null;s.addOpen='';s.kidAdd=false;}
 function finOpen(p,id,tab){
   const c=FIN[p],s=c.st;
-  if(page!==c.page){navigatePage(c.page);setTimeout(function(){finOpen(p,id,tab);},0);return;}
+  if(!finOnPage(c)){navigatePage(c.page);setTimeout(function(){finOpen(p,id,tab);},0);return;}
   if(s.sel!=null&&s.sel!==id&&sbLeaveGuard(p,function(){finOpen(p,id,tab);}))return;
   if(s.sel!==id)finDropEdit(p);
   s.tab=tab||sbKeepTab(s.sel,s.tab);s.sel=id;
@@ -247,7 +252,7 @@ function finGo(p,id,tab){
   const at=finRows(p).findIndex(function(r){return r.id===finRowOf(p,id);});
   if(at>=0)lpLandedAt(c.page,at);
   c.st.sel=id;c.st.tab=tab||'basic-details';
-  if(page!==c.page)navigatePage(c.page);else renderADTPage();
+  if(!finOnPage(c))navigatePage(c.page);else renderADTPage();
 }
 function finLink(p,r){return r?'<a class="rb-link" onclick="event.stopPropagation();finGo(\''+p+'\','+r.id+')">'+r.keyStr+'</a>':'—';}
 
@@ -418,7 +423,7 @@ function finSaveEdit(p){
 }
 function finStartAdd(p){
   const c=FIN[p],s=c.st;
-  if(page!==c.page)navigatePage(c.page);
+  if(!finOnPage(c))navigatePage(c.page);
   finDropEdit(p);s.draft=c.blank(s.f);s.modal=true;renderADTPage();
 }
 function finCancelAdd(p){const s=FIN[p].st;s.modal=false;s.draft=null;s.addOpen='';renderADTPage();}
@@ -455,7 +460,8 @@ function finSubmitAdd(p){
 
 /* ── Listing ───────────────────────────────────────────────────────────── */
 function finBuild(pg){
-  const c=FIN_BY_PAGE[pg],p=c.pre,s=c.st,live=finListed(p),shown=finRows(p),selRow=s.sel==null?null:finRowOf(p,s.sel);
+  const c=FIN_BY_PAGE[pg];if(c.enter)c.enter(pg);
+  const p=c.pre,s=c.st,live=finListed(p),shown=finRows(p),selRow=s.sel==null?null:finRowOf(p,s.sel);
   if(s.sel&&!shown.some(function(r){return r.id===selRow;}))s.sel=null;
   const cols=c.cols.length+3;
   const pgn=listPage(c.page,[s.q,s.statusF].concat(c.filters.map(function(f){return s.f[f.id]||'';})).join('|'),
@@ -474,7 +480,7 @@ function finBuild(pg){
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
     +lpSearchField(p+'-f-q',s.q,c.searchPh,'finApply(\''+p+'\')')
-    +c.filters.map(function(f){return apCS(p+'-f-'+f.id,f.opts(),s.f[f.id]||'',f.ph);}).join('')
+    +c.filters.filter(function(f){return !(f.hide&&f.hide());}).map(function(f){return apCS(p+'-f-'+f.id,f.opts(),s.f[f.id]||'',f.ph);}).join('')
     +clearFiltersBtn([s.q,s.statusF].concat(c.filters.map(function(f){return s.f[f.id]||'';})),'finReset(\''+p+'\')')
     +'<button class="lp-pill-search" onclick="finApply(\''+p+'\')">Search</button>'
     +(c.actions?c.actions.html():'')
@@ -589,7 +595,7 @@ finReg({page:'fin-groups',pre:'fgr',title:'BP Groups',noun:'BP Group',plural:'gr
   listed:function(r){return r.level==='Parent';},
   rowOf:function(id){const r=finRec('fgr',id);if(!r||r.level==='Parent')return id;const pg=finGroup(r.parent);return pg?pg.id:id;},
   hay:function(r){return [r.name].concat(r.entities,finGroupKids(r).map(function(k){return k.name+' '+k.keyStr;})).join(' ');},
-  searchPh:'Search group name',
+  searchPh:'Search groups',
   tiles:['Pending','Active','Inactive'],
   moves:{'Pending':['Active','Inactive'],'Active':['Inactive'],'Inactive':['Active'],'Deleted':[]},
   labels:{'Active':'Activate','Inactive':'Mark Inactive'},
@@ -714,7 +720,7 @@ function finMaskAcct(a){return a?'··'+String(a).slice(-4):'';}
 finReg({page:'fin-bp',pre:'fbp',title:'Business Partners',noun:'Business Partner',plural:'business partners',data:finBpData,
   keyOf:function(r){return 'FBP-'+r.key;},name:function(r){return r.name;},
   hay:function(r){return [r.name,r.cat,r.group,r.branch,r.email,r.phone,r.pan,r.gstin,r.acct].join(' ');},
-  searchPh:'Search name or PAN',
+  searchPh:'Search partners',
   tiles:['Pending','Approved','Rejected','Inactive'],
   moves:{'Pending':['Approved','Rejected'],'Approved':['Inactive'],'Rejected':['Pending'],'Inactive':['Approved'],'Deleted':[]},
   labels:{'Approved':'Approve','Rejected':'Reject','Inactive':'Mark Inactive','Pending':'Reopen for Review'},
@@ -1274,7 +1280,7 @@ function finPayOpen(v,self){return Math.round((finProvTotal(v)-finProvPaid(v,tru
 finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Receipt',plural:'payments or receipts',data:finPayData,
   keyOf:function(r){return (r.side==='Expense'?'PAY-':'RCT-')+r.key;},name:finPayParty,
   hay:function(r){return [finPayParty(r),r.ref,r.approval,r.particulars,r.bank,r.raisedBy,r.cat].concat(finPayProvs(r).map(function(v){return v.keyStr+' '+finProvNf(v)+' '+v.invoice;})).join(' ');},
-  searchPh:'Search payments',
+  searchPh:'Search',
   actions:{html:function(){return '<button class="btn-outline" onclick="finMultiOpen()" title="Multiple Provision Single Payment: pay several provisions of one category in one bank transaction">Multiple Payment</button>';}},
   extra:function(){return finMultiHTML();},
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
@@ -1492,7 +1498,7 @@ function finBpBlock(t,name){
 finReg({page:'fin-vch',pre:'fvc',title:'Vouchers',noun:'Voucher',plural:'vouchers',data:finVchData,
   keyOf:function(r){return FIN_VCH_PRE[r.type]+finPad(r.key);},name:function(r){return r.particulars;},
   hay:function(r){return [r.type,FIN_VCH_NAMES[r.type],r.particulars,r.dr,r.cr,finNf(finVchOrder(r.type),r.nfDate)].join(' ');},
-  searchPh:'Search vouchers',
+  searchPh:'Search',
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
   notes:function(r,st){return {Approved:'Entries checked, approved.',Rejected:'Should be booked as a reimbursement claim instead.',Cancelled:'Reversed.'}[st];},
   left:{'Pending':[{title:'Approve or Reject',owner:'Finance Admin'}],'Rejected':[{title:'Reopen for Review',owner:'Finance Admin'}]},
@@ -1664,7 +1670,7 @@ function finBankImport(d){
 finReg({page:'fin-bank',pre:'fbk',title:'Banking',noun:'Bank Transaction',plural:'bank transactions',data:finBankData,
   keyOf:function(r){return 'BNK-'+r.key;},name:function(r){return r.desc;},
   hay:function(r){return [r.desc,r.ref,r.cheque,r.bank,r.dir].join(' ');},
-  searchPh:'Search statement',
+  searchPh:'Search',
   addTitle:'Import Bank Details',addBtn:'Import',submit:finBankImport,
   start:'Pending',tiles:['Pending','Reconciled','Excluded'],
   moves:{'Pending':['Excluded'],'Reconciled':['Pending'],'Excluded':['Pending'],'Deleted':[]},

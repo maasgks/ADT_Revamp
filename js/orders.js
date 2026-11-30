@@ -205,6 +205,15 @@ finReg({page:'ord-orders',pre:'ord',title:'Orders',noun:'Order',plural:'orders',
             '<button class="btn-outline btn-sm" onclick="ordBpToggle('+r.id+','+b.id+')">'+(b.status==='Active'?'Deactivate':'Activate')+'</button>'];}),'')
           :(s.bpAdd?'':'<div class="lp-wf-empty">No GBP, CBP or DBP is involved in this order.</div>'));
     }},
+    /* The order's documents (js/documents.js), and a new one started with this order picked. */
+    {id:'docs',label:'Documents',show:function(){return typeof docData!=='undefined';},html:function(r){
+      const list=docData.filter(function(d){return d.orderKey===r.key&&d.status!=='Deleted';});
+      return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Documents</span>'
+        +(r.status==='Cancelled'?'<span class="ax-count">'+list.length+'</span>':'<button class="btn-outline" onclick="docNewForOrder('+r.id+')">'+AX_ICO.plus+'New Document</button>')+'</div>'
+        +finTable(['Document','For','Created','Status'],list.map(function(d){const t=docType(d.type);
+          return [finLink('doc',d)+' <span class="ax-sub">'+sbEsc(t?t.name:'')+'</span>',sbEsc(docParty(d)),String(d.createdAt).split(' | ')[0],axBadge(statusTone(d.status),d.status)];}),
+          'No documents for this order yet. New Document starts one with the order already filled in.');
+    }},
     {id:'plan',label:'Planning',html:function(r){
       const list=ordPlans(r);
       return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Planning Numbers</span><span class="ax-count">'+list.length+'</span></div>'
@@ -309,7 +318,7 @@ const oinData=[
 finReg({page:'ord-internal',pre:'oin',title:'Internal Orders',noun:'Internal Order',plural:'internal orders',data:oinData,
   keyOf:function(r){return 'IO-'+finPad(r.key);},name:function(r){return r.bp;},
   hay:function(r){return [r.bp,r.bpType,r.from,r.period].join(' ');},
-  searchPh:'Search order or BP',
+  searchPh:'Search orders',
   tiles:['Pending','Active','Inactive'],
   moves:{'Pending':['Active','Inactive'],'Active':['Inactive'],'Inactive':['Active'],'Deleted':[]},
   labels:{'Active':'Activate','Inactive':'Mark Inactive'},
