@@ -459,7 +459,6 @@ function finBuild(pg){
     '<tr><td colspan="'+cols+'" style="padding:24px;text-align:center;color:var(--gray)">No '+c.plural+' match this filter.</td></tr>');
   return '<div class="lp-page">'
     +dashboardBackHTML()
-    +(c.actions?'<div class="fin-rep-head"><p class="fin-lede">'+c.actions.lede+'</p><div class="fin-acts">'+c.actions.html()+'</div></div>':'')
     +'<div class="exp-top ec-top fin-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
@@ -468,6 +467,7 @@ function finBuild(pg){
     +c.filters.map(function(f){return apCS(p+'-f-'+f.id,f.opts(),s.f[f.id]||'',f.ph);}).join('')
     +clearFiltersBtn([s.q,s.statusF].concat(c.filters.map(function(f){return s.f[f.id]||'';})),'finReset(\''+p+'\')')
     +'<button class="lp-pill-search" onclick="finApply(\''+p+'\')">Search</button>'
+    +(c.actions?c.actions.html():'')
     +'</div></div>'
     +'<div class="listing-stats">'+c.tiles.map(function(st){
       return skStatTile(s.statusF===st,st,live.filter(function(r){return r.status===st;}).length,'finStat(\''+p+'\',\''+st+'\')');
@@ -655,7 +655,7 @@ function finMaskAcct(a){return a?'··'+String(a).slice(-4):'';}
 finReg({page:'fin-bp',pre:'fbp',title:'Business Partners',noun:'Business Partner',plural:'business partners',data:finBpData,
   keyOf:function(r){return 'FBP-'+r.key;},name:function(r){return r.name;},
   hay:function(r){return [r.name,r.cat,r.group,r.branch,r.email,r.phone,r.pan,r.gstin,r.acct].join(' ');},
-  searchPh:'Search name, key, PAN, GSTIN',
+  searchPh:'Search name or PAN',
   tiles:['Pending','Approved','Rejected','Inactive'],
   moves:{'Pending':['Approved','Rejected'],'Approved':['Inactive'],'Rejected':['Pending'],'Inactive':['Approved'],'Deleted':[]},
   labels:{'Approved':'Approve','Rejected':'Reject','Inactive':'Mark Inactive','Pending':'Reopen for Review'},
@@ -837,9 +837,8 @@ function finPlanRun(){
 finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number',plural:'planning numbers',data:finPlanData,
   keyOf:function(r){return (r.side==='Expense'?'DEN-':'DRN-')+finPad(r.key);},name:function(r){return r.user+' · '+r.ledger;},
   hay:function(r){return [r.user,r.ref,r.refType,r.nfType,r.from,r.to,r.vendor,r.category,r.vendorCat,r.sales,r.am,r.board,r.comment].join(' ');},
-  searchPh:'Search number or contract',
-  actions:{lede:'Planning numbers are worked out from live contracts, month by month. Pick a month in the filter, then generate.',
-    html:function(){return '<button class="btn-outline" onclick="finExport(\'fpl\')">Export</button><button class="btn-primary" onclick="finPlanRun()">Generate for Month</button>';}},
+  searchPh:'Search number',
+  actions:{html:function(){return '<button class="btn-outline" onclick="finPlanRun()" title="Work out this month\'s numbers from live contracts">Generate for Month</button><button class="btn-outline" onclick="finExport(\'fpl\')">Export</button>';}},
   csv:{head:['Key','Type','Ref Type','Ref Id','Contract Start Date','Contract End Date','Category','Factoring Finance','Vendor Category','Exc Board Member','Sales Lead',
       'Account Manager','User','Vendor','NF Type','From Bp Name','To Bp Name','Pay Type','Rate Type','Amount','Day Rate','Amount Units','Monthly Rate','Tax','Tax Amount',
       'Total In Local Currency','Currency','Group Currency','Exc Rate','Total In Group Currency','Month','Uk Period','Ind Period','Cal Period','Status','Comment'],
@@ -858,7 +857,6 @@ finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number
   order:function(list){return list.slice().sort(function(a,b){return a.month<b.month?1:a.month>b.month?-1:(a.side<b.side?-1:a.side>b.side?1:b.key-a.key);});},
   filters:[
     {id:'side',ph:'All Numbers',opts:function(){return ['Expense Numbers','Revenue Numbers'];},get:function(r){return r.side+' Numbers';}},
-    {id:'ref',ph:'All Order Types',opts:function(){return FIN_CONTRACTS.map(function(c){return c.refType;}).filter(function(v,i,a){return a.indexOf(v)===i;});},get:function(r){return r.refType;}},
     {id:'month',ph:'All Months',opts:function(){return FIN_MONTHS.map(finMonthLabel);},get:function(r){return finMonthLabel(r.month);}}
   ],
   cols:[
@@ -1019,9 +1017,8 @@ function finProvFT(v){
 finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'provisions',data:finProvData,
   keyOf:function(r){return (r.side==='Expense'?'EXP-':'REV-')+r.key;},name:function(r){return r.bp;},
   hay:function(r){const pl=finPlan(r.planId);return [r.bp,r.invoice,r.email,r.particulars,r.head,r.side,r.nature,r.expFor,r.txnType,finProvNf(r),pl?pl.keyStr:''].join(' ');},
-  searchPh:'Search no., invoice, BP, NF Type',
-  actions:{lede:'Invoices owed to vendors (account payable) and by clients (account receivable). Direct ones are booked against a planning number, indirect ones against a ledger.',
-    html:function(){return '<button class="btn-outline" onclick="finExport(\'fpv\')">Export</button>';}},
+  searchPh:'Search no. or BP',
+  actions:{html:function(){return '<button class="btn-outline" onclick="finExport(\'fpv\')">Export</button>';}},
   csv:{head:['Expense / Revenue No.','Type','From BP Type','From BP Name','To BP Type','To BP Name','Entity Name','NF Type','Order','Period','Voucher Date','Invoice Date',
       'Particulars','Gross Amount','Taxes','Net Amount','Total Amount (Local Currency)','Status','Final Status','Invoice Reference','Email Reference'],
     row:function(r){const ft=finProvFT(r);return [r.keyStr,r.nature+' '+r.side,ft.fromType,ft.from,ft.toType,ft.to,FIN_ENTITY,finProvNf(r),finProvOrder(r),finPer(r.nfDate),r.vchDate,r.invDate,
@@ -1218,9 +1215,8 @@ function finPayOpen(v,self){return Math.round((finProvTotal(v)-finProvPaid(v,tru
 finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Receipt',plural:'payments or receipts',data:finPayData,
   keyOf:function(r){return (r.side==='Expense'?'PAY-':'RCT-')+r.key;},name:finPayParty,
   hay:function(r){return [finPayParty(r),r.ref,r.approval,r.particulars,r.bank,r.raisedBy,r.cat].concat(finPayProvs(r).map(function(v){return v.keyStr+' '+finProvNf(v)+' '+v.invoice;})).join(' ');},
-  searchPh:'Search no., BP, bank ref, NF Type',
-  actions:{lede:'Settle approved provisions. To pay several provisions of one category in one bank transaction, use Multiple Provision Single Payment.',
-    html:function(){return '<button class="btn-outline" onclick="finMultiOpen()">Multiple Provision Single Payment</button>';}},
+  searchPh:'Search no. or BP',
+  actions:{html:function(){return '<button class="btn-outline" onclick="finMultiOpen()" title="Pay several provisions of one category in one bank transaction">Multiple Provision Single Payment</button>';}},
   extra:function(){return finMultiHTML();},
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
   notes:function(r,st){return {Approved:'Matches the bank advice, approved.',Rejected:'Bank transaction ref does not match the bank.',Cancelled:'Returned by the bank.'}[st];},
@@ -1231,7 +1227,6 @@ finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Rec
   lockNote:function(r){return r.status==='Approved'?'Approved - posted and frozen. Cancel it from Logs to reverse it.':r.lines.length>1?'Pays '+r.lines.length+' provisions in one go - reject it and make it again to change it.':r.status+' - not editable.';},
   filters:[
     {id:'kind',ph:'All Types',opts:function(){return ['Direct Expense','Indirect Expense','Direct Revenue','Indirect Revenue'];},get:finPayNature},
-    {id:'bank',ph:'All Banks',opts:function(){return finBanks();},get:function(r){return r.bank;}},
     {id:'month',ph:'All Months',opts:function(){return FIN_MONTHS.map(finMonthLabel);},get:function(r){return finMonthLabel(String(r.date).slice(0,7));}}
   ],
   cols:[
@@ -1834,7 +1829,7 @@ function buildFinReportsHTML(){
   return '<div class="lp-page">'
     +dashboardBackHTML()
     +'<div class="fin-rep-head"><div class="segmented is-compact">'+seg('tb','Trial Balance')+seg('ledger','Ledger')+seg('sales','Sales Register')+seg('purchase','Purchase Register')+'</div>'
-    +'<button class="btn-outline" onclick="finRepExport()">Export CSV</button></div>'
+    +'</div>'
     +'<div class="exp-top ec-top fin-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
@@ -1845,6 +1840,7 @@ function buildFinReportsHTML(){
     +(finRep.view==='sales'||finRep.view==='purchase'?apCS('frp-f-nature',FIN_NATURES,finRep.nature,'All Natures'):'')
     +clearFiltersBtn([finRep.period!=='FY 2026-27'?finRep.period||'all':'',finRep.branch,finRep.view==='sales'||finRep.view==='purchase'?finRep.nature:'',finRep.view==='ledger'&&finRep.group!==FIN_REP_GROUP?finRep.group||'all':''],'finRepReset()')
     +'<button class="lp-pill-search" onclick="finRepApply()">Search</button>'
+    +'<button class="btn-outline" onclick="finRepExport()">Export</button>'
     +'</div></div>'
     +'<div class="listing-stats">'+d.tiles+'</div></div>'
     +'<div class="lp-table-card fin-rep-card" style="margin-top:14px">'

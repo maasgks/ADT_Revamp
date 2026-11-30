@@ -4,8 +4,11 @@
    plan progress bar, the voucher lines editor and the report table. */
 
 /* Filters */
-.lp-page .fin-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:200px}
-.fin-top .lp-filter-bar-row .cs-wrap{width:140px}
+.lp-page .fin-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:auto;flex:1 1 170px;min-width:130px}
+.fin-top .lp-filter-bar-row .cs-wrap{width:auto;flex:1 1 140px;min-width:112px}
+/* Page buttons (Export, Generate for Month...) sit after Search on the same line */
+.fin-top .lp-filter-bar-row{flex-wrap:nowrap}
+.fin-top .lp-filter-bar-row>button{flex-shrink:0;white-space:nowrap}
 
 /* Money reads right-aligned, in tabular figures, never wrapped. */
 .fin-num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -49,9 +52,6 @@ th.fin-num{text-align:right!important}
 .fin-rep .fin-total td{border-top:1.5px solid var(--orange);color:var(--navy)}
 @media (prefers-reduced-motion:reduce){.fin-prog>i{transition:none}}
 
-/* Page actions (Planning Numbers: Export, Generate for Month) */
-.fin-lede{margin:0;font-size:13px;color:var(--gray);line-height:1.45;max-width:640px}
-.fin-acts{display:flex;gap:10px;flex-shrink:0}
 
 /* Forms: section headings as the old forms grouped them, short picks, worked-out figures */
 .ep-form-group.fin-fsec{margin:6px 0 -4px}
