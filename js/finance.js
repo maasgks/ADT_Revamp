@@ -806,13 +806,13 @@ finReg({page:'fin-bp',pre:'fbp',title:'Business Partners',noun:'Business Partner
    out, never typed. While a number is Pending only Amount Units (days
    worked), the exchange rate and the comment can change. */
 const FIN_CONTRACTS=[
-  {ref:'CON-2041',order:'2041',refType:'EOR Contract',user:'Ravi Kumar',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
+  {ref:'ORD-2041',order:'2041',refType:'EOR Contract',user:'Ravi Kumar',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
    start:'2026-04-01',end:'2027-03-31',client:'Acme Robotics India Pvt Ltd',vendor:'Swift Staffing Solutions',payType:'Monthly',rateType:'Fixed',
    cost:300000,bill:360000,nfExp:'Payroll Cost',nfRev:'EOR Fees',factoring:'No',branch:'Hyderabad'},
-  {ref:'CON-2057',order:'2057',refType:'Contractor Contract',user:'Anita Desai',category:'Contractor',vendorCat:'Staffing Vendor',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
+  {ref:'ORD-2057',order:'2057',refType:'Contractor Contract',user:'Anita Desai',category:'Contractor',vendorCat:'Staffing Vendor',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
    start:'2026-07-01',end:'2026-12-31',client:'Brightpath Learning LLP',vendor:'Swift Staffing Solutions',payType:'Daily',rateType:'Day Rate',
    cost:12000,bill:15000,nfExp:'Contractor Fees',nfRev:'Contractor Billing',factoring:'Yes',branch:'Bengaluru'},
-  {ref:'CON-2063',order:'2063',refType:'EOR Contract',user:'Karthik Rao',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Tarak Swain',am:'Meera Iyer',
+  {ref:'ORD-2063',order:'2063',refType:'EOR Contract',user:'Karthik Rao',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Tarak Swain',am:'Meera Iyer',
    start:'2026-10-01',end:'2027-09-30',client:'Helios Retail Pvt Ltd',vendor:'Swift Staffing Solutions',payType:'Monthly',rateType:'Fixed',
    cost:220000,bill:270000,nfExp:'Payroll Cost',nfRev:'EOR Fees',factoring:'No',branch:'Gurugram'}
 ];
@@ -835,13 +835,15 @@ function finPlanCalc(r){
   r.totalGroup=Math.round(r.total*r.excRate*100)/100;
   return r;
 }
+/* Days, weeks or one month worked: what a rate is multiplied by. */
+function finUnits(pt,ym){const d=finWorkDays(ym);return pt==='Daily'?d:pt==='Weekly'?Math.round(d/5*100)/100:1;}
 function finPlanMake(ct,ym,side){
-  const exp=side==='Expense';
+  const exp=side==='Expense',pt=(exp?ct.payTypeExp:ct.payTypeRev)||ct.payType;
   return finPlanCalc({side:side,ref:ct.ref,refType:ct.refType,user:ct.user,category:ct.category,vendorCat:ct.vendorCat,factoring:ct.factoring,
     board:ct.board,sales:ct.sales,am:ct.am,start:ct.start,end:ct.end,vendor:ct.vendor,client:ct.client,
     bp:exp?ct.vendor:ct.client,from:exp?FIN_ENTITY:ct.client,to:exp?ct.vendor:FIN_ENTITY,ledger:exp?ct.nfExp:ct.nfRev,order:ct.order,nfType:finNf(ct.order,ym+'-01'),
-    payType:ct.payType,rateType:ct.rateType,rate:exp?ct.cost:ct.bill,units:ct.payType==='Daily'?finWorkDays(ym):1,
-    tax:'18%',currency:'INR',groupCur:FIN_GROUP_CUR,excRate:finExcFor(ym),month:ym,branch:ct.branch,comment:''});
+    payType:pt,rateType:pt==='Daily'?'Day Rate':pt==='Weekly'?'Week Rate':'Fixed',rate:exp?ct.cost:ct.bill,units:finUnits(pt,ym),
+    tax:(exp?ct.taxExp:ct.taxRev)===false?'0%':'18%',currency:ct.currency||'INR',groupCur:FIN_GROUP_CUR,excRate:ct.excRate||finExcFor(ym),month:ym,branch:ct.branch,comment:''});
 }
 const finPlanData=[];
 (function(){
@@ -901,7 +903,7 @@ finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number
       'Account Manager','User','Vendor','NF Type','From Bp Name','To Bp Name','Pay Type','Rate Type','Amount','Day Rate','Amount Units','Monthly Rate','Tax','Tax Amount',
       'Total In Local Currency','Currency','Group Currency','Exc Rate','Total In Group Currency','Month','Uk Period','Ind Period','Cal Period','Status','Comment'],
     row:function(r){return [r.keyStr,'Direct '+r.side,r.refType,r.ref,r.start,r.end,r.category,r.side==='Revenue'?r.factoring:'',r.vendorCat,r.board,r.sales,r.am,r.user,r.vendor,r.nfType,
-      r.from,r.to,r.payType,r.rateType,r.amount.toFixed(2),r.payType==='Daily'?r.rate.toFixed(2):'',r.units,(r.payType==='Daily'?r.amount:r.rate).toFixed(2),r.tax,r.taxAmt.toFixed(2),
+      r.from,r.to,r.payType,r.rateType,r.amount.toFixed(2),r.payType!=='Monthly'?r.rate.toFixed(2):'',r.units,(r.payType!=='Monthly'?r.amount:r.rate).toFixed(2),r.tax,r.taxAmt.toFixed(2),
       r.total.toFixed(2),r.currency,r.groupCur,r.excRate,r.totalGroup.toFixed(2),finMonthLabel(r.month),finFyPeriod(r.month),finFyPeriod(r.month),finCalPeriod(r.month),r.status,r.comment];}},
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
   notes:function(r,st){return {Approved:'Rates checked against the contract, approved.',Rejected:'Contract rates under review.',Cancelled:'Contract ended early.'}[st];},
@@ -921,7 +923,7 @@ finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number
     {h:'Planning Number',td:function(r){return finMain(r.user,r.keyStr+' · '+sbEsc(r.nfType),true);}},
     {h:'Reference',td:function(r){return finPlain(sbEsc(r.refType),sbEsc(r.ref));}},
     {h:'From → To BP',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.from)+'</div><div class="lp-c-sub">to '+sbEsc(r.to)+'</div>';}},
-    {h:'Month',td:function(r){return finPlain(finMonthLabel(r.month),r.payType==='Daily'?r.units+' days × '+finAmt(r.rate):'Monthly, fixed');}},
+    {h:'Month',td:function(r){return finPlain(finMonthLabel(r.month),r.payType!=='Monthly'?r.units+(r.payType==='Daily'?' days':' weeks')+' × '+finAmt(r.rate):'Monthly, fixed');}},
     {h:'Total',num:true,td:function(r){return finPlain(finAmt(r.total),finGbp(r.totalGroup));}},
     {h:'Provisioned',td:finPlanBar}
   ],
@@ -950,9 +952,9 @@ finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number
     const sec=function(t,body){return '<div class="lp-sb-view-header fin-gap"><span class="lp-sb-section-title">'+t+'</span></div><div class="lp-sb-detail-grid">'+body+'</div>';};
     return sec('Rate and Amount',
         axField(SK_ICO.layers,'Pay Type',r.payType)+axField(SK_ICO.layers,'Rate Type',r.rateType)
-        +axField(AX_ICO.fCash,'Day Rate',r.payType==='Daily'?finAmt(r.rate):'—')
-        +axField(AX_ICO.fHash,'Amount Units',r.units+(r.payType==='Daily'?' days':' month'))
-        +axField(AX_ICO.fCash,'Monthly Rate',finAmt(r.payType==='Daily'?r.amount:r.rate))
+        +axField(AX_ICO.fCash,'Day Rate',r.payType!=='Monthly'?finAmt(r.rate)+' <span class="ax-sub">per '+(r.payType==='Daily'?'day':'week')+'</span>':'—')
+        +axField(AX_ICO.fHash,'Amount Units',r.units+(r.payType==='Daily'?' days':r.payType==='Weekly'?' weeks':' month'))
+        +axField(AX_ICO.fCash,'Monthly Rate',finAmt(r.payType!=='Monthly'?r.amount:r.rate))
         +axField(AX_ICO.fCash,'Amount',finAmt(r.amount))
         +axField(AX_ICO.fCash,'Tax',r.tax)
         +axField(AX_ICO.fCash,'Tax Amount',finAmt(r.taxAmt))
@@ -974,22 +976,22 @@ finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number
   }}],
   /* Only these change, and only while Pending; everything else comes from the contract. */
   form:[
-    {k:'units',label:'Amount Units',kind:'text',req:true,ph:'Days worked',show:function(d){return d.payType==='Daily';},hint:function(){return 'Monthly contract, always 1';},
-      note:function(d){return d.payType==='Daily'?'Days worked in the month.':'';}},
+    {k:'units',label:'Amount Units',kind:'text',req:true,ph:'Days worked',show:function(d){return d.payType!=='Monthly';},hint:function(){return 'Monthly contract, always 1';},
+      note:function(d){return d.payType==='Daily'?'Days worked in the month.':d.payType==='Weekly'?'Weeks worked in the month.':'';}},
     {k:'excRate',label:'Exc Rate',kind:'text',req:true,ph:'INR to GBP',note:function(){return 'One rupee in pounds, at month end.';}},
     {k:'comment',label:'Comment',kind:'area',full:true,ph:'Why the figures changed'}
   ],
   check:function(d,self){
     const u=parseFloat(d.units),x=parseFloat(d.excRate);
-    if(self.payType==='Daily'&&!(u>0&&u<=31))return ['Amount Units must be between 1 and 31','Days worked in '+finMonthLabel(self.month)+'.'];
+    if(self.payType!=='Monthly'&&!(u>0&&u<=31))return ['Amount Units must be between 1 and 31','Days worked in '+finMonthLabel(self.month)+'.'];
     if(!(x>0))return ['Exc Rate must be more than zero'];
-    if(self.payType==='Daily'){const used=finPlanUsed(self);if(self.rate*u<used-0.005)return ['That is below what is provisioned',finAmt(used)+' is already booked against it.'];}
+    if(self.payType!=='Monthly'){const used=finPlanUsed(self);if(self.rate*u<used-0.005)return ['That is below what is provisioned',finAmt(used)+' is already booked against it.'];}
     return null;
   },
   blank:function(){return {payType:'',units:'',excRate:'',comment:''};},
   draftOf:function(r){return {payType:r.payType,units:String(r.units),excRate:String(r.excRate),comment:r.comment};},
   make:function(d,self){
-    return finPlanCalc({rate:self.rate,tax:self.tax,units:self.payType==='Daily'?parseFloat(d.units):1,excRate:parseFloat(d.excRate),comment:d.comment});
+    return finPlanCalc({rate:self.rate,tax:self.tax,units:self.payType!=='Monthly'?parseFloat(d.units):1,excRate:parseFloat(d.excRate),comment:d.comment});
   },
   addSub:''
 });
@@ -1011,19 +1013,19 @@ function fpvSeed(id,key,side,nature,plan,bp,head,invoice,date,amount,taxable,sta
     branch:(finBp(bp)||{}).branch||'',status:status,createdBy:by,createdAt:finStamp(date,'12:00:00 PM')};
 }
 const finProvData=[
-  fpvSeed(13,4005,'Revenue','Direct',['CON-2063','2026-10'],'Helios Retail Pvt Ltd','EOR Fees','ODH/26-27/0425','2026-10-31',null,true,'Approved','Meera Iyer','EOR fees, Karthik Rao, October'),
+  fpvSeed(13,4005,'Revenue','Direct',['ORD-2063','2026-10'],'Helios Retail Pvt Ltd','EOR Fees','ODH/26-27/0425','2026-10-31',null,true,'Approved','Meera Iyer','EOR fees, Karthik Rao, October'),
   fpvSeed(12,4004,'Revenue','Indirect',null,'Helios Retail Pvt Ltd','Consulting Income','ODH/26-27/0390','2026-09-15',40000,true,'Approved','Meera Iyer','Store rollout consulting'),
-  fpvSeed(11,4003,'Revenue','Direct',['CON-2057','2026-10'],'Brightpath Learning LLP','Contractor Billing','ODH/26-27/0421','2026-10-31',null,true,'Approved','Meera Iyer','Contractor billing, Anita Desai, October'),
-  fpvSeed(10,4002,'Revenue','Direct',['CON-2041','2026-11'],'Acme Robotics India Pvt Ltd','EOR Fees','ODH/26-27/0466','2026-11-30',null,true,'Pending','Tarak Swain','EOR fees, Ravi Kumar, November'),
-  fpvSeed(9,4001,'Revenue','Direct',['CON-2041','2026-10'],'Acme Robotics India Pvt Ltd','EOR Fees','ODH/26-27/0418','2026-10-31',null,true,'Approved','Tarak Swain','EOR fees, Ravi Kumar, October'),
+  fpvSeed(11,4003,'Revenue','Direct',['ORD-2057','2026-10'],'Brightpath Learning LLP','Contractor Billing','ODH/26-27/0421','2026-10-31',null,true,'Approved','Meera Iyer','Contractor billing, Anita Desai, October'),
+  fpvSeed(10,4002,'Revenue','Direct',['ORD-2041','2026-11'],'Acme Robotics India Pvt Ltd','EOR Fees','ODH/26-27/0466','2026-11-30',null,true,'Pending','Tarak Swain','EOR fees, Ravi Kumar, November'),
+  fpvSeed(9,4001,'Revenue','Direct',['ORD-2041','2026-10'],'Acme Robotics India Pvt Ltd','EOR Fees','ODH/26-27/0418','2026-10-31',null,true,'Approved','Tarak Swain','EOR fees, Ravi Kumar, October'),
   fpvSeed(8,3008,'Expense','Indirect',null,'Tarak Swain','Travel','EXP-TS-0911','2026-09-11',12500,false,'Rejected','Tarak Swain','Client visit, Pune'),
   fpvSeed(7,3007,'Expense','Indirect',null,'Regus Workspaces','Office Rent','RW/HYD/1126','2026-11-01',85000,true,'Approved','Tarak Swain','Office rent, Hyderabad, November'),
   fpvSeed(6,3006,'Expense','Indirect',null,'Regus Workspaces','Office Rent','RW/HYD/1026','2026-10-01',85000,true,'Approved','Tarak Swain','Office rent, Hyderabad, October'),
   fpvSeed(5,3005,'Expense','Indirect',null,'Nimbus Cloud Services Pvt Ltd','Cloud Hosting','NCS-INV-8012','2026-10-31',50000,true,'Approved','Meera Iyer','Cloud hosting, October'),
   fpvSeed(4,3004,'Expense','Indirect',null,'Nimbus Cloud Services Pvt Ltd','Cloud Hosting','NCS-INV-7781','2026-09-30',50000,true,'Approved','Meera Iyer','Cloud hosting, September'),
-  fpvSeed(3,3003,'Expense','Direct',['CON-2057','2026-10'],'Swift Staffing Solutions','Contractor Fees','SSS/26/1190','2026-10-31',null,true,'Approved','Tarak Swain','Contractor fees, Anita Desai, October'),
-  fpvSeed(2,3002,'Expense','Direct',['CON-2041','2026-11'],'Swift Staffing Solutions','Payroll Cost','SSS/26/1251','2026-11-28',null,true,'Pending','Tarak Swain','Payroll, Ravi Kumar, November'),
-  fpvSeed(1,3001,'Expense','Direct',['CON-2041','2026-10'],'Swift Staffing Solutions','Payroll Cost','SSS/26/1184','2026-10-31',null,true,'Approved','Tarak Swain','Payroll, Ravi Kumar, October')
+  fpvSeed(3,3003,'Expense','Direct',['ORD-2057','2026-10'],'Swift Staffing Solutions','Contractor Fees','SSS/26/1190','2026-10-31',null,true,'Approved','Tarak Swain','Contractor fees, Anita Desai, October'),
+  fpvSeed(2,3002,'Expense','Direct',['ORD-2041','2026-11'],'Swift Staffing Solutions','Payroll Cost','SSS/26/1251','2026-11-28',null,true,'Pending','Tarak Swain','Payroll, Ravi Kumar, November'),
+  fpvSeed(1,3001,'Expense','Direct',['ORD-2041','2026-10'],'Swift Staffing Solutions','Payroll Cost','SSS/26/1184','2026-10-31',null,true,'Approved','Tarak Swain','Payroll, Ravi Kumar, October')
 ];
 function finProvTax(v){return Math.round(v.amount*finGstPct(v.gst))/100;}
 function finProvTotal(v){return v.amount+finProvTax(v);}
