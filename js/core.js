@@ -149,6 +149,13 @@ const sidebarItems=[
     {id:'crm-vrm',label:'VRM Deals',color:'green',icon:sbIco.award},
     {id:'crm-questions',label:'Deal Questions',color:'green',icon:sbIco.chatLines}
   ]},
+  // Old OpenDhi Documentation (js/knowledge.js): rules and the training library.
+  {dropdown:'Documentation',color:'green',icon:sbIco.folderDoc,children:[
+    {id:'doc-rules-lg',label:'Lead Generation Rules',color:'green',icon:sbIco.fileText},
+    {id:'doc-rules-dl',label:'Delivery Rules',color:'green',icon:sbIco.fileCheck},
+    {id:'doc-train-v',label:'Training Videos',color:'green',icon:sbIco.laptop},
+    {id:'doc-train-d',label:'Training Documents',color:'green',icon:sbIco.folderDoc}
+  ]},
   // Old OpenDhi Orders (js/orders.js) and its Vendor / Sales / ADT Documents (js/documents.js).
   {dropdown:'Orders',color:'green',icon:sbIco.receipt,children:[
     {id:'ord-orders',label:'Orders',color:'green',icon:sbIco.receipt},

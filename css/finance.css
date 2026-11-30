@@ -104,3 +104,11 @@ th.fin-num{text-align:right!important}
 .qn-choices{display:flex;flex-wrap:wrap;gap:8px 18px;padding:6px 0}
 .qn-opt{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--navy);cursor:pointer}
 .qn-opt input{accent-color:var(--navy);width:15px;height:15px}
+
+/* Documentation (js/knowledge.js): a rule reads as text; training media sits above the details */
+.kb-body{font-size:13.5px;line-height:1.7;color:var(--navy);background:#fff;border:1px solid var(--border);border-radius:var(--r-control);padding:14px 18px;margin-bottom:12px}
+.kb-body p{margin:0 0 8px}.kb-body p:last-child{margin-bottom:0}
+.kb-ol{margin:0 0 8px;padding-left:20px}.kb-ol li{margin-bottom:4px}
+.kb-read{margin:0 0 14px}
+.kb-video{width:100%;max-height:320px;border-radius:var(--r-control);background:#0f172a;margin-bottom:12px}
+.kb-media{display:flex;flex-direction:column;gap:4px;border:1px dashed var(--border);border-radius:var(--r-control);padding:16px 18px;margin-bottom:12px;font-size:13.5px;color:var(--navy)}
