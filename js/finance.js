@@ -467,6 +467,8 @@ function finSubmitAdd(p){
 /* ── Listing ───────────────────────────────────────────────────────────── */
 function finBuild(pg){
   const c=FIN_BY_PAGE[pg];if(c.enter)c.enter(pg);
+  /* A listing can stand behind a gate (Calls: connect JustCall first), and put a block above its filters. */
+  if(c.gate){const g=c.gate(pg);if(g)return g;}
   const p=c.pre,s=c.st,live=finListed(p),shown=finRows(p),selRow=s.sel==null?null:finRowOf(p,s.sel);
   if(s.sel&&!shown.some(function(r){return r.id===selRow;}))s.sel=null;
   const cols=c.cols.length+3;
@@ -481,6 +483,7 @@ function finBuild(pg){
     '<tr><td colspan="'+cols+'" style="padding:24px;text-align:center;color:var(--gray)">No '+c.plural+' match this filter.</td></tr>');
   return '<div class="lp-page">'
     +dashboardBackHTML()
+    +(c.head?c.head():'')
     +'<div class="exp-top ec-top fin-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
