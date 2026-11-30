@@ -193,7 +193,9 @@ const sidebarItems=[
   ]},
   {dropdown:'Admin Access',color:'slate',icon:sbIco.lock,children:[
     {id:'asset-allocation',label:'Assets',color:'slate',icon:sbIco.laptop},
-    {id:'it-access',label:'IT Accesses',color:'slate',icon:sbIco.key}
+    {id:'it-access',label:'IT Accesses',color:'slate',icon:sbIco.key},
+    // Old Custom › Assets › Add Asset Type (js/custom-setup.js).
+    {id:'cs-asset-types',label:'Asset Types',color:'slate',icon:sbIco.tag}
   ]},
   // Who can do what: workspaces hold teams, a team applies a template
   // (js/rbac-workspaces.js, js/rbac-templates.js).
@@ -209,6 +211,46 @@ const sidebarItems=[
     {id:'email-templates',label:'Email Templates',color:'slate',icon:sbIco.mail},
     // Categories and their sub categories are one tree listing.
     {id:'event-categories',label:'Categories',color:'slate',icon:sbIco.tag}
+  ]},
+
+  // The old Custom menu (minus its HR submenu): the masters other pages pick
+  // from, each old Add + All pair one listing (js/custom-setup.js).
+  {section:'Setup'},
+  {dropdown:'Organisation',color:'slate',icon:sbIco.building,children:[
+    {id:'cs-entities',label:'Entities',color:'slate',icon:sbIco.building},
+    {id:'cs-branches',label:'Branches',color:'slate',icon:sbIco.store},
+    {id:'cs-departments',label:'Departments',color:'slate',icon:sbIco.layers},
+    {id:'cs-designations',label:'Designations',color:'slate',icon:sbIco.userCheck},
+    {id:'cs-holiday-types',label:'Holiday Types',color:'slate',icon:sbIco.calStar},
+    {id:'cs-leave-types',label:'Leave Types',color:'slate',icon:sbIco.calendar}
+  ]},
+  {dropdown:'Sales Setup',color:'slate',icon:sbIco.bolt,children:[
+    {id:'cs-sales-processes',label:'Sales Processes',color:'slate',icon:sbIco.listTree},
+    {id:'cs-service-groups',label:'Service Groups',color:'slate',icon:sbIco.layers},
+    {id:'cs-sectors',label:'Sectors',color:'slate',icon:sbIco.store},
+    {id:'cs-deal-tags',label:'Deal Tags',color:'slate',icon:sbIco.tag},
+    {id:'cs-assignments',label:'Assignments',color:'slate',icon:sbIco.users},
+    {id:'cs-positions',label:'Positions',color:'slate',icon:sbIco.user}
+  ]},
+  {dropdown:'Finance Setup',color:'slate',icon:sbIco.wallet,children:[
+    {id:'cs-exp-rev-for',label:'Exp./Rev. For',color:'slate',icon:sbIco.receipt},
+    {id:'cs-nf-types',label:'NF Types',color:'slate',icon:sbIco.sliders},
+    {id:'cs-acc-principles',label:'Account Principles',color:'slate',icon:sbIco.fileCheck},
+    {id:'cs-bp-direct',label:'BP Direct/Indirect',color:'slate',icon:sbIco.store},
+    {id:'cs-bp-fiscal',label:'BP Fiscal Periods',color:'slate',icon:sbIco.calendar},
+    {id:'cs-fiscal-calendar',label:'Fiscal Calendar',color:'slate',icon:sbIco.calStar},
+    {id:'cs-header-numbers',label:'Header Numbers',color:'slate',icon:sbIco.fileText},
+    {id:'cs-item-numbers',label:'Item Numbers',color:'slate',icon:sbIco.listTree},
+    {id:'cs-fin-workflow',label:'Finance Workflow',color:'slate',icon:sbIco.gauge}
+  ]},
+  {dropdown:'Currencies',color:'slate',icon:sbIco.dollar,children:[
+    {id:'cs-group-currencies',label:'Group Currencies',color:'slate',icon:sbIco.dollar},
+    {id:'cs-entity-currencies',label:'Entity Currencies',color:'slate',icon:sbIco.card},
+    {id:'cs-fx-rates',label:'Exchange Rates',color:'slate',icon:sbIco.sliders}
+  ]},
+  {dropdown:'Website',color:'slate',icon:sbIco.chatLines,children:[
+    {id:'cs-faqs',label:'FAQs',color:'slate',icon:sbIco.chatLines},
+    {id:'cs-testimonials',label:'Testimonials',color:'slate',icon:sbIco.laptop}
   ]},
 
   {section:'Support'},

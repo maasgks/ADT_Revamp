@@ -2291,7 +2291,7 @@
 <script src="js/contract-types.js?v=20261106f"></script>
 <!-- Ding toasts (MIT). Loads before core.js, whose showToast() drives it. -->
 <script src="vendor/ding/ding.js?v=0.0.7"></script>
-<script src="js/core.js?v=20261130k"></script>
+<script src="js/core.js?v=20261130l"></script>
 <script src="js/logs-view.js?v=20261127e"></script>
 <script src="js/form-page.js?v=20261106f"></script>
 <script src="js/workflow-plan.js?v=20261106f"></script>
@@ -2389,7 +2389,9 @@
 <script src="js/knowledge.js?v=20261130a"></script>
 <!-- Calls (JustCall): after crm.js (client contacts) and vendors.js. -->
 <script src="js/calls.js?v=20261130b"></script>
-<script src="js/renderer.js?v=20261130c"></script>
+<!-- Setup (old Custom menu): after every module whose option lists its masters feed. -->
+<script src="js/custom-setup.js?v=20261130a"></script>
+<script src="js/renderer.js?v=20261130d"></script>
 <!-- After renderer.js: it enhances what the renderer paints, and needs the
      page data arrays and open*Sidebar handlers to already exist. -->
 <script src="js/quick-actions.js?v=20261106f"></script>
