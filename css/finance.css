@@ -43,12 +43,7 @@ th.fin-num{text-align:right!important}
 .fin-diff{margin-top:4px;font-size:12px;color:var(--st-ok-fg)}
 .fin-diff.is-off{color:var(--st-bad-fg)}
 
-/* Reports */
-.fin-rep-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.listing-stat.fin-static{cursor:default}
-.listing-stat.fin-static:hover{background:inherit}
-.fin-rep-card{overflow-x:auto}
-.fin-rep .fin-grp td{background:#f8fafc;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#64748b;padding-top:10px;padding-bottom:10px}
+/* Reports: totals sit in the table footer */
 .fin-rep .fin-total td{border-top:1.5px solid var(--orange);color:var(--navy)}
 @media (prefers-reduced-motion:reduce){.fin-prog>i{transition:none}}
 
@@ -61,10 +56,7 @@ th.fin-num{text-align:right!important}
 .ep-form-input.fin-calc{display:flex;align-items:center;gap:8px;background:#f8fafc;color:var(--navy);font-variant-numeric:tabular-nums;cursor:default}
 
 
-/* Ledger report */
-.fin-rep .fin-foot-l{text-align:right;color:var(--gray)}
 .fin-rep .fin-total+.fin-total td{border-top:1px solid var(--border)}
-.fin-part{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Multiple Provision Single Payment: the pick list */
 .fin-pick th:first-child,.fin-pick td:first-child{width:28px;padding-right:0}
@@ -80,3 +72,5 @@ th.fin-num{text-align:right!important}
 .fin-kid-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
 .fin-kids .fin-kid-row{cursor:pointer}
 .fin-kids .fin-kid-row:hover td{background:#f8fafc}
+.fin-rep tfoot td{background:#fff;font-size:13px}
+.fin-rep tfoot .fin-foot-note{color:var(--gray);font-size:12px;white-space:nowrap}

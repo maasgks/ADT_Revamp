@@ -1775,22 +1775,38 @@ function finBalance(ledger){
 }
 
 /* ══ REPORTS ════════════════════════════════════════════════════════════════
-   Old Trial Balance, Ledgers, Sales Report and Purchase Report: one page,
-   picked by the segmented switch. All three read finPostings / approved provisions,
-   so they always agree with the listings. */
-const FIN_PERIODS={'Today':[finToday(),finToday()],'FY 2026-27':['2026-04-01','2027-03-31'],'This Quarter':['2026-10-01','2026-12-31'],'This Month':['2026-11-01','2026-11-30']};
+   Old Finance Analytical Data (Trial Balance, Sales Report, Purchase Report)
+   and the old Ledgers page: ONE standard listing. The Report dropdown is the
+   first filter after search; the count tiles filter the rows; the table is
+   the standard .lp-table (S. No, paginated, Action), totals in its footer; a
+   row opens the standard right panel (read-only - reports are worked out,
+   never edited). Every figure comes from finPostings / approved provisions,
+   so the reports always agree with the listings. */
+const FIN_PERIODS={'Today':[finToday(),finToday()],'This Month':['2026-11-01','2026-11-30'],'This Quarter':['2026-10-01','2026-12-31'],'FY 2026-27':['2026-04-01','2027-03-31']};
+const FIN_REPORTS={tb:'Trial Balance',ledger:'Ledger',sales:'Sales Report',purchase:'Purchase Report'};
 const FIN_REP_GROUP='Sundry Creditors';
-const finRep={view:'tb',period:'FY 2026-27',branch:'',nature:'',group:FIN_REP_GROUP};
+const finRep={view:'tb',period:'FY 2026-27',branch:'',nature:'',group:FIN_REP_GROUP,q:'',tile:'',sel:null,tab:'basic-details'};
 function finInPeriod(iso){const p=FIN_PERIODS[finRep.period];return !p||(iso>=p[0]&&iso<=p[1]);}
-function finRepView(v){finRep.view=v;renderADTPage();}
 function finRepApply(){
-  finRep.period=getCSValue('frp-f-period')||'';finRep.branch=getCSValue('frp-f-branch')||'';
+  const v=getCSValue('frp-f-view'),view=Object.keys(FIN_REPORTS).find(function(k){return FIN_REPORTS[k]===v;})||finRep.view;
+  if(view!==finRep.view){finRep.tile='';finRep.sel=null;}
+  finRep.view=view;
+  finRep.q=lpSearchValue('frp-f-q');
+  finRep.period=getCSValue('frp-f-period')||'';
+  if(document.getElementById('csw-frp-f-branch'))finRep.branch=getCSValue('frp-f-branch')||'';
   if(document.getElementById('csw-frp-f-nature'))finRep.nature=getCSValue('frp-f-nature')||'';
   if(document.getElementById('csw-frp-f-group'))finRep.group=getCSValue('frp-f-group')||'';
-  renderADTPage();
+  finRep.sel=null;renderADTPage();
 }
-function finRepReset(){finRep.period='FY 2026-27';finRep.branch='';finRep.nature='';finRep.group=FIN_REP_GROUP;renderADTPage();}
-/* Trial balance: one row per ledger with a balance, grouped. */
+/* Picking a report switches at once; the other filters wait for Search. */
+function finRepPick(){finRepApply();}
+function finRepReset(){Object.assign(finRep,{period:'FY 2026-27',branch:'',nature:'',group:FIN_REP_GROUP,q:'',tile:'',sel:null});renderADTPage();}
+function finRepTileClick(t){finRep.tile=finRep.tile===t?'':t;finRep.sel=null;renderADTPage();}
+function finRepOpen(k){finRep.sel=k;finRep.tab='basic-details';renderADTPage();}
+function finRepClose(){finRep.sel=null;renderADTPage();}
+function finRepNav(t){finRep.tab=t;renderADTPage();}
+function finRepGo(p,id,tab){finGo(p,id,tab);}
+/* Trial balance: one row per ledger with a balance. */
 function finTrialRows(){
   const by={};
   finPostings().forEach(function(x){
@@ -1798,112 +1814,192 @@ function finTrialRows(){
     const k=x.ledger;by[k]=by[k]||{ledger:k,group:x.group,dr:0,cr:0};
     by[k].dr+=x.dr;by[k].cr+=x.cr;
   });
-  return Object.keys(by).map(function(k){const r=by[k],n=r.dr-r.cr;return {ledger:r.ledger,group:r.group,dr:n>0?n:0,cr:n<0?-n:0};})
+  const order=finGroupNames();
+  return Object.keys(by).map(function(k){const r=by[k],n=r.dr-r.cr;return {k:r.ledger,ledger:r.ledger,group:r.group,dr:n>0?n:0,cr:n<0?-n:0};})
     .filter(function(r){return r.dr>0.005||r.cr>0.005;})
-    .sort(function(a,b){const order=finGroupNames();return order.indexOf(a.group)-order.indexOf(b.group)||a.ledger.localeCompare(b.ledger);});
+    .sort(function(a,b){return order.indexOf(a.group)-order.indexOf(b.group)||a.ledger.localeCompare(b.ledger);});
 }
 function finRegisterRows(side){
   return finProvData.filter(function(v){
-    return v.side===side&&v.status==='Approved'&&finInPeriod(v.invDate)&&(!finRep.branch||v.branch===finRep.branch)&&(!finRep.nature||v.nature===finRep.nature);
+    return v.side===side&&v.status==='Approved'&&finInPeriod(v.invDate)&&(!finRep.nature||v.nature===finRep.nature);
   }).sort(function(a,b){return a.invDate<b.invDate?1:-1;});
 }
-function finRepTile(label,val,tone){
-  return '<div class="listing-stat fin-static"><div class="listing-stat-count"'+(tone?' style="color:var(--st-'+tone+'-fg)"':'')+'>'+val+'</div><div class="listing-stat-label">'+label+'</div></div>';
-}
-/* Old Ledgers: every posting to the ledgers of one group in the period, with
-   the balance brought in, the period's totals and the balance carried out. */
-function finLedgerView(){
-  const g=finRep.group,per=FIN_PERIODS[finRep.period];
-  const all=finPostings().filter(function(x){return (!g||x.group===g)&&(!finRep.branch||x.branch===finRep.branch);});
-  const open=all.filter(function(x){return per&&x.date<per[0];}).reduce(function(t,x){return t+x.dr-x.cr;},0);
-  const rows=all.filter(function(x){return finInPeriod(x.date);}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
-  const td=rows.reduce(function(t,x){return t+x.dr;},0),tc=rows.reduce(function(t,x){return t+x.cr;},0),close=open+td-tc;
-  const side=function(n){return n>0.005?['<td class="fin-num">'+finAmt(n)+'</td>','<td></td>']:n<-0.005?['<td></td>','<td class="fin-num">'+finAmt(-n)+'</td>']:['<td class="fin-num">'+finAmt(0)+'</td>','<td></td>'];};
-  const foot=function(label,cells){return '<tr class="fin-total"><td colspan="5" class="fin-foot-l">'+label+'</td>'+cells.join('')+'</tr>';};
-  let html=rows.map(function(x){
-    const b=finBp(x.ledger);
-    return '<tr><td>'+axDate(x.date)+'</td><td>'+x.kind+'</td><td>'+(b?'<a class="rb-link" onclick="finGo(\'fbp\','+b.id+',\'ledger\')">'+sbEsc(x.ledger)+'</a>':sbEsc(x.ledger))+'</td>'
-      +'<td><div class="ax-c-trunc fin-part" title="'+attrSafe(x.narr)+'">'+sbEsc(x.narr)+'</div></td><td>'+x.link+'</td>'
-      +'<td class="fin-num">'+(x.dr?finAmt(x.dr):'')+'</td><td class="fin-num">'+(x.cr?finAmt(x.cr):'')+'</td></tr>';
-  }).join('');
-  html=(html||'<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">Nothing posted to '+(g?sbEsc(g):'any group')+' in this period.</td></tr>')
-    +foot('Opening Balance',side(open))
-    +foot('Current Total',['<td class="fin-num">'+finAmt(td)+'</td>','<td class="fin-num">'+finAmt(tc)+'</td>'])
-    +foot('Closing Balance',side(close));
-  const csv=rows.map(function(x){return [x.date,x.kind,x.ledger,x.narr,x.ref,x.dr.toFixed(2),x.cr.toFixed(2)];})
-    .concat([['','','','Opening Balance','',open>0?open.toFixed(2):'',open<0?(-open).toFixed(2):''],['','','','Current Total','',td.toFixed(2),tc.toFixed(2)],
-      ['','','','Closing Balance','',close>0?close.toFixed(2):'',close<0?(-close).toFixed(2):'']]);
-  return {head:['Date','Revenue / Expense','Name','Particulars','Reference ID','Debit','Credit'],num:[5,6],rows:html,csv:csv,file:'ledger-'+(g||'all-groups').replace(/[^a-z0-9]+/gi,'-').toLowerCase(),
-    tiles:finRepTile('Opening',finDrCr(open))+finRepTile('Debits',finAmt(td))+finRepTile('Credits',finAmt(tc))+finRepTile('Closing',finDrCr(close)),empty:''};
-}
-function finRepData(){
-  if(finRep.view==='ledger')return finLedgerView();
-  if(finRep.view==='tb'){
-    const rows=finTrialRows(),td=rows.reduce(function(t,r){return t+r.dr;},0),tc=rows.reduce(function(t,r){return t+r.cr;},0);
-    const head=['Group','Ledger','Debit','Credit'];
-    const csv=rows.map(function(r){return [r.group,r.ledger,r.dr.toFixed(2),r.cr.toFixed(2)];}).concat([['Total','',td.toFixed(2),tc.toFixed(2)]]);
-    let html='',grp=null;
-    rows.forEach(function(r){
-      if(r.group!==grp){grp=r.group;html+='<tr class="fin-grp"><td colspan="4">'+sbEsc(grp)+'</td></tr>';}
-      const b=finBp(r.ledger);
-      html+='<tr><td></td><td>'+(b?'<a class="rb-link" onclick="finGo(\'fbp\','+b.id+',\'ledger\')">'+sbEsc(r.ledger)+'</a>':sbEsc(r.ledger))+'</td>'
-        +'<td class="fin-num">'+(r.dr?finAmt(r.dr):'')+'</td><td class="fin-num">'+(r.cr?finAmt(r.cr):'')+'</td></tr>';
-    });
-    html+='<tr class="fin-total"><td>Total</td><td></td><td class="fin-num">'+finAmt(td)+'</td><td class="fin-num">'+finAmt(tc)+'</td></tr>';
-    const diff=Math.abs(td-tc);
-    return {head:head,num:[2,3],rows:rows.length?html:'',csv:csv,file:'trial-balance',
-      tiles:finRepTile('Total Debit',finAmt(td))+finRepTile('Total Credit',finAmt(tc))+finRepTile(diff<0.005?'Balanced':'Difference',diff<0.005?'✓':finAmt(diff),diff<0.005?'ok':'bad'),
+function finRepLedgerName(name){const b=finBp(name);return b?b.keyStr:'System ledger';}
+const FIN_RN='<div class="lp-c-plain is-none">—</div>';
+function finRepAmt(n){return n?finPlain(finAmt(n)):FIN_RN;}
+/* Each report: its rows, columns, tiles, footer, export and panel. */
+function finRepDef(){
+  const v=finRep.view;
+  if(v==='tb'){
+    const rows=finTrialRows();
+    return {rows:rows,hay:function(r){return r.ledger+' '+r.group;},noun:'ledgers',
+      tiles:[['Debit Balances',function(r){return r.dr>0;}],['Credit Balances',function(r){return r.cr>0;}]],
+      cols:[
+        {h:'Ledger',td:function(r){return finMain(r.ledger,finRepLedgerName(r.ledger),true);}},
+        {h:'Group',td:function(r){const g=finGroup(r.group);return finPlain(sbEsc(r.group),g&&g.parent?sbEsc(g.parent):'');}},
+        {h:'Debit',num:true,td:function(r){return finRepAmt(r.dr);}},
+        {h:'Credit',num:true,td:function(r){return finRepAmt(r.cr);}}],
+      foot:function(){const td=rows.reduce(function(t,r){return t+r.dr;},0),tc=rows.reduce(function(t,r){return t+r.cr;},0),d=Math.abs(td-tc);
+        return [['Total',2,[finAmt(td),finAmt(tc)],d<0.005?'Balanced':'Out by '+finAmt(d)]];},
+      csv:{head:['Ledger','Group','Debit','Credit'],row:function(r){return [r.ledger,r.group,r.dr.toFixed(2),r.cr.toFixed(2)];}},
       empty:'Nothing has posted in this period.'};
   }
-  const side=finRep.view==='sales'?'Revenue':'Expense',rows=finRegisterRows(side);
-  const sum=function(f){return rows.reduce(function(t,v){return t+f(v);},0);};
-  const tot=sum(finProvTotal),paid=sum(function(v){return finProvPaid(v);}),out=sum(finProvOut);
-  const late=sum(function(v){return finProvDue(v)<finToday()?finProvOut(v):0;});
-  const head=['Date','Invoice',side==='Revenue'?'Customer':'Vendor','Type','Taxable','GST','Total',side==='Revenue'?'Received':'Paid','Outstanding'];
-  const html=rows.map(function(v){
-    const o=finProvOut(v),lateRow=o>0.005&&finProvDue(v)<finToday();
-    return '<tr><td>'+axDate(v.invDate)+'</td><td>'+finLink('fpv',v)+'<div class="lp-c-sub">'+sbEsc(v.invoice)+'</div></td><td>'+sbEsc(v.bp)+'</td><td>'+v.nature+'</td>'
-      +'<td class="fin-num">'+finAmt(v.amount)+'</td><td class="fin-num">'+finAmt(finProvTax(v))+'</td><td class="fin-num">'+finAmt(finProvTotal(v))+'</td>'
-      +'<td class="fin-num">'+finAmt(finProvPaid(v))+'</td><td class="fin-num'+(lateRow?' fin-late':'')+'">'+(o>0.005?finAmt(o):'Settled')+'</td></tr>';
-  }).join('')+(rows.length?'<tr class="fin-total"><td>Total</td><td></td><td></td><td></td><td class="fin-num">'+finAmt(sum(function(v){return v.amount;}))+'</td><td class="fin-num">'+finAmt(sum(finProvTax))+'</td><td class="fin-num">'+finAmt(tot)+'</td><td class="fin-num">'+finAmt(paid)+'</td><td class="fin-num">'+finAmt(out)+'</td></tr>':'');
-  const csv=rows.map(function(v){return [v.invDate,v.keyStr,v.invoice,v.bp,v.nature,v.amount.toFixed(2),finProvTax(v).toFixed(2),finProvTotal(v).toFixed(2),finProvPaid(v).toFixed(2),finProvOut(v).toFixed(2)];});
-  return {head:head,num:[4,5,6,7,8],rows:html,csv:csv,file:side==='Revenue'?'sales-register':'purchase-register',
-    csvHead:['Date','Provision','Invoice',head[2],'Type','Taxable','GST','Total',head[7],'Outstanding'],
-    tiles:finRepTile(side==='Revenue'?'Invoiced':'Billed',finAmt(tot))+finRepTile(head[7],finAmt(paid))+finRepTile('Outstanding',finAmt(out))+finRepTile('Overdue',finAmt(late),late>0.005?'bad':null),
-    empty:'No approved '+(side==='Revenue'?'receivable':'payable')+' provisions in this period.'};
+  if(v==='ledger'){
+    const g=finRep.group,per=FIN_PERIODS[finRep.period];
+    const all=finPostings().filter(function(x){return !g||x.group===g;});
+    const open=all.filter(function(x){return per&&x.date<per[0];}).reduce(function(t,x){return t+x.dr-x.cr;},0);
+    const rows=all.filter(function(x){return finInPeriod(x.date);}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;})
+      .map(function(x,i){return Object.assign({k:x.ref+'|'+x.ledger+'|'+i},x);});
+    const td=rows.reduce(function(t,x){return t+x.dr;},0),tc=rows.reduce(function(t,x){return t+x.cr;},0),close=open+td-tc;
+    const side=function(n){return n>0.005?[finAmt(n),'']:n<-0.005?['',finAmt(-n)]:[finAmt(0),''];};
+    return {rows:rows,hay:function(r){return [r.ledger,r.narr,r.ref,r.kind].join(' ');},noun:'entries',
+      tiles:[['Debits',function(r){return r.dr>0;}],['Credits',function(r){return r.cr>0;}]],
+      cols:[
+        {h:'Date',td:function(r){return finPlain(axDate(r.date),r.kind);}},
+        {h:'Name',td:function(r){return finMain(r.ledger,sbEsc(r.group),true);}},
+        {h:'Particulars',td:function(r){return '<div class="lp-c-plain ax-c-trunc" title="'+attrSafe(r.narr)+'">'+sbEsc(r.narr)+'</div>';}},
+        {h:'Reference ID',td:function(r){return finPlain(r.ref);}},
+        {h:'Debit',num:true,td:function(r){return finRepAmt(r.dr);}},
+        {h:'Credit',num:true,td:function(r){return finRepAmt(r.cr);}}],
+      foot:function(){return [['Opening Balance',4,side(open)],['Current Total',4,[finAmt(td),finAmt(tc)]],['Closing Balance',4,side(close)]];},
+      csv:{head:['Date','Revenue / Expense','Name','Particulars','Reference ID','Debit','Credit'],row:function(r){return [r.date,r.kind,r.ledger,r.narr,r.ref,r.dr.toFixed(2),r.cr.toFixed(2)];}},
+      empty:'Nothing posted to '+(g?sbEsc(g):'any group')+' in this period.'};
+  }
+  const side=v==='sales'?'Revenue':'Expense',exp=side==='Expense',rows=finRegisterRows(side).map(function(x){return Object.assign(Object.create(x),{k:'p'+x.id});});
+  const late=function(r){return finProvOut(r)>0.005&&finProvDue(r)<finToday();};
+  return {rows:rows,hay:function(r){return [r.keyStr,r.invoice,r.bp,finProvNf(r),r.particulars].join(' ');},noun:exp?'purchases':'sales',
+    tiles:[['Open',function(r){return finProvOut(r)>0.005&&!late(r);}],['Overdue',late],['Settled',function(r){return finProvOut(r)<0.005;}]],
+    cols:[
+      {h:'Invoice',td:function(r){return finMain(r.invoice||r.keyStr,r.keyStr+' · '+axDate(r.invDate),true);}},
+      {h:exp?'Vendor':'Client',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.bp)+'</div><div class="lp-c-sub">'+r.nature+'</div>';}},
+      {h:'NF Type',td:function(r){return finPlain(sbEsc(finProvNf(r)));}},
+      {h:'Total',num:true,td:function(r){return finPlain(finAmt(finProvTotal(r)),r.taxable==='Yes'?'Taxable '+finAmt(r.amount)+' + GST '+finAmt(finProvTax(r)):'Not taxable');}},
+      {h:exp?'Paid':'Received',num:true,td:function(r){return finRepAmt(finProvPaid(r));}},
+      {h:'Final Status',td:finOutCell}],
+    foot:function(){const s=function(f){return rows.reduce(function(t,r){return t+f(r);},0);};
+      return [['Total',3,[finAmt(s(finProvTotal)),finAmt(s(function(r){return finProvPaid(r);}))],finAmt(s(finProvOut))+' open']];},
+    csv:{head:['Invoice Date','Provision','Invoice',exp?'Vendor':'Client','Nature','NF Type','Taxable','GST','Total',exp?'Paid':'Received','Outstanding','Final Status'],
+      row:function(r){return [r.invDate,r.keyStr,r.invoice,r.bp,r.nature,finProvNf(r),r.amount.toFixed(2),finProvTax(r).toFixed(2),finProvTotal(r).toFixed(2),finProvPaid(r).toFixed(2),finProvOut(r).toFixed(2),finProvFinal(r)];}},
+    empty:'No approved '+(exp?'expense':'revenue')+' provisions in this period.'};
+}
+function finRepShown(d){
+  const q=String(finRep.q||'').trim().toLowerCase(),t=d.tiles.find(function(x){return x[0]===finRep.tile;});
+  return d.rows.filter(function(r){return (!t||t[1](r))&&(!q||d.hay(r).toLowerCase().indexOf(q)>=0);});
 }
 function finRepExport(){
-  const d=finRepData(),head=d.csvHead||d.head;
+  const d=finRepDef(),rows=finRepShown(d);
   const esc=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  const text=[head].concat(d.csv).map(function(r){return r.map(esc).join(',');}).join('\n');
+  const text=[d.csv.head].concat(rows.map(d.csv.row)).map(function(r){return r.map(esc).join(',');}).join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));
-  a.download=d.file+'-'+(finRep.period||'all').replace(/\s+/g,'-').toLowerCase()+'.csv';
+  a.download=FIN_REPORTS[finRep.view].toLowerCase().replace(/\s+/g,'-')+'-'+(finRep.period||'all').replace(/\s+/g,'-').toLowerCase()+'.csv';
   document.body.appendChild(a);a.click();a.remove();
   showToast('Report exported','success',a.download);
 }
+/* ── The panel: read-only, standard header on every tab ── */
+function finRepPanel(d){
+  const r=d.rows.find(function(x){return x.k===finRep.sel;});if(!r)return '';
+  const v=finRep.view;let hero,tabs,body;
+  if(v==='tb'){
+    const b=finBp(r.ledger),n=r.dr-r.cr;
+    hero={icon:SK_ICO.layers,name:sbEsc(r.ledger),meta:[finRepLedgerName(r.ledger),sbEsc(r.group)]};
+    tabs=[{id:'basic-details',label:'Basic Details'},{id:'entries',label:'Entries'}];
+    if(finRep.tab==='entries'){
+      let bal=0;
+      const list=finPostings().filter(function(x){return x.ledger===r.ledger&&finInPeriod(x.date);}).sort(function(a,c){return a.date<c.date?-1:1;})
+        .map(function(x){bal+=x.dr-x.cr;return [axDate(x.date),x.link,sbEsc(x.narr),x.dr?finAmt(x.dr):'',x.cr?finAmt(x.cr):'',finDrCr(bal)];});
+      body='<div class="lp-sb-view-header"><span class="lp-sb-section-title">Entries in '+sbEsc(finRep.period||'all time')+'</span><span class="ax-count">'+list.length+'</span></div>'
+        +finTable(['Date','Reference','Particulars','Debit','Credit','Balance'],list,'No entries in this period.',[3,4,5]);
+    }else body='<div class="lp-sb-detail-grid">'
+      +axField(SK_ICO.layers,'Ledger',sbEsc(r.ledger))
+      +axField(EC_ICO.tag,'Type',sbEsc(finLedgerType(r.ledger)))
+      +axField(SK_ICO.layers,'Group',sbEsc(r.group))
+      +axField(AX_ICO.fCash,'Balance',finDrCr(n))
+      +axField(AX_ICO.fCal,'Period',sbEsc(finRep.period||'All time'))
+      +axField(FIN_ICO.bp,'Business Partner',b?'<a class="rb-link" onclick="finRepGo(\'fbp\','+b.id+',\'ledger\')">'+b.keyStr+'</a>':'Not a partner')+'</div>';
+  }else if(v==='ledger'){
+    hero={icon:FIN_ICO.doc,name:sbEsc(r.ledger),meta:[r.ref,axDate(r.date),r.kind]};
+    tabs=[{id:'basic-details',label:'Basic Details'}];
+    body='<div class="lp-sb-detail-grid">'
+      +axField(AX_ICO.fCal,'Date',axDate(r.date))
+      +axField(EC_ICO.tag,'Revenue / Expense',r.kind)
+      +axField(SK_ICO.layers,'Name',sbEsc(r.ledger))
+      +axField(SK_ICO.layers,'Group',sbEsc(r.group))
+      +axField(AX_ICO.fHash,'Reference ID',r.link)
+      +axField(AX_ICO.fBuild,'Branch',sbEsc(r.branch))
+      +axField(AX_ICO.fCash,'Debit',r.dr?finAmt(r.dr):'—')
+      +axField(AX_ICO.fCash,'Credit',r.cr?finAmt(r.cr):'—')
+      +axField(FIN_ICO.note,'Particulars',sbEsc(r.narr),true)+'</div>';
+  }else{
+    const exp=r.side==='Expense',f=finProvFinal(r);
+    hero={icon:FIN_ICO.doc,name:sbEsc(r.invoice||r.keyStr),meta:[r.keyStr,r.nature+' '+r.side,finAmt(finProvTotal(r))]};
+    tabs=[{id:'basic-details',label:'Basic Details'},{id:'settle',label:exp?'Payments':'Receipts'}];
+    if(finRep.tab==='settle'){
+      const list=finPayData.filter(function(y){return finPayHas(y,r.id)&&y.status!=='Deleted';});
+      body='<div class="lp-sb-view-header"><span class="lp-sb-section-title">'+(exp?'Payments':'Receipts')+'</span><span class="ax-count">'+list.length+'</span></div>'
+        +finTable(['Reference','Date','Amount','Status'],list.map(function(y){return [finLink('fpy',y),axDate(y.date),finAmt(finPayLine(y,r.id)),axBadge(statusTone(y.status),y.status)];}),'Nothing '+(exp?'paid':'received')+' yet.',[2]);
+    }else body='<div class="lp-sb-detail-grid">'
+      +axField(AX_ICO.fHash,'Provision',finLink('fpv',r))
+      +axField(AX_ICO.fHash,'Invoice Reference',sbEsc(r.invoice))
+      +axField(AX_ICO.fCal,'Invoice Date',axDate(r.invDate))
+      +axField(AX_ICO.fCal,'Due Date',axDate(finProvDue(r)))
+      +axField(FIN_ICO.bp,exp?'Vendor':'Client',sbEsc(r.bp))
+      +axField(EC_ICO.tag,'NF Type',sbEsc(finProvNf(r)))
+      +axField(AX_ICO.fCash,'Taxable Amount',finAmt(r.amount))
+      +axField(AX_ICO.fCash,'GST',r.taxable==='Yes'?r.gst+' · '+finAmt(finProvTax(r)):'Not taxable')
+      +axField(AX_ICO.fCash,'Total',finAmt(finProvTotal(r)))
+      +axField(AX_ICO.fCash,exp?'Paid':'Received',finAmt(finProvPaid(r))+' <span class="ax-sub">'+finAmt(finProvOut(r))+' outstanding</span>')
+      +axField(FIN_ICO.pay,'Final Status',f)
+      +axField(FIN_ICO.note,'Particulars',sbEsc(r.particulars),true)+'</div>';
+  }
+  if(!tabs.some(function(t){return t.id===finRep.tab;}))finRep.tab='basic-details';
+  return axTabBar('frp',tabs,finRep.tab,'finRepNav','finRepClose')
+    +'<div class="lp-isb-body">'+sbHero({icon:hero.icon,name:hero.name,meta:hero.meta,status:v==='sales'||v==='purchase'?axBadge(statusTone(finProvFinal(r)),finProvFinal(r)):''})+body+'</div>';
+}
 function buildFinReportsHTML(){
-  const d=finRepData(),seg=function(v,l){return '<button type="button" class="seg-btn'+(finRep.view===v?' active':'')+'" onclick="finRepView(\''+v+'\')">'+l+'</button>';};
+  const d=finRepDef(),shown=finRepShown(d),v=finRep.view;
+  if(finRep.sel&&!shown.some(function(r){return r.k===finRep.sel;}))finRep.sel=null;
+  const cols=d.cols.length+2;
+  const pgn=listPage('fin-reports',[v,finRep.period,finRep.branch,finRep.nature,finRep.group,finRep.q,finRep.tile].join('|'),
+    shown.map(function(r,i){
+      return '<tr class="frp-row'+(finRep.sel===r.k?' lp-row-selected':'')+'" data-k="'+attrSafe(r.k)+'" style="cursor:pointer" onclick="finRepOpen(this.getAttribute(\'data-k\'))">'
+        +'<td class="lp-c-n">'+(i+1)+'</td>'
+        +d.cols.map(function(c){return '<td'+(c.num?' class="fin-num"':'')+'>'+c.td(r)+'</td>';}).join('')
+        +'<td onclick="event.stopPropagation()"><button class="btn-outline btn-sm" onclick="finRepOpen(this.closest(\'tr\').getAttribute(\'data-k\'))">View</button></td></tr>';
+    }),
+    '<tr><td colspan="'+cols+'" style="padding:24px;text-align:center;color:var(--gray)">'+(d.rows.length?'No '+d.noun+' match this filter.':d.empty)+'</td></tr>');
+  /* Footer: label spanning the leading columns, the money columns, then a note under Action. */
+  const foot=d.rows.length?d.foot().map(function(f){
+    const lead=1+f[1],money=f[2],rest=cols-lead-money.length;
+    return '<tr class="fin-total"><td colspan="'+lead+'">'+f[0]+'</td>'+money.map(function(m){return '<td class="fin-num">'+m+'</td>';}).join('')
+      +(rest>0?'<td colspan="'+rest+'" class="fin-foot-note">'+(f[3]||'')+'</td>':'')+'</tr>';
+  }).join(''):'';
+  const extra=v==='tb'?apCS('frp-f-branch',FIN_BRANCHES,finRep.branch,'All Branches')
+    :v==='ledger'?apCS('frp-f-group',finGroupNames(finRep.group),finRep.group,'All Groups')
+    :apCS('frp-f-nature',FIN_NATURES,finRep.nature,'All Natures');
   return '<div class="lp-page">'
     +dashboardBackHTML()
-    +'<div class="fin-rep-head"><div class="segmented is-compact">'+seg('tb','Trial Balance')+seg('ledger','Ledger')+seg('sales','Sales Register')+seg('purchase','Purchase Register')+'</div>'
-    +'</div>'
     +'<div class="exp-top ec-top fin-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
+    +lpSearchField('frp-f-q',finRep.q,v==='tb'?'Search ledger':v==='ledger'?'Search name or ref':'Search invoice or BP','finRepApply()')
+    +apCS('frp-f-view',Object.keys(FIN_REPORTS).map(function(k){return FIN_REPORTS[k];}),FIN_REPORTS[v],'Report','finRepPick')
     +apCS('frp-f-period',Object.keys(FIN_PERIODS),finRep.period,'All Time')
-    +apCS('frp-f-branch',FIN_BRANCHES,finRep.branch,'All Branches')
-    +(finRep.view==='ledger'?apCS('frp-f-group',finGroupNames(finRep.group),finRep.group,'All Groups'):'')
-    +(finRep.view==='sales'||finRep.view==='purchase'?apCS('frp-f-nature',FIN_NATURES,finRep.nature,'All Natures'):'')
-    +clearFiltersBtn([finRep.period!=='FY 2026-27'?finRep.period||'all':'',finRep.branch,finRep.view==='sales'||finRep.view==='purchase'?finRep.nature:'',finRep.view==='ledger'&&finRep.group!==FIN_REP_GROUP?finRep.group||'all':''],'finRepReset()')
+    +extra
+    +clearFiltersBtn([finRep.q,finRep.tile,finRep.period!=='FY 2026-27'?finRep.period||'all':'',finRep.branch,finRep.nature,finRep.group!==FIN_REP_GROUP?finRep.group||'all':''],'finRepReset()')
     +'<button class="lp-pill-search" onclick="finRepApply()">Search</button>'
     +'<button class="btn-outline" onclick="finRepExport()">Export</button>'
     +'</div></div>'
-    +'<div class="listing-stats">'+d.tiles+'</div></div>'
-    +'<div class="lp-table-card fin-rep-card" style="margin-top:14px">'
-    +'<table class="lp-table ax-table fin-table fin-rep"><thead><tr>'+d.head.map(function(h,i){return '<th'+(d.num.indexOf(i)>=0?' class="fin-num"':'')+'>'+h+'</th>';}).join('')+'</tr></thead>'
-    +'<tbody>'+(d.rows||'<tr><td colspan="'+d.head.length+'" style="padding:24px;text-align:center;color:var(--gray)">'+d.empty+'</td></tr>')+'</tbody></table>'
+    +'<div class="listing-stats">'+d.tiles.map(function(t){
+      return skStatTile(finRep.tile===t[0],t[0],d.rows.filter(t[1]).length,'finRepTileClick(\''+t[0]+'\')');}).join('')+'</div></div>'
+    +'<div class="lp-split-wrap ax-split-wrap" style="margin-top:14px" id="frp-split-wrap"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
+    +'<table class="lp-table ax-table ec-table fin-table fin-rep"><thead><tr><th>S. No</th>'
+      +d.cols.map(function(c){return '<th'+(c.num?' class="fin-num"':'')+'>'+c.h+'</th>';}).join('')+'<th>Action</th></tr></thead>'
+    +'<tbody>'+pgn.rows+'</tbody>'+(foot?'<tfoot>'+foot+'</tfoot>':'')+'</table>'
+    +pgn.pager
+    +'</div></div>'
+    +skSplitHTML('frp',!!finRep.sel,finRep.sel?sbRender(function(){return finRepPanel(d);},'frp'):'')
     +'</div></div>';
 }
 supportPageMeta['fin-reports']={title:'Finance Reports',context:'Finance Reports',filters:[],columns:[],rows:[]};
