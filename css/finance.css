@@ -60,9 +60,6 @@ th.fin-num{text-align:right!important}
 .fin-seg .seg-btn{min-height:34px}
 .ep-form-input.fin-calc{display:flex;align-items:center;gap:8px;background:#f8fafc;color:var(--navy);font-variant-numeric:tabular-nums;cursor:default}
 
-/* BP Groups: a child group sits under its parent */
-.fin-gname.is-sub{padding-left:22px;position:relative}
-.fin-gname.is-sub::before{content:'';position:absolute;left:6px;top:2px;width:9px;height:10px;border-left:1.5px solid #cbd5e1;border-bottom:1.5px solid #cbd5e1;border-bottom-left-radius:3px}
 
 /* Ledger report */
 .fin-rep .fin-foot-l{text-align:right;color:var(--gray)}
@@ -77,3 +74,9 @@ th.fin-num{text-align:right!important}
 /* Wide listings (Provisions, Payments, Vouchers): names give way, figures do not */
 .fin-table th{white-space:nowrap}
 .fin-table td .ax-c-trunc{max-width:200px}
+
+/* BP Groups: the Child Groups tab */
+.fin-kid-form{border:1px solid var(--border);border-radius:var(--r-control);padding:14px;margin-bottom:14px;background:#fff}
+.fin-kid-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.fin-kids .fin-kid-row{cursor:pointer}
+.fin-kids .fin-kid-row:hover td{background:#f8fafc}

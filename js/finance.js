@@ -176,6 +176,10 @@ function finReg(c){
 }
 function finRec(p,id){return FIN[p].data.find(function(x){return x.id===id;})||null;}
 function finLive(p){return FIN[p].data.filter(function(x){return x.status!=='Deleted';});}
+/* A config may list only some records (c.listed) and open the rest from a
+   row's panel; c.rowOf(id) names the row that stands for a record. */
+function finListed(p){const c=FIN[p];return finLive(p).filter(function(r){return !c.listed||c.listed(r);});}
+function finRowOf(p,id){const c=FIN[p];return c.rowOf?c.rowOf(id):id;}
 function finMoves(p,r){
   const c=FIN[p],block=c.blockers?c.blockers(r):[];
   return (c.moves[r.status]||[]).filter(function(m){return !(block.length&&m===c.blockMove);});
@@ -184,7 +188,7 @@ function finMoves(p,r){
 /* ── Filters ───────────────────────────────────────────────────────────── */
 function finRows(p){
   const c=FIN[p],s=c.st,n=String(s.q||'').trim().toLowerCase();
-  const out=finLive(p).filter(function(r){
+  const out=finListed(p).filter(function(r){
     if(s.statusF&&r.status!==s.statusF)return false;
     for(let i=0;i<c.filters.length;i++){const f=c.filters[i],v=s.f[f.id];if(v&&f.get(r)!==v)return false;}
     if(n&&(r.keyStr+' '+c.hay(r)).toLowerCase().indexOf(n)<0)return false;
@@ -212,7 +216,7 @@ function finReset(p){const s=FIN[p].st;s.q='';s.f={};s.statusF='';s.sel=null;ren
 function finStat(p,v){const s=FIN[p].st;s.statusF=s.statusF===v?'':v;s.sel=null;renderADTPage();}
 
 /* ── Panel ─────────────────────────────────────────────────────────────── */
-function finDropEdit(p){const s=FIN[p].st;s.editing=false;s.draft=null;s.addOpen='';}
+function finDropEdit(p){const s=FIN[p].st;s.editing=false;s.draft=null;s.addOpen='';s.kidAdd=false;}
 function finOpen(p,id,tab){
   const c=FIN[p],s=c.st;
   if(page!==c.page){navigatePage(c.page);setTimeout(function(){finOpen(p,id,tab);},0);return;}
@@ -223,7 +227,7 @@ function finOpen(p,id,tab){
   if(!sb){renderADTPage();return;}
   sb.classList.add('open');
   isbTab(p,function(){return finRender(p);});
-  document.querySelectorAll('.'+p+'-row').forEach(function(r){r.classList.toggle('lp-row-selected',r.id===p+'-row-'+id);});
+  document.querySelectorAll('.'+p+'-row').forEach(function(r){r.classList.toggle('lp-row-selected',r.id===p+'-row-'+finRowOf(p,id));});
 }
 function finClose(p){
   const s=FIN[p].st;
@@ -240,7 +244,7 @@ function finNav(p,t){
 /* Jump to a record on another listing (a provision's plan, a payment's provision). */
 function finGo(p,id,tab){
   const c=FIN[p];finReset(p);
-  const at=finRows(p).findIndex(function(r){return r.id===id;});
+  const at=finRows(p).findIndex(function(r){return r.id===finRowOf(p,id);});
   if(at>=0)lpLandedAt(c.page,at);
   c.st.sel=id;c.st.tab=tab||'basic-details';
   if(page!==c.page)navigatePage(c.page);else renderADTPage();
@@ -259,7 +263,7 @@ function finSeedLogs(p,r){
 }
 function finRender(p){
   const c=FIN[p],s=c.st,r=finRec(p,s.sel);if(!r)return '';
-  const extra=(c.tabs||[]).map(function(t){return {id:t.id,label:typeof t.label==='function'?t.label(r):t.label};});
+  const extra=(c.tabs||[]).filter(function(t){return !t.show||t.show(r);}).map(function(t){return {id:t.id,label:typeof t.label==='function'?t.label(r):t.label};});
   const tabs=[{id:'basic-details',label:'Basic Details'}].concat(extra,[{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}]);
   if(!tabs.some(function(t){return t.id===s.tab;}))s.tab='basic-details';
   const tabBar=axTabBar(p,tabs,s.tab,'finNav_'+p,'finClose_'+p);
@@ -289,6 +293,10 @@ function finRender(p){
     const t=(c.tabs||[]).find(function(x){return x.id===s.tab;});
     body=t?t.html(r):'';
   }
+  /* A config whose rows stand for other records too (a child group under its
+     parent row) draws its own header on every tab, so the panel never borrows
+     the selected row's. */
+  if(c.heroAll&&s.tab!=='basic-details')body=sbHero({icon:h.icon,name:sbEsc(c.name(r)),meta:h.meta,status:axBadge(statusTone(r.status),r.status)})+body;
   return tabBar+'<div class="lp-isb-body">'+body+'</div>';
 }
 function finSaveLog(p,id){
@@ -311,6 +319,7 @@ function finFieldsHTML(p){
   const c=FIN[p],s=c.st,d=s.draft;
   return c.form.map(function(f){
     if(f.edit===false&&!s.modal)return '';
+    if(f.hide&&f.hide(d))return '';
     const lab=finLab(f,d);
     if(f.kind==='section')return finShown(f,d)?'<div class="ep-form-group ep-form-full fin-fsec"><div class="policy-section-title">'+lab+'</div></div>':'';
     const id=p+'-e-'+f.k,on=finShown(f,d),req=typeof f.req==='function'?f.req(d):f.req;
@@ -385,7 +394,7 @@ function finCheck(p,d,self){
   for(let i=0;i<c.form.length;i++){
     const f=c.form[i];
     if(f.edit===false&&self)continue;
-    if(f.kind==='section'||f.kind==='calc')continue;
+    if(f.kind==='section'||f.kind==='calc'||(f.hide&&f.hide(d)))continue;
     const req=typeof f.req==='function'?f.req(d):f.req;
     if(req&&finShown(f,d)&&f.kind!=='custom'&&!String(d[f.k]==null?'':d[f.k]).trim()){showToast(finLab(f,d)+' is required','error');return false;}
     if(f.kind==='money'&&finShown(f,d)&&d[f.k]!==''&&d[f.k]!=null&&!(parseFloat(d[f.k])>=0)){showToast(finLab(f,d)+' must be a number','error');return false;}
@@ -445,12 +454,12 @@ function finSubmitAdd(p){
 
 /* ── Listing ───────────────────────────────────────────────────────────── */
 function finBuild(pg){
-  const c=FIN_BY_PAGE[pg],p=c.pre,s=c.st,live=finLive(p),shown=finRows(p);
-  if(s.sel&&!shown.some(function(r){return r.id===s.sel;}))s.sel=null;
+  const c=FIN_BY_PAGE[pg],p=c.pre,s=c.st,live=finListed(p),shown=finRows(p),selRow=s.sel==null?null:finRowOf(p,s.sel);
+  if(s.sel&&!shown.some(function(r){return r.id===selRow;}))s.sel=null;
   const cols=c.cols.length+3;
   const pgn=listPage(c.page,[s.q,s.statusF].concat(c.filters.map(function(f){return s.f[f.id]||'';})).join('|'),
     shown.map(function(r,i){
-      return '<tr class="'+p+'-row'+(s.sel===r.id?' lp-row-selected':'')+'" id="'+p+'-row-'+r.id+'" style="cursor:pointer" onclick="finOpen(\''+p+'\','+r.id+')">'
+      return '<tr class="'+p+'-row'+(s.sel!=null&&selRow===r.id?' lp-row-selected':'')+'" id="'+p+'-row-'+r.id+'" style="cursor:pointer" onclick="finOpen(\''+p+'\','+r.id+')">'
         +'<td class="lp-c-n">'+(i+1)+'</td>'
         +c.cols.map(function(col){return '<td'+(col.num?' class="fin-num"':'')+'>'+col.td(r)+'</td>';}).join('')
         +'<td>'+axBadge(statusTone(r.status),r.status)+'</td>'
@@ -500,6 +509,7 @@ function finTable(head,rows,empty,numCols){
    Current Liabilities) or a child under one (Salary Payable). It is shared
    with one or more entities. Partners and system ledgers sit in a group;
    the trial balance and the Ledger report are read by group.
+   Only parents are rows; children live in their parent's Child Groups tab.
    A group cannot go Inactive while partners, ledgers or child groups still
    sit in it; a rename carries through to all of them. */
 function fgrSeed(id,key,level,name,parent,ents,status,by,at){
@@ -548,10 +558,37 @@ function finGroupMembers(g){
     kids:finGroupData.filter(function(x){return x.status!=='Deleted'&&x.level==='Child'&&x.parent===g.name;})};
 }
 function finEntList(a){return sbEsc(a[0]||'')+(a.length>1?' <span class="ax-sub">+'+(a.length-1)+' more</span>':'');}
+/* The listing shows parent groups only. A parent's Child Groups tab lists and
+   adds its children; opening a child shows it in the same panel (a crumb
+   leads back to the parent), with its own Basic Details, In This Group, Logs,
+   History and Workflow - so a child is edited, activated and audited like
+   any record without being a row. Searching for a child finds its parent. */
+function finGroupKids(g){return finGroupData.filter(function(x){return x.status!=='Deleted'&&x.level==='Child'&&x.parent===g.name;}).sort(function(a,b){return a.key-b.key;});}
+function finGroupUse(g){const m=finGroupMembers(g);return m.bps.length+m.ledgers.length;}
+function fgrKidOpen(){FIN.fgr.st.kidAdd=true;renderADTPage();axFocus('fgr-kid-name');}
+function fgrKidCancel(){FIN.fgr.st.kidAdd=false;renderADTPage();}
+function fgrKidSave(pid){
+  const pg=finRec('fgr',pid),el=document.getElementById('fgr-kid-name'),name=el?el.value.trim():'',ents=getMSValue('fgr-kid-ents');
+  if(!pg)return;
+  if(!name){showToast('Group Name is required','error');if(el)el.focus();return;}
+  if(/['"]/.test(name)){showToast('Quotes are not allowed in a name','error');return;}
+  const twin=finGroupData.find(function(g){return g.status!=='Deleted'&&g.name.toLowerCase()===name.toLowerCase();});
+  if(twin){showToast('A group with this name exists','error',twin.keyStr+(twin.parent?' under '+twin.parent:''));return;}
+  if(!ents.length){showToast('Entity Name is required','error','Share it with at least one entity.');return;}
+  const st=stampNow(),r={id:finGroupData.reduce(function(m,x){return Math.max(m,x.id);},0)+1,key:finGroupData.reduce(function(m,x){return Math.max(m,x.key);},0)+1,
+    level:'Child',parent:pg.name,name:name,entities:ents,status:'Pending',createdBy:CURRENT_USER,createdAt:axStamp()};
+  r.keyStr=FIN.fgr.keyOf(r);
+  r.logs=[{date:st.date,time:st.time,user:CURRENT_USER,status:'Pending',action:'Child group added under '+pg.name+', waiting for approval.'}];
+  finGroupData.unshift(r);
+  FIN.fgr.st.kidAdd=false;renderADTPage();
+  showToast('Child group added','success',r.keyStr+' under '+pg.name+' is Pending - activate it from its Logs.');
+}
 finReg({page:'fin-groups',pre:'fgr',title:'BP Groups',noun:'BP Group',plural:'groups',data:finGroupData,
   keyOf:function(r){return 'GRP-'+r.key;},name:function(r){return r.name;},
-  hay:function(r){return [r.name,r.parent,r.level].concat(r.entities).join(' ');},
-  searchPh:'Search group name or key',
+  listed:function(r){return r.level==='Parent';},
+  rowOf:function(id){const r=finRec('fgr',id);if(!r||r.level==='Parent')return id;const pg=finGroup(r.parent);return pg?pg.id:id;},
+  hay:function(r){return [r.name].concat(r.entities,finGroupKids(r).map(function(k){return k.name+' '+k.keyStr;})).join(' ');},
+  searchPh:'Search group name',
   tiles:['Pending','Active','Inactive'],
   moves:{'Pending':['Active','Inactive'],'Active':['Inactive'],'Inactive':['Active'],'Deleted':[]},
   labels:{'Active':'Activate','Inactive':'Mark Inactive'},
@@ -565,53 +602,74 @@ finReg({page:'fin-groups',pre:'fgr',title:'BP Groups',noun:'BP Group',plural:'gr
     const kids=m.kids.filter(function(k){return k.status!=='Inactive';});
     if(kids.length)out.push(kids.length+' child group'+(kids.length===1?'':'s'));
     return out;},
-  order:finGroupTree,
+  order:function(list){return list.slice().sort(function(a,b){return a.key-b.key;});},
   filters:[
-    {id:'level',ph:'All Levels',opts:function(){return ['Parent Groups','Child Groups'];},get:function(r){return r.level+' Groups';}},
-    {id:'type',ph:'All Group Types',opts:function(){return finGroupParents();},get:function(r){return r.level==='Parent'?r.name:r.parent;}},
     {id:'ent',ph:'All Entities',opts:function(){return FIN_ENTITIES;},get:function(r){const v=FIN.fgr.st.f.ent;return r.entities.indexOf(v)>=0?v:'';}}
   ],
   cols:[
-    {h:'Group Name',td:function(r){return '<div class="fin-gname'+(r.level==='Child'?' is-sub':'')+'">'+finMain(r.name,r.keyStr,true)+'</div>';}},
-    {h:'Group Type',td:function(r){return r.level==='Parent'?finPlain('Parent group'):finPlain(sbEsc(r.parent),'Child group');}},
+    {h:'Group Name',td:function(r){
+      const q=String(FIN.fgr.st.q||'').trim().toLowerCase(),hit=q&&r.name.toLowerCase().indexOf(q)<0?finGroupKids(r).filter(function(k){return k.name.toLowerCase().indexOf(q)>=0;}):[];
+      return finMain(r.name,hit.length?'Child: '+sbEsc(hit.map(function(k){return k.name;}).join(', ')):r.keyStr,true);}},
+    {h:'Child Groups',td:function(r){const k=finGroupKids(r),pend=k.filter(function(x){return x.status==='Pending';}).length;
+      return k.length?finPlain(k.length+' child group'+(k.length===1?'':'s'),pend?pend+' pending':''):'<div class="lp-c-plain is-none">None</div>';}},
     {h:'Entity Name',td:function(r){return '<div class="lp-c-plain">'+finEntList(r.entities)+'</div>';}},
-    {h:'In Use',td:function(r){const m=finGroupMembers(r),n=m.bps.length+m.ledgers.length;
-      return finPlain(n?n+' ledger'+(n===1?'':'s'):'',r.level==='Parent'&&m.kids.length?m.kids.length+' child group'+(m.kids.length===1?'':'s'):'');}},
+    {h:'In Use',td:function(r){const n=finGroupUse(r),kn=finGroupKids(r).reduce(function(t,k){return t+finGroupUse(k);},0);
+      return n||kn?finPlain(n?n+' ledger'+(n===1?'':'s'):'None directly',kn?kn+' in child groups':''):'<div class="lp-c-plain is-none">Not used</div>';}},
     {h:'Created',td:function(r){return finPlain(String(r.createdAt).split(' | ')[0],sbEsc(r.createdBy));}}
   ],
-  hero:function(r){return {icon:SK_ICO.layers,meta:[r.keyStr,r.level==='Parent'?'Parent group':'Under '+r.parent]};},
+  heroAll:true,
+  hero:function(r){return {icon:SK_ICO.layers,meta:[r.keyStr,r.level==='Parent'?'Parent group':'Child group of&nbsp;'+(finGroup(r.parent)?'<a class="rb-link" onclick="finOpen(\'fgr\','+finGroup(r.parent).id+',\'children\')">'+sbEsc(r.parent)+'</a>':sbEsc(r.parent))]};},
   detail:function(r){
+    const kids=r.level==='Parent'?finGroupKids(r):[];
     return axField(SK_ICO.layers,'Group Name',sbEsc(r.name))
-      +axField(EC_ICO.tag,'Group Type',r.level==='Parent'?'Parent group':sbEsc(r.parent)+' <span class="ax-sub">child group</span>')
+      +axField(EC_ICO.tag,'Group Type',r.level==='Parent'?'Parent group':'Child group')
+      +(r.level==='Child'?axField(SK_ICO.layers,'Parent Group',finGroup(r.parent)?'<a class="rb-link" onclick="finOpen(\'fgr\','+finGroup(r.parent).id+',\'children\')">'+sbEsc(r.parent)+'</a>':sbEsc(r.parent))
+        :axField(SK_ICO.layers,'Child Groups',kids.length?'<a class="rb-link" onclick="finNav(\'fgr\',\'children\')">'+kids.length+' child group'+(kids.length===1?'':'s')+'</a>':'None yet'))
+      +axField(FIN_ICO.bp,'In Use',finGroupUse(r)?finGroupUse(r)+' ledger'+(finGroupUse(r)===1?'':'s'):'Not used directly')
       +axField(AX_ICO.fBuild,'Entity Name',sbEsc(r.entities.join(', ')),true);
   },
-  tabs:[{id:'members',label:'In This Group',html:function(r){
-    const m=finGroupMembers(r);
-    const rows=m.kids.map(function(k){return ['<a class="rb-link" onclick="finGo(\'fgr\','+k.id+')">'+sbEsc(k.name)+'</a>','Child group',axBadge(statusTone(k.status),k.status)];})
-      .concat(m.bps.map(function(b){return ['<a class="rb-link" onclick="finGo(\'fbp\','+b.id+')">'+sbEsc(b.name)+'</a>','Partner · '+sbEsc(b.cat),axBadge(statusTone(b.status),b.status)];}))
-      .concat(m.ledgers.map(function(l){return [sbEsc(l),'System ledger',''];}));
-    return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">In This Group</span><span class="ax-count">'+rows.length+'</span></div>'
-      +finTable(['Name','Kind','Status'],rows,'Nothing sits in this group yet. Partners are put in a group from Business Partners.');
-  }}],
+  tabs:[
+    {id:'children',label:'Child Groups',show:function(r){return r.level==='Parent';},html:function(r){
+      const s=FIN.fgr.st,kids=finGroupKids(r),can=r.status!=='Inactive';
+      const form=s.kidAdd&&can?'<div class="fin-kid-form"><div class="ep-form-grid">'
+        +'<div class="ep-form-group"><label class="ep-form-label" for="fgr-kid-name">Group Name <span class="req">*</span></label><input class="ep-form-input" id="fgr-kid-name" placeholder="Enter Group Category"></div>'
+        +'<div class="ep-form-group"><label class="ep-form-label">Entity Name <span class="req">*</span></label>'+apMS('fgr-kid-ents',FIN_ENTITIES,r.entities.slice(),'Select Entities')+'</div></div>'
+        +'<div class="fin-kid-btns"><button class="btn-outline" onclick="fgrKidCancel()">Cancel</button><button class="btn-primary" onclick="fgrKidSave('+r.id+')">Add Child Group</button></div></div>':'';
+      return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Child Groups</span>'
+        +(can&&!s.kidAdd?'<button class="btn-outline" onclick="fgrKidOpen()">'+AX_ICO.plus+'Add Child Group</button>':'<span class="ax-count">'+kids.length+'</span>')+'</div>'
+        +(can?'':'<div class="fin-lock">This group is Inactive - activate it to add child groups.</div>')
+        +form
+        +(kids.length?'<div class="sb-hist-wrap"><table class="ax-hist fin-mini fin-kids"><thead><tr><th>Group Name</th><th>Entity Name</th><th>In Use</th><th>Status</th></tr></thead><tbody>'
+          +kids.map(function(k){const n=finGroupUse(k);
+            return '<tr class="fin-kid-row" onclick="finOpen(\'fgr\','+k.id+')" title="Open '+attrSafe(k.name)+'"><td><div class="lp-c-main">'+sbEsc(k.name)+'</div><div class="lp-c-sub">'+k.keyStr+'</div></td>'
+              +'<td>'+finEntList(k.entities)+'</td><td>'+(n?n+' ledger'+(n===1?'':'s'):'<span class="ax-sub">Not used</span>')+'</td><td>'+axBadge(statusTone(k.status),k.status)+'</td></tr>';}).join('')
+          +'</tbody></table></div>':(s.kidAdd?'':'<div class="lp-wf-empty">No child groups yet. Add one to group partners more finely - Salary Payable under Current Liabilities, say.</div>'));
+    }},
+    {id:'members',label:'In This Group',html:function(r){
+      const m=finGroupMembers(r);
+      const rows=m.bps.map(function(b){return ['<a class="rb-link" onclick="finGo(\'fbp\','+b.id+')">'+sbEsc(b.name)+'</a>','Partner · '+sbEsc(b.cat),axBadge(statusTone(b.status),b.status)];})
+        .concat(m.ledgers.map(function(l){return [sbEsc(l),'System ledger',''];}));
+      return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">In This Group</span><span class="ax-count">'+rows.length+'</span></div>'
+        +finTable(['Name','Kind','Status'],rows,'No partner or ledger sits directly in this group. Partners are put in a group from Business Partners.');
+    }}
+  ],
   form:[
-    {k:'level',label:'Group Level',kind:'seg',req:true,edit:false,opts:function(){return ['Parent Group','Child Group'];}},
-    {k:'parent',label:'Group Type',kind:'sel',req:true,show:function(d){return d.level==='Child Group';},hint:function(){return 'Child groups only';},
-      opts:function(d){return finGroupParents(d.parent);},ph:'Select Parent Group'},
     {k:'name',label:'Group Name',kind:'text',req:true,ph:'Enter Group Category'},
+    {k:'parent',label:'Parent Group',kind:'sel',req:true,hide:function(d){return d.level!=='Child Group';},
+      opts:function(d){return finGroupParents(d.parent);},ph:'Select Parent Group',note:function(){return 'Moves this child group under another parent.';}},
     {k:'entities',label:'Entity Name',kind:'ms',req:true,full:true,opts:function(){return FIN_ENTITIES;},ph:'Select Entities'}
   ],
-  onChange:function(d){if(d.level!=='Child Group')d.parent='';},
   check:function(d,self){
     if(/['"]/.test(d.name))return ['Quotes are not allowed in a name'];
     const twin=finGroupData.find(function(g){return g!==self&&g.status!=='Deleted'&&g.name.toLowerCase()===d.name.toLowerCase();});
     if(twin)return ['A group with this name exists',twin.keyStr];
     return null;
   },
-  blank:function(f){return {level:f.level==='Child Groups'?'Child Group':'Parent Group',parent:f.type&&f.level!=='Parent Groups'?f.type:'',name:'',entities:[FIN_ENTITY]};},
+  blank:function(){return {level:'Parent Group',parent:'',name:'',entities:[FIN_ENTITY]};},
   draftOf:function(r){return {level:r.level+' Group',parent:r.parent,name:r.name,entities:r.entities.slice()};},
   /* A rename carries through to the partners, ledgers and child groups in it. */
   make:function(d,self){
-    const level=self?self.level:(d.level==='Child Group'?'Child':'Parent');
+    const level=self?self.level:'Parent';
     if(self&&self.name!==d.name){
       const was=self.name;
       finBpData.forEach(function(b){if(b.group===was)b.group=d.name;});
@@ -620,7 +678,7 @@ finReg({page:'fin-groups',pre:'fgr',title:'BP Groups',noun:'BP Group',plural:'gr
     }
     return {key:self?self.key:finGroupData.reduce(function(m,x){return Math.max(m,x.key);},0)+1,level:level,parent:level==='Child'?d.parent:'',name:d.name,entities:d.entities.slice()};
   },
-  addSub:'A parent group (a primary group such as Current Liabilities) or a child group under one. Partners are put in a group; it is added as Pending and activated from its Logs.'
+  addSub:'A parent group - a primary group such as Current Liabilities. Child groups are added from a parent\'s Child Groups tab. It is added as Pending and activated from its Logs.'
 });
 
 /* ══ BUSINESS PARTNERS ══════════════════════════════════════════════════════ */
