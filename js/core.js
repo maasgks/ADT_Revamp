@@ -215,7 +215,7 @@ const sidebarItems=[
 
   // The old Custom menu (minus its HR submenu): the masters other pages pick
   // from, each old Add + All pair one listing (js/custom-setup.js).
-  {section:'Setup'},
+  {section:'Master Management'},
   {dropdown:'Organisation',color:'slate',icon:sbIco.building,children:[
     {id:'cs-entities',label:'Entities',color:'slate',icon:sbIco.building},
     {id:'cs-branches',label:'Branches',color:'slate',icon:sbIco.store},

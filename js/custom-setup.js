@@ -1,19 +1,19 @@
-/* ══ SETUP (the old OpenDhi "Custom" menu) ═════════════════════════════════
+/* ══ MASTER MANAGEMENT (the old OpenDhi "Custom" menu) ═════════════════════════════════
    The old Custom menu - 36 pages of masters, minus its HR submenu (left out
    on purpose) - rebuilt as standard listings on the finance engine
    (finReg / finBuild in js/finance.js). Each old "Add X" + "All X" pair is
    ONE listing whose + Add is the old Add page.
 
-   Setup › Organisation   Entities, Branches, Departments, Designations,
+   Masters › Organisation   Entities, Branches, Departments, Designations,
                           Holiday Types, Leave Types (one listing, two entries)
-   Setup › Sales          Sales Processes, Service Groups, Sectors, Deal Tags,
+   Masters › Sales          Sales Processes, Service Groups, Sectors, Deal Tags,
                           Assignments, Positions
-   Setup › Finance        Exp./Rev. For, NF Types, Account Principles,
+   Masters › Finance        Exp./Rev. For, NF Types, Account Principles,
                           BP Direct/Indirect, BP Fiscal Periods, Fiscal
                           Calendar, Header Numbers + Item Numbers (one
                           listing, two entries), Finance Workflow
-   Setup › Currencies     Group Currencies, Entity Currencies, Exchange Rates
-   Setup › Website        FAQs, Testimonials
+   Masters › Currencies     Group Currencies, Entity Currencies, Exchange Rates
+   Masters › Website        FAQs, Testimonials
    Admin Access › Asset Types   old Add Asset Type (All Admin Assets is the
                           existing Admin Access › Assets).
 
@@ -568,7 +568,7 @@ csReg({page:'cs-assignments',pre:'asg',title:'Assignments',noun:'Assignment',plu
   /* An assignment needs its admin to hold an active position. */
   blockMove:'Active',
   blockers:function(r){const p=csPosOf(r.admin);return p&&p.status==='Active'?[]:['an active position for '+r.admin];},
-  blockMsg:function(r){return 'Activate is available once '+sbEsc(r.admin)+' holds an active position (Setup › Positions).';},
+  blockMsg:function(r){return 'Activate is available once '+sbEsc(r.admin)+' holds an active position (Master Management › Positions).';},
   detail:function(r){const p=csPosOf(r.admin);
     return axField(AX_ICO.fUser,'Admin',sbEsc(r.admin)+(p?' <span class="ax-sub">'+finLink('pos',p)+'</span>':''))
       +axField(SK_ICO.layers,'Assign Team',sbEsc(r.team))
@@ -585,7 +585,7 @@ csReg({page:'cs-assignments',pre:'asg',title:'Assignments',noun:'Assignment',plu
     {k:'rm',label:'Position',kind:'seg',opts:function(){return CS_RMS;},note:function(){return 'Reporting level within the team (optional).';}}
   ],
   onChange:function(d){if(d.type!=='Skill Category')d.cat='';},
-  check:function(d,self){const p=csPosOf(d.admin);if(!(p&&p.status==='Active'))return ['No active position for '+d.admin,'Add one in Setup › Positions first.'];
+  check:function(d,self){const p=csPosOf(d.admin);if(!(p&&p.status==='Active'))return ['No active position for '+d.admin,'Add one in Master Management › Positions first.'];
     if(csTwin(csAsgData,self,function(r){return r.status==='Active'&&r.admin===d.admin&&r.team===d.team;}))return [d.admin+' is already in '+d.team];return null;},
   blank:function(){return {team:'',admin:'',type:'',cat:'',rm:''};},
   draftOf:function(r){return {team:r.team,admin:r.admin,type:r.type,cat:r.cat,rm:r.rm};},
