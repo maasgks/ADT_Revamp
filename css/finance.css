@@ -113,48 +113,15 @@ th.fin-num{text-align:right!important}
 .kb-video{width:100%;max-height:320px;border-radius:var(--r-control);background:#0f172a;margin-bottom:12px}
 .kb-media{display:flex;flex-direction:column;gap:4px;border:1px dashed var(--border);border-radius:var(--r-control);padding:16px 18px;margin-bottom:12px;font-size:13.5px;color:var(--navy)}
 
-/* Calls (js/calls.js): connect card, dialer and quick dial above the Call Log */
-.jc-connect{max-width:460px;margin:48px auto;background:#fff;border:1px solid var(--border);border-radius:16px;padding:32px 34px;text-align:center}
-.jc-connect-ico{width:48px;height:48px;margin:0 auto 14px;border-radius:14px;background:#f1f5f9;color:var(--navy);display:flex;align-items:center;justify-content:center}
-.jc-connect-ico svg{width:22px;height:22px}
-.jc-connect-title{font-size:20px;font-weight:600;color:var(--navy);margin:0 0 6px}
-.jc-connect-sub{font-size:13px;color:var(--gray);line-height:1.5;margin:0 0 20px}
-.jc-connect-field{text-align:left}
-.jc-connect-btn{width:100%;margin-top:4px}
-.jc-connect-points{text-align:left;margin:22px 0 0;padding:16px 0 0 18px;border-top:1px solid var(--border);font-size:12.5px;color:var(--gray);line-height:1.6}
-.jc-connect-wait{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--navy);padding:14px 0}
-.jc-spin{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;border-top-color:var(--navy);animation:jcSpin .8s linear infinite}
+/* Calls (js/calls.js): the New Call form (standard create popup) - connect wait, live call card */
 @keyframes jcSpin{to{transform:rotate(360deg)}}
-.jc-work{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;margin-bottom:18px}
-.jc-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px}
-.jc-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.jc-from{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray)}
-.jc-from .cs-wrap{width:170px}
-.jc-status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray)}
-.jc-ok-dot,.jc-live-dot{width:8px;height:8px;border-radius:50%;background:var(--st-ok-fg,#16a34a);display:inline-block}
-.jc-num-row{display:flex;gap:8px;align-items:center}
-.jc-num-row .cs-wrap{width:90px;flex:0 0 90px}
-.jc-num{flex:1;font-size:16px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
-.jc-del{flex:0 0 38px;height:38px;border:1px solid var(--border);border-radius:var(--r-control);background:#fff;color:var(--gray);cursor:pointer;display:flex;align-items:center;justify-content:center}
-.jc-del svg{width:17px;height:17px}
-.jc-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.jc-key{height:42px;border:1px solid var(--border);border-radius:10px;background:#fff;font:inherit;font-size:16px;color:var(--navy);cursor:pointer}
-.jc-key:hover{background:#f8fafc}
-.jc-call-btn{width:100%;gap:8px}
-.jc-call-btn svg,.jc-c-call svg,.fin-kid-btns .btn-outline svg{width:15px;height:15px}
-.jc-matches{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.jc-contact{display:flex;align-items:center;gap:12px;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;text-align:left;font:inherit}
-.jc-contact:hover{background:#f8fafc}
-.jc-ava{width:32px;height:32px;border-radius:50%;background:#f1f5f9;color:var(--navy);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.jc-c-txt{flex:1;min-width:0;display:flex;flex-direction:column}
-.jc-c-name{font-size:13px;color:var(--navy)}
-.jc-c-sub{font-size:11.5px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jc-c-call{color:var(--gray)}
-.jc-empty{font-size:12.5px;color:var(--gray);padding:12px 4px}
-.jc-live{display:flex;flex-direction:column;gap:10px}
-.jc-live-top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray)}
+.jc-wait{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--navy);padding:10px 0}
+.jc-spin{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;border-top-color:var(--navy);animation:jcSpin .8s linear infinite}
+.jc-live-card{border:1px solid var(--border);border-radius:var(--r-card);padding:16px 18px;display:flex;flex-direction:column;gap:6px;background:#f8f9fb}
+.jc-live-top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray);font-variant-numeric:tabular-nums}
+.jc-live-dot{width:8px;height:8px;border-radius:50%;background:var(--st-ok-fg,#16a34a);display:inline-block}
 .jc-live-name{font-size:18px;font-weight:600;color:var(--navy)}
-.jc-live-sub{font-size:12.5px;color:var(--gray);margin-top:-6px}
-.jc-live-btns{display:flex;gap:8px;justify-content:flex-end}
+.jc-live-sub{font-size:12.5px;color:var(--gray)}
+.jc-modal .ep-save-btn svg,.fin-kid-btns .btn-outline svg{width:15px;height:15px;margin-right:6px;vertical-align:-2px}
 @media (prefers-reduced-motion:reduce){.jc-spin{animation:none}}
 .fin-table td .jc-note-cell{max-width:140px}

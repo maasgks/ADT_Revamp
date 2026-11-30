@@ -1,103 +1,177 @@
 /* ══ CALLS (JustCall) ═════════════════════════════════════════════════════════
    The old sidebar "Call" item embedded JustCall's own web app - its sign-in
-   page inside an iframe. Here it is CRM > Calls, built on the finance engine:
+   page inside an iframe. Here it is CRM > Calls: the standard Call Log
+   listing (filter bar + count tiles, table, right panel), like every page.
 
-   1. NOT CONNECTED: our own Connect JustCall card. It does not copy JustCall's
-      sign-in: in the live app "Connect" hands over to JustCall's own sign-in
-      (OAuth) and comes back connected - ADT never sees the password. In this
-      prototype the hand-over is simulated.
-   2. CONNECTED: a calling workspace above the standard Call Log listing -
-      a dialer (country code, keypad, the JustCall number to call from) and
-      quick dial from CRM contacts and vendors. A call shows a live bar
-      (timer, mute, hold, notes); ending it asks for the outcome and a note.
-      The call is logged here and on the client's or vendor's own Calls tab.
+   Placing a call is the topbar + (New Call), on the standard create form:
+     1. pick a client contact or vendor (a searchable list) or type a number,
+        and the JustCall number to call from;
+     2. Call - the same form shows the live call (timer, notes, Mute, Hold,
+        End Call);
+     3. End Call - it asks for the outcome and a note, and Save Call logs it
+        here and on the client's or vendor's own Calls tab.
+   A row's panel has Call Again, which goes straight to step 2.
+
+   JustCall is connected from the filter row (Connect JustCall / Disconnect
+   after Search). Connect is our own small form - it does not copy JustCall's
+   sign-in: in the live app it hands over to JustCall's own sign-in (OAuth)
+   and comes back connected, so ADT never sees the password. Here the
+   hand-over is simulated. The Call Log stays readable while disconnected.
+
+   2026-11-30: the user rejected the earlier dialer keypad + quick-dial cards
+   above the listing as off-standard; they were replaced by this form.
 
    Nothing here dials a real number: this is the prototype of the
    integration's screens. */
 const JC={connected:false,email:'',number:'+91 40 4000 1234',connecting:false,
+  modal:'',   // '' | 'connect' | 'call'
+  via:'Contact',contact:'',code:'+91',dial:'',
   call:null,  // {name,number,linkType,linkId,start,muted,held,note}
-  ended:null, // the call waiting for its outcome
-  dial:'',code:'+91',q:''};
+  ended:null  // the call waiting for its outcome
+};
 const JC_NUMBERS=['+91 40 4000 1234','+44 20 3000 5678','+46 8 5000 9012'];
 const JC_CODES=['+91','+44','+46','+971','+65','+1'];
 const JC_OUTCOMES=['Connected','No Answer','Voicemail','Busy','Wrong Number'];
 const JC_ICO={
   phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
-  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>',
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
 };
 function jcFmt(s){s=Math.max(0,Math.round(s));const m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x;}
 
-/* ── Contacts the dialer can reach: client contacts and vendors ── */
+/* ── Contacts a call can go to: client contacts and vendors ── */
 function jcContacts(){
   const out=[];
   (typeof cliData!=='undefined'?cliData:[]).forEach(function(c){if(c.status==='Deleted')return;
     c.contacts.forEach(function(p){if(p.status==='Active')out.push({name:p.name,sub:c.company,number:p.code+' '+p.mobile,linkType:'Client',linkId:c.id});});});
-  (typeof vendorsData!=='undefined'?vendorsData:[]).forEach(function(v){if(v.status==='Active')out.push({name:v.first+' '+v.last,sub:'Vendor · '+v.position,number:'+91 '+v.mobile,linkType:'Vendor',linkId:v.key});});
+  (typeof vendorsData!=='undefined'?vendorsData:[]).forEach(function(v){if(v.status==='Active')out.push({name:v.first+' '+v.last,sub:'Vendor',number:'+91 '+v.mobile,linkType:'Vendor',linkId:v.key});});
+  /* One label per contact, safe to sit in an option's onclick. */
+  out.forEach(function(c){c.label=(c.name+' · '+c.sub+' · '+c.number).replace(/'/g,'’');});
   return out;
 }
-function jcMatches(){const q=JC.q.trim().toLowerCase(),all=jcContacts();
-  return (q?all.filter(function(c){return (c.name+' '+c.sub+' '+c.number).toLowerCase().indexOf(q)>=0;}):all).slice(0,6);}
+function jcByLabel(l){return jcContacts().find(function(c){return c.label===l;})||null;}
 
-/* ── Connect ── */
+/* ── The form (connect, or a call) on the standard create popup ── */
+function jcSync(){
+  if(document.getElementById('csw-jc-contact'))JC.contact=getCSValue('jc-contact');
+  if(document.getElementById('csw-jc-code'))JC.code=getCSValue('jc-code')||JC.code;
+  if(document.getElementById('csw-jc-from'))JC.number=getCSValue('jc-from')||JC.number;
+  const n=document.getElementById('jc-num');if(n)JC.dial=n.value;
+  const e=document.getElementById('jc-email');if(e)JC.email=e.value.trim();
+  const t=document.getElementById('jc-note');if(t&&JC.call)JC.call.note=t.value;
+  const w=document.getElementById('jc-wrap-note');if(w&&JC.ended)JC.ended.note=w.value;
+}
+function jcNewCall(){
+  if(page!=='crm-calls')navigatePage('crm-calls');
+  JC.modal=JC.connected?'call':'connect';renderADTPage();
+  if(JC.modal==='connect')setTimeout(function(){const e=document.getElementById('jc-email');if(e)e.focus();},0);
+}
+function jcClose(){
+  jcSync();
+  if(JC.call){showToast('End the call first','error');return;}
+  if(JC.ended){showToast('Save or discard the call first','error','Pick its outcome, then Save Call.');return;}
+  JC.modal='';JC.connecting=false;renderADTPage();
+}
+function jcVia(v){jcSync();JC.via=v;renderADTPage();}
 function jcConnect(){
-  const el=document.getElementById('jc-email'),email=el?el.value.trim():'';
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showToast('Enter your JustCall business email','error');if(el)el.focus();return;}
-  JC.email=email;JC.connecting=true;renderADTPage();
-  setTimeout(function(){JC.connecting=false;JC.connected=true;renderADTPage();showToast('JustCall connected','success','Calls now go through '+JC.number+'.');},700);
+  jcSync();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(JC.email)){showToast('Enter your JustCall business email','error');const el=document.getElementById('jc-email');if(el)el.focus();return;}
+  JC.connecting=true;renderADTPage();
+  setTimeout(function(){JC.connecting=false;JC.connected=true;JC.modal='';renderADTPage();showToast('JustCall connected','success','Calls now go through '+JC.number+'. Place one from +.');},700);
 }
-function jcDisconnect(){if(JC.call){showToast('End the call first','error');return;}JC.connected=false;renderADTPage();showToast('JustCall disconnected','info');}
-function jcConnectHTML(){
-  return '<div class="lp-page"><div class="jc-connect">'
-    +'<div class="jc-connect-ico">'+JC_ICO.phone+'</div>'
-    +'<h2 class="jc-connect-title">Connect JustCall</h2>'
-    +'<p class="jc-connect-sub">Call clients, contacts and vendors from here, and keep every call on their record. Connect once with your JustCall account.</p>'
-    +(JC.connecting?'<div class="jc-connect-wait"><span class="jc-spin"></span>Waiting for JustCall to confirm…</div>'
-      :'<div class="ep-form-group jc-connect-field"><label class="ep-form-label" for="jc-email">JustCall business email</label>'
-        +'<input class="ep-form-input" id="jc-email" type="email" value="'+attrSafe(JC.email||(typeof finEmailOf==='function'?finEmailOf(CURRENT_USER):''))+'" placeholder="name@company.com" onkeydown="if(event.key===\'Enter\')jcConnect()"></div>'
-        +'<button class="btn-primary jc-connect-btn" onclick="jcConnect()">Continue to JustCall</button>')
-    +'<ul class="jc-connect-points"><li>You sign in on JustCall\'s own page - ADT never sees your password.</li>'
-    +'<li>Calls use your JustCall numbers and are logged against the client or vendor.</li>'
-    +'<li>Disconnect any time from this page.</li></ul>'
-    +'</div></div>';
-}
-
-/* ── The dialer ── */
-function jcSync(){const n=document.getElementById('jc-num'),q=document.getElementById('jc-q');if(n)JC.dial=n.value;if(q)JC.q=q.value;
-  if(document.getElementById('csw-jc-code'))JC.code=getCSValue('jc-code')||JC.code;if(document.getElementById('csw-jc-from'))JC.number=getCSValue('jc-from')||JC.number;}
-function jcKey(k){jcSync();JC.dial=(JC.dial+k).slice(0,15);const n=document.getElementById('jc-num');if(n){n.value=JC.dial;n.focus();}}
-function jcBack(){jcSync();JC.dial=JC.dial.slice(0,-1);const n=document.getElementById('jc-num');if(n)n.value=JC.dial;}
-function jcSearch(){jcSync();const box=document.getElementById('jc-matches');if(box)box.innerHTML=jcMatchesHTML();}
-function jcMatchesHTML(){const m=jcMatches();
-  return m.length?m.map(function(c,i){return '<button type="button" class="jc-contact" onclick="jcDialContact('+i+')"><span class="jc-ava">'+sbEsc((c.name.split(' ').map(function(w){return w[0];}).join('')).slice(0,2).toUpperCase())+'</span>'
-    +'<span class="jc-c-txt"><span class="jc-c-name">'+sbEsc(c.name)+'</span><span class="jc-c-sub">'+sbEsc(c.sub)+' · '+sbEsc(c.number)+'</span></span><span class="jc-c-call">'+JC_ICO.phone+'</span></button>';}).join('')
-    :'<div class="jc-empty">No contact matches. Type a number on the keypad instead.</div>';}
-function jcDialContact(i){jcSync();const c=jcMatches()[i];if(!c)return;jcStart({name:c.name,number:c.number,linkType:c.linkType,linkId:c.linkId});}
-function jcDialNumber(){jcSync();const d=JC.dial.replace(/[^\d*#]/g,'');if(d.length<6){showToast('Enter the number to call','error');return;}
+function jcDisconnect(){if(JC.call||JC.ended){showToast('Finish the call first','error');return;}JC.connected=false;renderADTPage();showToast('JustCall disconnected','info');}
+function jcPlace(){
+  jcSync();
+  if(JC.via==='Contact'){
+    const c=jcByLabel(JC.contact);if(!c){showToast('Pick who to call','error');return;}
+    jcStart({name:c.name,number:c.number,linkType:c.linkType,linkId:c.linkId});return;
+  }
+  const d=JC.dial.replace(/[^\d]/g,'');if(d.length<6){showToast('Enter the number to call','error','At least 6 digits.');return;}
   const num=JC.code+' '+d,known=jcContacts().find(function(c){return c.number.replace(/\D/g,'').slice(-10)===d.slice(-10);});
-  jcStart(known?{name:known.name,number:num,linkType:known.linkType,linkId:known.linkId}:{name:'',number:num,linkType:'',linkId:null});}
+  jcStart(known?{name:known.name,number:num,linkType:known.linkType,linkId:known.linkId}:{name:'',number:num,linkType:'',linkId:null});
+}
 let jcTimer=null;
 function jcStart(c){
+  if(!JC.connected){JC.modal='connect';renderADTPage();showToast('Connect JustCall first','info');return;}
   if(JC.call){showToast('You are already on a call','error');return;}
-  if(JC.ended){showToast('Save the last call first','error','Pick its outcome below the dialer.');return;}
-  JC.call=Object.assign({start:Date.now(),muted:false,held:false,note:''},c);JC.dial='';
+  if(JC.ended){JC.modal='call';renderADTPage();showToast('Save the last call first','error','Pick its outcome.');return;}
+  if(page!=='crm-calls')navigatePage('crm-calls');
+  JC.call=Object.assign({start:Date.now(),muted:false,held:false,note:''},c);JC.dial='';JC.contact='';JC.modal='call';
   renderADTPage();
   clearInterval(jcTimer);jcTimer=setInterval(function(){const el=document.getElementById('jc-timer');if(!JC.call){clearInterval(jcTimer);return;}if(el)el.textContent=jcFmt((Date.now()-JC.call.start)/1000);},1000);
 }
-function jcToggle(k){if(!JC.call)return;const n=document.getElementById('jc-note');if(n)JC.call.note=n.value;JC.call[k]=!JC.call[k];renderADTPage();}
-function jcEnd(){if(!JC.call)return;const n=document.getElementById('jc-note');if(n)JC.call.note=n.value;
+function jcToggle(k){if(!JC.call)return;jcSync();JC.call[k]=!JC.call[k];renderADTPage();}
+function jcEnd(){if(!JC.call)return;jcSync();
   clearInterval(jcTimer);JC.ended=Object.assign({},JC.call,{secs:Math.max(1,Math.round((Date.now()-JC.call.start)/1000))});JC.call=null;renderADTPage();}
 function jcSave(){
-  const e=JC.ended;if(!e)return;const out=getCSValue('jc-out'),noteEl=document.getElementById('jc-wrap-note'),note=noteEl?noteEl.value.trim():e.note;
+  const e=JC.ended;if(!e)return;jcSync();const out=getCSValue('jc-out'),note=String(e.note||'').trim();
   if(!out){showToast('Pick the call outcome','error');return;}
   const st=stampNow(),connected=out==='Connected',status=connected?'Completed':out==='No Answer'||out==='Busy'?'Missed':'Follow Up';
   const r={id:callData.reduce(function(m,x){return Math.max(m,x.id);},0)+1,key:callData.reduce(function(m,x){return Math.max(m,x.key);},0)+1,dir:'Outgoing',name:e.name,number:e.number,from:JC.number,
     linkType:e.linkType,linkId:e.linkId,secs:connected?e.secs:0,outcome:out,note:note,agent:CURRENT_USER,status:status,createdBy:CURRENT_USER,createdAt:axStamp()};
   r.keyStr=FIN.call.keyOf(r);r.logs=[{date:st.date,time:st.time,user:CURRENT_USER,status:status,action:'Call logged: '+out+'.'}];
-  callData.unshift(r);jcMirror(r);JC.ended=null;lpLanded('crm-calls',r.id);renderADTPage();
+  callData.unshift(r);jcMirror(r);JC.ended=null;JC.modal='';FIN.call.st.statusF='';lpLanded('crm-calls',r.id);renderADTPage();
   showToast('Call logged','success',(e.name||e.number)+' - '+out+'.');
 }
-function jcDiscard(){JC.ended=null;renderADTPage();}
+function jcDiscard(){JC.ended=null;JC.modal='';renderADTPage();showToast('Call not logged','info');}
+
+/* The form: one popup, three states (idle / on a call / ended), plus Connect. */
+function jcModalHTML(){
+  if(!JC.modal)return '';
+  let title,sub,body,foot,closable=true;
+  if(JC.modal==='connect'){
+    title='Connect JustCall';
+    sub='You sign in on JustCall\'s own page - ADT never sees your password. Calls then go through your JustCall numbers and are logged against the client or vendor.';
+    body=JC.connecting?'<div class="ep-form-group ep-form-full"><div class="jc-wait"><span class="jc-spin"></span>Waiting for JustCall to confirm…</div></div>'
+      :'<div class="ep-form-group ep-form-full"><label class="ep-form-label" for="jc-email">JustCall Business Email <span class="req">*</span></label>'
+        +'<input class="ep-form-input" id="jc-email" type="email" value="'+attrSafe(JC.email||(typeof finEmailOf==='function'?finEmailOf(CURRENT_USER):''))+'" placeholder="name@company.com" onkeydown="if(event.key===\'Enter\')jcConnect()"></div>';
+    foot='<button class="ep-cancel-btn" onclick="jcClose()">Cancel</button><button class="ep-save-btn" onclick="jcConnect()"'+(JC.connecting?' disabled':'')+'>Continue to JustCall</button>';
+  }else if(JC.call){const c=JC.call;closable=false;
+    title='On a Call';
+    sub='The call is live. Notes typed here are kept with the call.';
+    body='<div class="ep-form-group ep-form-full"><div class="jc-live-card"><div class="jc-live-top"><span class="jc-live-dot"></span><span id="jc-timer">'+jcFmt((Date.now()-c.start)/1000)+'</span>'
+        +(c.held?' · on hold':'')+(c.muted?' · muted':'')+'</div>'
+        +'<div class="jc-live-name">'+sbEsc(c.name||c.number)+'</div><div class="jc-live-sub">'+sbEsc(c.name?c.number:'Unknown number')+(c.linkType?' · '+c.linkType:'')+' · from '+sbEsc(JC.number)+'</div></div></div>'
+      +'<div class="ep-form-group ep-form-full"><label class="ep-form-label" for="jc-note">Notes</label><textarea class="ep-form-input ax-notes" id="jc-note" placeholder="Notes while you talk">'+sbEsc(c.note)+'</textarea></div>';
+    foot='<button class="btn-outline" onclick="jcToggle(\'muted\')">'+(c.muted?'Unmute':'Mute')+'</button>'
+      +'<button class="btn-outline" onclick="jcToggle(\'held\')">'+(c.held?'Resume':'Hold')+'</button><button class="ep-save-btn" onclick="jcEnd()">End Call</button>';
+  }else if(JC.ended){const e=JC.ended;closable=false;
+    title='Log Call';
+    sub='Call with '+sbEsc(e.name||e.number)+' ended after '+jcFmt(e.secs)+'. Save it to the Call Log'+(e.linkType?' and the '+e.linkType.toLowerCase()+'\'s Calls tab':'')+'.';
+    body='<div class="ep-form-group"><label class="ep-form-label">Outcome <span class="req">*</span></label>'+axCS('jc-out',JC_OUTCOMES,'','Select Outcome')+'</div>'
+      +'<div class="ep-form-group"><label class="ep-form-label">Contact</label><div class="ep-form-input fin-calc">'+sbEsc(e.name||'Unknown')+' · '+sbEsc(e.number)+'</div></div>'
+      +'<div class="ep-form-group ep-form-full"><label class="ep-form-label" for="jc-wrap-note">Note</label><textarea class="ep-form-input ax-notes" id="jc-wrap-note" placeholder="What was agreed">'+sbEsc(e.note)+'</textarea></div>';
+    foot='<button class="ep-cancel-btn" onclick="jcDiscard()">Discard</button><button class="ep-save-btn" onclick="jcSave()">Save Call</button>';
+  }else{
+    title='New Call';
+    sub='Call a client contact or vendor, or any number, through JustCall. The call is logged when it ends.';
+    const contact=JC.via==='Contact';
+    body='<div class="ep-form-group ep-form-full"><label class="ep-form-label">Call</label><div class="segmented is-compact fin-seg">'
+        +['Contact','Number'].map(function(v){return '<button type="button" class="seg-btn'+(JC.via===v?' active':'')+'" onclick="jcVia(\''+v+'\')">'+(v==='Contact'?'A contact or vendor':'A number')+'</button>';}).join('')+'</div></div>'
+      +(contact?'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Contact <span class="req">*</span></label>'
+          +axCS('jc-contact',jcContacts().map(function(c){return c.label;}),JC.contact,'Search a client contact or vendor')
+          +'<div class="fin-note">Client contacts (CRM › Clients) and active vendors.</div></div>'
+        :'<div class="ep-form-group"><label class="ep-form-label">Country Code</label>'+axCS('jc-code',JC_CODES,JC.code,'Code')+'</div>'
+          +'<div class="ep-form-group"><label class="ep-form-label" for="jc-num">Number <span class="req">*</span></label>'
+          +'<input class="ep-form-input" id="jc-num" inputmode="tel" value="'+attrSafe(JC.dial)+'" placeholder="e.g. 9810012345" onkeydown="if(event.key===\'Enter\')jcPlace()">'
+          +'<div class="fin-note">A number that belongs to a contact is linked to them.</div></div>')
+      +'<div class="ep-form-group"><label class="ep-form-label">Call From</label>'+axCS('jc-from',JC_NUMBERS,JC.number,'Number')
+      +'<div class="fin-note">Your JustCall number the other side sees.</div></div>';
+    foot='<button class="ep-cancel-btn" onclick="jcClose()">Cancel</button><button class="ep-save-btn" onclick="jcPlace()">'+JC_ICO.phone+'Call</button>';
+  }
+  return '<div class="ct-modal-overlay">'
+    +'<div class="ct-modal ct-modal--form ax-modal jc-modal" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+title+'</span>'
+      +'<button class="ct-modal-close" onclick="jcClose()"'+(closable?'':' title="Finish the call first"')+'>'+AX_ICO.x+'</button></div>'
+    +'<p class="ct-modal-sub">'+sub+'</p>'
+    +'<div class="ep-form-grid">'+body+'</div>'
+    +'<div class="ct-modal-foot"><div class="ct-modal-btns">'+foot+'</div></div></div></div>';
+}
+/* Connect / Disconnect sit after Search, like every page's own buttons. */
+function jcActionsHTML(){
+  return JC.connected?'<button class="btn-outline" onclick="jcDisconnect()" title="Connected as '+attrSafe(JC.email)+'">Disconnect JustCall</button>'
+    :'<button class="btn-outline" onclick="jcNewCall()">Connect JustCall</button>';
+}
+
 /* The call also lands on the client's or vendor's own Calls tab. */
 function jcMirror(r){
   if(r.linkType==='Client'&&typeof cliRec==='function'){const c=cliRec(r.linkId);if(c){const p=String(r.createdAt).split(' | ');c.calls.unshift({date:p[0],time:p[1],by:r.agent,who:r.name,outcome:r.outcome,note:r.note||'Logged from Calls.'});}}
@@ -114,36 +188,7 @@ function jcLinkHTML(r){
   if(r.linkType==='Vendor'&&typeof vendorsData!=='undefined'){const v=vendorsData.find(function(x){return x.key===r.linkId;});return v?sbEsc(v.first+' '+v.last)+' <span class="ax-sub">vendor</span>':'';}
   return '';
 }
-function jcWorkspaceHTML(){
-  const keys=['1','2','3','4','5','6','7','8','9','*','0','#'];
-  let main;
-  if(JC.call){const c=JC.call;
-    main='<div class="jc-live"><div class="jc-live-top"><span class="jc-live-dot"></span>On a call · <span id="jc-timer">'+jcFmt((Date.now()-c.start)/1000)+'</span>'+(c.held?' · on hold':'')+(c.muted?' · muted':'')+'</div>'
-      +'<div class="jc-live-name">'+sbEsc(c.name||c.number)+'</div><div class="jc-live-sub">'+sbEsc(c.name?c.number:'Unknown number')+(c.linkType?' · '+c.linkType:'')+'</div>'
-      +'<textarea class="ep-form-input ax-notes" id="jc-note" placeholder="Notes while you talk">'+sbEsc(c.note)+'</textarea>'
-      +'<div class="jc-live-btns"><button class="btn-outline" onclick="jcToggle(\'muted\')">'+(c.muted?'Unmute':'Mute')+'</button>'
-      +'<button class="btn-outline" onclick="jcToggle(\'held\')">'+(c.held?'Resume':'Hold')+'</button><button class="btn-primary" onclick="jcEnd()">End Call</button></div></div>';
-  }else if(JC.ended){const e=JC.ended;
-    main='<div class="jc-live"><div class="jc-live-top">Call ended · '+jcFmt(e.secs)+'</div><div class="jc-live-name">'+sbEsc(e.name||e.number)+'</div>'
-      +'<div class="ep-form-group"><label class="ep-form-label">Outcome <span class="req">*</span></label>'+axCS('jc-out',JC_OUTCOMES,'','Select Outcome')+'</div>'
-      +'<div class="ep-form-group"><label class="ep-form-label">Note</label><textarea class="ep-form-input ax-notes" id="jc-wrap-note" placeholder="What was agreed">'+sbEsc(e.note)+'</textarea></div>'
-      +'<div class="jc-live-btns"><button class="btn-outline" onclick="jcDiscard()">Discard</button><button class="btn-primary" onclick="jcSave()">Save Call</button></div></div>';
-  }else{
-    main='<div class="jc-pad"><div class="jc-num-row">'+axCS('jc-code',JC_CODES,JC.code,'Code')
-      +'<input class="ep-form-input jc-num" id="jc-num" value="'+attrSafe(JC.dial)+'" placeholder="Number" onkeydown="if(event.key===\'Enter\')jcDialNumber()">'
-      +'<button type="button" class="jc-del" title="Delete a digit" aria-label="Delete a digit" onclick="jcBack()">'+JC_ICO.back+'</button></div>'
-      +'<div class="jc-keys">'+keys.map(function(k){return '<button type="button" class="jc-key" onclick="jcKey(\''+k+'\')">'+k+'</button>';}).join('')+'</div>'
-      +'<button class="btn-primary jc-call-btn" onclick="jcDialNumber()">'+JC_ICO.phone+'Call</button></div>';
-  }
-  return '<div class="jc-work">'
-    +'<div class="jc-card jc-card-dial"><div class="jc-card-head"><span class="lp-sb-section-title">Dialer</span>'
-      +'<span class="jc-from">From '+axCS('jc-from',JC_NUMBERS,JC.number,'Number')+'</span></div>'+main+'</div>'
-    +'<div class="jc-card jc-card-contacts"><div class="jc-card-head"><span class="lp-sb-section-title">Quick Dial</span>'
-      +'<span class="jc-status"><span class="jc-ok-dot"></span>JustCall connected · '+sbEsc(JC.email)+' <button class="btn-outline btn-sm" onclick="jcDisconnect()">Disconnect</button></span></div>'
-      +'<input class="ep-form-input" id="jc-q" value="'+attrSafe(JC.q)+'" placeholder="Search a client contact or vendor" oninput="jcSearch()">'
-      +'<div class="jc-matches" id="jc-matches">'+jcMatchesHTML()+'</div></div>'
-    +'</div>';
-}
+
 
 /* ── The Call Log ── */
 function callSeed(id,key,dir,name,number,linkType,linkId,secs,outcome,note,agent,at){
@@ -163,8 +208,9 @@ const callData=[
 function callRedial(id){const r=finRec('call',id);if(!r)return;jcStart({name:r.name,number:r.number,linkType:r.linkType,linkId:r.linkId});}
 finReg({page:'crm-calls',pre:'call',title:'Calls',noun:'Call',plural:'calls',data:callData,
   keyOf:function(r){return 'CL-'+r.key;},name:function(r){return r.name||r.number;},
-  gate:function(){return JC.connected?'':jcConnectHTML();},
-  head:jcWorkspaceHTML,
+  /* Connect / Disconnect after Search; New Call (topbar +) opens the call form. */
+  actions:{html:jcActionsHTML},
+  extra:jcModalHTML,
   hay:function(r){return [r.name,r.number,r.note,r.agent,r.outcome,r.dir].join(' ');},
   searchPh:'Search calls',
   start:'Completed',tiles:['Completed','Missed','Follow Up'],
@@ -190,10 +236,11 @@ finReg({page:'crm-calls',pre:'call',title:'Calls',noun:'Call',plural:'calls',dat
     return axField(AX_ICO.fUser,'Contact',sbEsc(r.name||'Unknown'))+axField(LBP_ICO.phone,'Number',sbEsc(r.number))
       +axField(EC_ICO.tag,'Direction',r.dir+' <span class="ax-sub">'+(r.dir==='Outgoing'?'from':'to')+' '+sbEsc(r.from)+'</span>')
       +axField(EC_ICO.tag,'Outcome',r.outcome)+axField(AX_ICO.fCal,'Duration',r.secs?jcFmt(r.secs):'—')
-      +axField(JC_ICO.link,'Linked To',jcLinkHTML(r)||'Not linked')+axField(AX_ICO.fUser,'Agent',sbEsc(r.agent))
-      +axField(FIN_ICO.note,'Note',sbEsc(r.note),true)
-      +'</div><div class="fin-kid-btns"><button class="btn-outline" onclick="callRedial('+r.id+')">'+JC_ICO.phone+'Call Again</button></div><div class="lp-sb-detail-grid">';
+      +axField(JC_ICO.link,'Linked To',jcLinkHTML(r)||'Not linked')
+      +axField(FIN_ICO.note,'Note',sbEsc(r.note),true);
   },
+  /* Under the fields, never inside their grid. */
+  detailAfter:function(r){return '<div class="fin-kid-btns"><button class="btn-outline" onclick="callRedial('+r.id+')">'+JC_ICO.phone+'Call Again</button></div>';},
   form:[],blank:function(){return {};},draftOf:function(){return {};},make:function(){return {};},addSub:''
 });
 Object.assign(SB_STATUS_TONE,{'follow-up':'wait',missed:'bad'});
