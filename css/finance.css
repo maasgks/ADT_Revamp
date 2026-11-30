@@ -16,6 +16,8 @@
 /* Money reads right-aligned, in tabular figures, never wrapped. */
 .fin-num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
 th.fin-num{text-align:right!important}
+/* Listings show every detail left-aligned (user rule, 2026-11-30): figures keep tabular digits, never move right. */
+.lp-table th.fin-num,.lp-table td.fin-num{text-align:left!important}
 .fin-table .ax-c-trunc{max-width:260px}
 .lp-table-card:has(>.fin-table){overflow-x:auto;overscroll-behavior-x:contain}
 .fin-table td .lp-status-badge{white-space:nowrap}
