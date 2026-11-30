@@ -4,8 +4,8 @@
    plan progress bar, the voucher lines editor and the report table. */
 
 /* Filters */
-.lp-page .fin-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:auto;flex:1 1 170px;min-width:130px}
-.fin-top .lp-filter-bar-row .cs-wrap{width:auto;flex:1 1 140px;min-width:112px}
+.lp-page .fin-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:200px;flex:0 1 200px;min-width:130px}
+.fin-top .lp-filter-bar-row .cs-wrap{width:140px;flex:0 1 140px;min-width:112px}
 /* Page buttons (Export, Generate for Month...) sit after Search on the same line */
 .fin-top .lp-filter-bar-row{flex-wrap:nowrap}
 .fin-top .lp-filter-bar-row>button{flex-shrink:0;white-space:nowrap}
