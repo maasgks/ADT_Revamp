@@ -3200,7 +3200,11 @@ function cdToggle(btn){
    alignLeft, because a date panel belongs under the left edge of its field;
    no width, because the calendar has its own. */
 function cdPlace(btn,panel){
-  placeAnchoredMenu(panel,btn.getBoundingClientRect(),{alignLeft:true});
+  /* The calendar opens exactly as wide as its field (user rule, 2026-11-30) -
+     the day grid is 7 x 1fr, so it simply stretches. Only a field too narrow
+     to hold seven tappable days (a filter-bar date, say) keeps 240px. */
+  const fw=Math.round(btn.getBoundingClientRect().width);
+  placeAnchoredMenu(panel,btn.getBoundingClientRect(),{alignLeft:true,width:Math.max(240,fw)});
   /* A capped calendar scrolls its weeks, and starting them at the first of the
      month would hide the day the field is already set to. placeAnchoredMenu
      does this for menus by scrolling the menu itself; here the scroller is the
