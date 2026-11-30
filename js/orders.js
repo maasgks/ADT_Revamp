@@ -78,7 +78,7 @@ const ordData=[
   ordSeed(2,2041,{skill:'SAP FICO',start:'2026-04-01',end:'2027-03-31',vendor:'Swift Staffing Solutions',vAmount:300000,client:'Acme Robotics India Pvt Ltd',concern:'Ravi Kumar',
     sAmount:360000,tsDate:'2026-04-30',purchaseAcct:'Payroll Cost',salesAcct:'EOR Fees',status:'Running',createdAt:'20 Mar 2026 | 10:00:00 AM'}),
   ordSeed(1,2035,{skill:'Php',orderCat:'Contractor',start:'2025-10-01',end:'2026-03-31',vendor:'Swift Staffing Solutions',vendorCat:'Staffing Vendor',vAmount:150000,
-    client:'Brightpath Learning LLP',concern:'Rohan Das',sAmount:185000,tsDate:'2025-10-31',purchaseAcct:'Contractor Fees',salesAcct:'Contractor Billing',status:'Finance Completed',createdAt:'15 Sep 2025 | 10:00:00 AM'})
+    client:'Brightpath Learning LLP',concern:'Rohan Das',sAmount:185000,tsDate:'2025-10-31',purchaseAcct:'Contractor Fees',salesAcct:'Contractor Billing',status:'Completed',createdAt:'15 Sep 2025 | 10:00:00 AM'})
 ];
 function ordRec(id){return ordData.find(function(o){return o.id===id;})||null;}
 function ordByKey(k){return ordData.find(function(o){return o.status!=='Deleted'&&o.key===k;})||null;}
@@ -101,7 +101,7 @@ function ordSyncPlanning(){
       taxExp:o.vTaxable==='Yes',taxRev:o.sTaxable==='Yes'});
   });
 }
-const ORD_MOVES={'Pending':['Onboarding','Cancelled'],'Onboarding':['Running','Cancelled'],'Running':['Finance Completed'],'Cancelled':['Pending'],'Finance Completed':[],'Deleted':[]};
+const ORD_MOVES={'Pending':['Onboarding','Cancelled'],'Onboarding':['Running','Cancelled'],'Running':['Completed'],'Cancelled':['Pending'],'Completed':[],'Deleted':[]};
 const ORD_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
 function ordSide(r,who){
   const v=who==='v';
@@ -140,35 +140,32 @@ function ordBpToggle(id,bpId){
 finReg({page:'ord-orders',pre:'ord',title:'Orders',noun:'Order',plural:'orders',data:ordData,
   keyOf:function(r){return 'ORD-'+r.key;},name:function(r){return r.skill+' · '+r.client;},
   hay:function(r){return [r.skill,r.client,r.concern,r.vendor,r.deal,r.vendorCat,r.svcGroup,r.orderCat,ordProcess(r)].join(' ');},
-  searchPh:'Search order, skill, BP',
+  searchPh:'Search orders',
   actions:{html:function(){return '<button class="btn-outline" onclick="finExport(\'ord\')">Export</button>';}},
   csv:{head:['Key','Deal Id','Deal Type','Order Type','Sales Process','Skill / Course Name','Service Group','Order Category','Sales Type','Role Type','Working Country',
       'Start From','End To','Duration (months)','User','Concern Person','Sales Rate Type','Sales Amount','Sales Currency','Group Exc Rate','Sales Account','User Taxable','User Payment Terms',
       'Vendor','Vendor Category','Vendor Rate Type','Vendor Amount','Vendor Currency','Pay Type','Category','Purchase Account','Vendor Taxable','Vendor Payment Terms','Status'],
     row:function(r){return [r.keyStr,r.deal,r.dealType,r.orderType,ordProcess(r),r.skill,r.svcGroup,r.orderCat,r.salesType,r.roleType,r.country,r.start,r.end,ordMonths(r.start,r.end),
       r.client,r.concern,r.sRate,r.sAmount,r.sCur,r.excRate,r.salesAcct,r.sTaxable,r.sTerms,r.vendor,r.vendorCat,r.vRate,r.vAmount,r.vCur,r.vPay,r.vCategory,r.purchaseAcct,r.vTaxable,r.vTerms,r.status];}},
-  tiles:['Pending','Onboarding','Running','Finance Completed','Cancelled'],moves:ORD_MOVES,
-  labels:{'Onboarding':'Start Onboarding','Running':'Mark Running','Finance Completed':'Finance Completed','Cancelled':'Cancel','Pending':'Reopen'},
-  path:{Onboarding:['Onboarding'],Running:['Onboarding','Running'],'Finance Completed':['Onboarding','Running','Finance Completed'],Cancelled:['Cancelled']},
-  notes:function(r,st){return {Onboarding:'Deal signed, onboarding the worker.',Running:'Worker started; invoicing each month.','Finance Completed':'Last invoice settled, order closed.',Cancelled:'Client withdrew the requirement.'}[st];},
-  left:{'Pending':[{title:'Start Onboarding',owner:'Sales Team'}],'Onboarding':[{title:'Mark Running',owner:'Operations'}],'Running':[{title:'Finance Completed',owner:'Finance Admin'}]},
+  tiles:['Pending','Onboarding','Running','Completed','Cancelled'],moves:ORD_MOVES,
+  labels:{'Onboarding':'Start Onboarding','Running':'Mark Running','Completed':'Mark Completed','Cancelled':'Cancel','Pending':'Reopen'},
+  path:{Onboarding:['Onboarding'],Running:['Onboarding','Running'],'Completed':['Onboarding','Running','Completed'],Cancelled:['Cancelled']},
+  notes:function(r,st){return {Onboarding:'Deal signed, onboarding the worker.',Running:'Worker started; invoicing each month.','Completed':'Last invoice settled, order closed.',Cancelled:'Client withdrew the requirement.'}[st];},
+  left:{'Pending':[{title:'Start Onboarding',owner:'Sales Team'}],'Onboarding':[{title:'Mark Running',owner:'Operations'}],'Running':[{title:'Completed',owner:'Finance Admin'}]},
   /* An order closes only when nothing on its planning numbers is still open. */
-  blockMove:'Finance Completed',
+  blockMove:'Completed',
   blockers:function(r){const n=ordOpenProvs(r).length;return n?[n+' open provision'+(n===1?'':'s')]:[];},
   afterMove:function(){ordSyncPlanning();},
   canEdit:function(r){return r.status==='Pending'||r.status==='Onboarding';},
   lockNote:function(r){return r.status==='Running'?'Running - its rates drive Planning Numbers, so it is not edited. Agree changes as a new order (Sales Type: Extension).':r.status+' - not editable.';},
   logSub:function(r){return 'Move this order along and say why.';},
   filters:[
-    {id:'proc',ph:'All Processes',opts:function(){return ['OpenDhi Sales Process','NF Agency Sales Process'];},get:ordProcess},
-    {id:'svc',ph:'All Services',opts:function(){return ORD_SVC_GROUPS;},get:function(r){return r.svcGroup;}},
-    {id:'vcat',ph:'All Vendor Types',opts:function(){return ORD_VENDOR_CATS;},get:function(r){return r.vendorCat;}}
+    {id:'proc',ph:'All Processes',opts:function(){return ['OpenDhi Sales Process','NF Agency Sales Process'];},get:ordProcess}
   ],
   cols:[
-    {h:'Order',td:function(r){return finMain(r.skill,r.keyStr,true);}},
+    {h:'Order',td:function(r){return finMain(r.skill,r.keyStr+' · '+ordMonths(r.start,r.end)+' months',true);}},
     {h:'User',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.client)+'</div><div class="lp-c-sub">'+sbEsc(r.concern)+'</div>';}},
     {h:'Vendor',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.vendor)+'</div><div class="lp-c-sub">'+sbEsc(r.vendorCat)+'</div>';}},
-    {h:'Duration',td:function(r){return finPlain(ordMonths(r.start,r.end)+' months','from '+axDate(r.start));}},
     {h:'Sales',num:true,td:function(r){return finPlain(ordMoney(r.sAmount,r.sCur),r.sRate);}},
     {h:'Purchase',num:true,td:function(r){return finPlain(ordMoney(r.vAmount,r.vCur),r.vRate);}}
   ],
@@ -201,7 +198,7 @@ finReg({page:'ord-orders',pre:'ord',title:'Orders',noun:'Order',plural:'orders',
         +'<div class="ep-form-group"><label class="ep-form-label">Type <span class="req">*</span></label>'+axCS('ord-bp-type',ORD_BP_TYPES,'','Select Type')+'</div></div>'
         +'<div class="fin-kid-btns"><button class="btn-outline" onclick="ordBpAddCancel()">Cancel</button><button class="btn-primary" onclick="ordBpAddSave('+r.id+')">Add Business Partner</button></div></div>':'';
       return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Other Business Partners</span>'
-        +(s.bpAdd||r.status==='Cancelled'||r.status==='Finance Completed'?'<span class="ax-count">'+r.bps.length+'</span>':'<button class="btn-outline" onclick="ordBpAddOpen()">'+AX_ICO.plus+'Add Business Partner</button>')+'</div>'
+        +(s.bpAdd||r.status==='Cancelled'||r.status==='Completed'?'<span class="ax-count">'+r.bps.length+'</span>':'<button class="btn-outline" onclick="ordBpAddOpen()">'+AX_ICO.plus+'Add Business Partner</button>')+'</div>'
         +form
         +(r.bps.length?finTable(['Key','Type','Name','Email','Added','Status',''],r.bps.map(function(b){const l=ordLbp(b.lbpId);
           return [String(b.key),b.type,l?sbEsc(l.name):'#'+b.lbpId,l?sbEsc(l.email):'',String(b.createdAt).split(' | ')[0],axBadge(statusTone(b.status),b.status),
@@ -387,7 +384,7 @@ const OFC_PROCESS={Pending:'Awaiting approval',Approved:'Awaiting disbursal',Dis
 finReg({page:'ord-factoring',pre:'ofc',title:'Factoring Finance',noun:'Factoring Request',plural:'factoring requests',data:ofcData,
   keyOf:function(r){return 'FF-'+finPad(r.key);},name:function(r){const o=ofcOrder(r);return o?o.client:'—';},
   hay:function(r){const o=ofcOrder(r);return [r.invoice,o?o.keyStr+' '+o.client+' '+o.vendor:''].join(' ');},
-  searchPh:'Search order, company, vendor',
+  searchPh:'Search order',
   tiles:['Pending','Approved','Disbursed','Rejected'],
   moves:{'Pending':['Approved','Rejected'],'Approved':['Disbursed','Rejected'],'Rejected':['Pending'],'Disbursed':[],'Deleted':[]},
   labels:{'Approved':'Approve','Rejected':'Reject','Disbursed':'Mark Disbursed','Pending':'Reopen'},
@@ -402,8 +399,7 @@ finReg({page:'ord-factoring',pre:'ofc',title:'Factoring Finance',noun:'Factoring
   ],
   cols:[
     {h:'Order Id',td:function(r){const o=ofcOrder(r);return finMain(o?o.keyStr:'#'+r.orderKey,'Invoice '+sbEsc(r.invoice),true);}},
-    {h:'Company Name',td:function(r){const o=ofcOrder(r);return '<div class="lp-c-plain ax-c-trunc">'+(o?sbEsc(o.client):'—')+'</div>';}},
-    {h:'Vendor Name',td:function(r){const o=ofcOrder(r);return '<div class="lp-c-plain ax-c-trunc">'+(o?sbEsc(o.vendor):'—')+'</div>';}},
+    {h:'Company / Vendor',td:function(r){const o=ofcOrder(r);return '<div class="lp-c-plain ax-c-trunc">'+(o?sbEsc(o.client):'—')+'</div><div class="lp-c-sub ax-c-trunc">'+(o?sbEsc(o.vendor):'')+'</div>';}},
     {h:'Amount',num:true,td:function(r){return finPlain(finAmt(r.amount));}},
     {h:'Commission',num:true,td:function(r){return finPlain(finAmt(r.commission),r.amount?(Math.round(r.commission/r.amount*1000)/10)+'%':'');}},
     {h:'Process Status',td:function(r){return finPlain(OFC_PROCESS[r.status]||r.status);}}
@@ -446,5 +442,5 @@ finReg({page:'ord-factoring',pre:'ofc',title:'Factoring Finance',noun:'Factoring
   const c=FIN.ord,make=c.make;
   c.make=function(d,self){const o=make(d,self);setTimeout(ordSyncPlanning,0);return o;};
 })();
-Object.assign(SB_STATUS_TONE,{onboarding:'wait',running:'ok','finance-completed':'idle',disbursed:'ok'});
+Object.assign(SB_STATUS_TONE,{onboarding:'wait',running:'ok',disbursed:'ok'});
 ordSyncPlanning();

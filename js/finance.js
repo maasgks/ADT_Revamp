@@ -432,6 +432,7 @@ function finModalHTML(p){
     +'<div class="ep-form-grid">'+finFieldsHTML(p)+'</div>'
     +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
       +'<button class="ep-cancel-btn" onclick="finCancelAdd(\''+p+'\')">Cancel</button>'
+      +(c.addAlt?'<button class="btn-outline" onclick="'+c.addAlt.call+'">'+c.addAlt.label+'</button>':'')
       +'<button class="ep-save-btn" onclick="finSubmitAdd(\''+p+'\')">'+(c.addBtn||'Add '+c.noun)+'</button>'
     +'</div></div></div></div>';
 }
@@ -897,8 +898,8 @@ function finPlanRun(){
 finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number',plural:'planning numbers',data:finPlanData,
   keyOf:function(r){return (r.side==='Expense'?'DEN-':'DRN-')+finPad(r.key);},name:function(r){return r.user+' · '+r.ledger;},
   hay:function(r){return [r.user,r.ref,r.refType,r.nfType,r.from,r.to,r.vendor,r.category,r.vendorCat,r.sales,r.am,r.board,r.comment].join(' ');},
-  searchPh:'Search number',
-  actions:{html:function(){return '<button class="btn-outline" onclick="finPlanRun()" title="Work out this month\'s numbers from live contracts">Generate for Month</button><button class="btn-outline" onclick="finExport(\'fpl\')">Export</button>';}},
+  searchPh:'Search',
+  actions:{html:function(){return '<button class="btn-outline" onclick="finPlanRun()" title="Generate for Month: work out the numbers for the month in the Month filter from Running orders">Generate</button><button class="btn-outline" onclick="finExport(\'fpl\')">Export</button>';}},
   csv:{head:['Key','Type','Ref Type','Ref Id','Contract Start Date','Contract End Date','Category','Factoring Finance','Vendor Category','Exc Board Member','Sales Lead',
       'Account Manager','User','Vendor','NF Type','From Bp Name','To Bp Name','Pay Type','Rate Type','Amount','Day Rate','Amount Units','Monthly Rate','Tax','Tax Amount',
       'Total In Local Currency','Currency','Group Currency','Exc Rate','Total In Group Currency','Month','Uk Period','Ind Period','Cal Period','Status','Comment'],
@@ -921,7 +922,6 @@ finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number
   ],
   cols:[
     {h:'Planning Number',td:function(r){return finMain(r.user,r.keyStr+' · '+sbEsc(r.nfType),true);}},
-    {h:'Reference',td:function(r){return finPlain(sbEsc(r.refType),sbEsc(r.ref));}},
     {h:'From → To BP',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.from)+'</div><div class="lp-c-sub">to '+sbEsc(r.to)+'</div>';}},
     {h:'Month',td:function(r){return finPlain(finMonthLabel(r.month),r.payType!=='Monthly'?r.units+(r.payType==='Daily'?' days':' weeks')+' × '+finAmt(r.rate):'Monthly, fixed');}},
     {h:'Total',num:true,td:function(r){return finPlain(finAmt(r.total),finGbp(r.totalGroup));}},
@@ -1077,7 +1077,7 @@ function finProvFT(v){
 finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'provisions',data:finProvData,
   keyOf:function(r){return (r.side==='Expense'?'EXP-':'REV-')+r.key;},name:function(r){return r.bp;},
   hay:function(r){const pl=finPlan(r.planId);return [r.bp,r.invoice,r.email,r.particulars,r.head,r.side,r.nature,r.expFor,r.txnType,finProvNf(r),pl?pl.keyStr:''].join(' ');},
-  searchPh:'Search no. or BP',
+  searchPh:'Search',
   actions:{html:function(){return '<button class="btn-outline" onclick="finExport(\'fpv\')">Export</button>';}},
   csv:{head:['Expense / Revenue No.','Type','From BP Type','From BP Name','To BP Type','To BP Name','Entity Name','NF Type','Order','Period','Voucher Date','Invoice Date',
       'Particulars','Gross Amount','Taxes','Net Amount','Total Amount (Local Currency)','Status','Final Status','Invoice Reference','Email Reference'],
@@ -1098,8 +1098,7 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
   ],
   cols:[
     {h:'Expense / Revenue No.',td:function(r){return finMain(r.keyStr,axDate(r.vchDate));}},
-    {h:'From BP',td:function(r){const ft=finProvFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.from)+'</div><div class="lp-c-sub">'+sbEsc(ft.fromType)+'</div>';}},
-    {h:'To BP',td:function(r){const ft=finProvFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.to)+'</div><div class="lp-c-sub">'+sbEsc(ft.toType)+'</div>';}},
+    {h:'From → To BP',td:function(r){const ft=finProvFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.from)+'</div><div class="lp-c-sub ax-c-trunc">to '+sbEsc(ft.to)+'</div>';}},
     {h:'NF Type',td:function(r){return finPlain(sbEsc(finProvNf(r)),'Order '+sbEsc(finProvOrder(r)));}},
     {h:'Net Amount',num:true,td:function(r){return finPlain(finAmt(finProvTotal(r)),r.taxable==='Yes'?'incl. GST '+r.gst:'Not taxable');}},
     {h:'Final Status',td:finOutCell}
@@ -1275,8 +1274,8 @@ function finPayOpen(v,self){return Math.round((finProvTotal(v)-finProvPaid(v,tru
 finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Receipt',plural:'payments or receipts',data:finPayData,
   keyOf:function(r){return (r.side==='Expense'?'PAY-':'RCT-')+r.key;},name:finPayParty,
   hay:function(r){return [finPayParty(r),r.ref,r.approval,r.particulars,r.bank,r.raisedBy,r.cat].concat(finPayProvs(r).map(function(v){return v.keyStr+' '+finProvNf(v)+' '+v.invoice;})).join(' ');},
-  searchPh:'Search no. or BP',
-  actions:{html:function(){return '<button class="btn-outline" onclick="finMultiOpen()" title="Pay several provisions of one category in one bank transaction">Multiple Provision Single Payment</button>';}},
+  searchPh:'Search payments',
+  actions:{html:function(){return '<button class="btn-outline" onclick="finMultiOpen()" title="Multiple Provision Single Payment: pay several provisions of one category in one bank transaction">Multiple Payment</button>';}},
   extra:function(){return finMultiHTML();},
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
   notes:function(r,st){return {Approved:'Matches the bank advice, approved.',Rejected:'Bank transaction ref does not match the bank.',Cancelled:'Returned by the bank.'}[st];},
@@ -1290,12 +1289,11 @@ finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Rec
     {id:'month',ph:'All Months',opts:function(){return FIN_MONTHS.map(finMonthLabel);},get:function(r){return finMonthLabel(String(r.date).slice(0,7));}}
   ],
   cols:[
-    {h:'Payment / Receipt No.',td:function(r){return finMain(r.keyStr,finPayNature(r)+' · '+axDate(r.date));}},
+    {h:'Payment / Receipt No.',td:function(r){return finMain(r.keyStr,axDate(r.date));}},
     {h:'From BP',td:function(r){const ft=finPayFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.from)+'</div><div class="lp-c-sub">'+sbEsc(ft.fromType)+'</div>';}},
     {h:'To BP',td:function(r){const ft=finPayFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.to)+'</div><div class="lp-c-sub">'+sbEsc(ft.toType)+'</div>';}},
     {h:'NF Type',td:function(r){const v=finPayFirst(r);return finPlain(v?sbEsc(finProvNf(v)):'',r.lines.length>1?r.lines.length+' provisions':v?'Order '+sbEsc(finProvOrder(v)):'');}},
-    {h:'Amount',num:true,td:function(r){const t=finPayTds(r);return finPlain(finAmt(finPayNet(r)),t?'Gross '+finAmt(finPayGross(r))+' − TDS':'');}},
-    {h:'Raised By',td:function(r){return '<div class="lp-c-plain ax-c-trunc" title="'+attrSafe(r.raisedBy)+'">'+sbEsc(r.raisedBy)+'</div>';}}
+    {h:'Amount',num:true,td:function(r){const t=finPayTds(r);return finPlain(finAmt(finPayNet(r)),t?'Gross '+finAmt(finPayGross(r))+' − TDS':finPayNature(r));}}
   ],
   hero:function(r){return {icon:FIN_ICO.pay,meta:[r.keyStr,finPayNature(r)+' '+finPayWord(r.side),finAmt(finPayNet(r))]};},
   detail:function(r){
@@ -1494,7 +1492,7 @@ function finBpBlock(t,name){
 finReg({page:'fin-vch',pre:'fvc',title:'Vouchers',noun:'Voucher',plural:'vouchers',data:finVchData,
   keyOf:function(r){return FIN_VCH_PRE[r.type]+finPad(r.key);},name:function(r){return r.particulars;},
   hay:function(r){return [r.type,FIN_VCH_NAMES[r.type],r.particulars,r.dr,r.cr,finNf(finVchOrder(r.type),r.nfDate)].join(' ');},
-  searchPh:'Search voucher no., BP, NF Type',
+  searchPh:'Search vouchers',
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
   notes:function(r,st){return {Approved:'Entries checked, approved.',Rejected:'Should be booked as a reimbursement claim instead.',Cancelled:'Reversed.'}[st];},
   left:{'Pending':[{title:'Approve or Reject',owner:'Finance Admin'}],'Rejected':[{title:'Reopen for Review',owner:'Finance Admin'}]},
@@ -1666,7 +1664,7 @@ function finBankImport(d){
 finReg({page:'fin-bank',pre:'fbk',title:'Banking',noun:'Bank Transaction',plural:'bank transactions',data:finBankData,
   keyOf:function(r){return 'BNK-'+r.key;},name:function(r){return r.desc;},
   hay:function(r){return [r.desc,r.ref,r.cheque,r.bank,r.dir].join(' ');},
-  searchPh:'Search particulars, reference',
+  searchPh:'Search statement',
   addTitle:'Import Bank Details',addBtn:'Import',submit:finBankImport,
   start:'Pending',tiles:['Pending','Reconciled','Excluded'],
   moves:{'Pending':['Excluded'],'Reconciled':['Pending'],'Excluded':['Pending'],'Deleted':[]},

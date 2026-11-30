@@ -141,11 +141,12 @@ const sidebarItems=[
     {id:'expenses',label:'Expenses',color:'green',icon:sbIco.receipt},
     {id:'capping-limit',label:'Capping Limit',color:'green',icon:sbIco.gauge}
   ]},
-  // Old OpenDhi Orders (js/orders.js). Vendor / Sales / ADT Documents to follow.
+  // Old OpenDhi Orders (js/orders.js) and its Vendor / Sales / ADT Documents (js/documents.js).
   {dropdown:'Orders',color:'green',icon:sbIco.receipt,children:[
     {id:'ord-orders',label:'Orders',color:'green',icon:sbIco.receipt},
     {id:'ord-internal',label:'Internal Orders',color:'green',icon:sbIco.fileText},
-    {id:'ord-factoring',label:'Factoring Finance',color:'green',icon:sbIco.dollar}
+    {id:'ord-factoring',label:'Factoring Finance',color:'green',icon:sbIco.dollar},
+    {id:'ord-docs',label:'Documents',color:'green',icon:sbIco.folderDoc}
   ]},
   // Old OpenDhi Finance Business Partner + Finance Analytical Data (js/finance.js).
   {dropdown:'Finance',color:'green',icon:sbIco.wallet,children:[
