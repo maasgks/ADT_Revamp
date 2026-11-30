@@ -9,6 +9,8 @@
 .lp-page .fin-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:150px;flex:0 0 150px}
 /* Page buttons (Export, Generate for Month...) sit after Search on the same line */
 .fin-top .lp-filter-bar-row{flex-wrap:nowrap}
+/* Dropdowns keep the standard 170px, but give way (to 120px) rather than push Search under the tiles. */
+.fin-top .lp-filter-bar-row .cs-wrap{flex-shrink:1;min-width:120px}
 .fin-top .lp-filter-bar-row>button{flex-shrink:0;white-space:nowrap}
 
 /* Money reads right-aligned, in tabular figures, never wrapped. */
@@ -93,3 +95,7 @@ th.fin-num{text-align:right!important}
 .doc-sub{color:var(--gray);font-size:12px}
 .doc-miss{color:var(--st-wait-fg,#92400e);font-weight:500}
 .doc-cards{margin-bottom:0}
+
+/* CRM (js/crm.js) */
+.deal-text{font-size:13px;line-height:1.6;color:var(--navy);background:#f8fafc;border:1px solid var(--border);border-radius:var(--r-control);padding:12px 14px;margin-bottom:6px}
+.fin-acts-row{display:flex;gap:8px}

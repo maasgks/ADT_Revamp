@@ -141,6 +141,11 @@ const sidebarItems=[
     {id:'expenses',label:'Expenses',color:'green',icon:sbIco.receipt},
     {id:'capping-limit',label:'Capping Limit',color:'green',icon:sbIco.gauge}
   ]},
+  // Old OpenDhi All Users + OpenDhi CRM (js/crm.js): clients and the deal pipeline.
+  {dropdown:'CRM',color:'green',icon:sbIco.users,children:[
+    {id:'crm-clients',label:'Clients',color:'green',icon:sbIco.store},
+    {id:'crm-deals',label:'Deals',color:'green',icon:sbIco.bolt}
+  ]},
   // Old OpenDhi Orders (js/orders.js) and its Vendor / Sales / ADT Documents (js/documents.js).
   {dropdown:'Orders',color:'green',icon:sbIco.receipt,children:[
     {id:'ord-orders',label:'Orders',color:'green',icon:sbIco.receipt},

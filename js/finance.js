@@ -185,16 +185,20 @@ function finLive(p){return FIN[p].data.filter(function(x){return x.status!=='Del
    row's panel; c.rowOf(id) names the row that stands for a record. */
 function finListed(p){const c=FIN[p];return finLive(p).filter(function(r){return !c.listed||c.listed(r);});}
 function finRowOf(p,id){const c=FIN[p];return c.rowOf?c.rowOf(id):id;}
+/* blockMove may depend on the record (a deal's next stage). tileOf groups statuses
+   into tiles (a deal's stages into its main status). */
+function finBlockMove(c,r){return typeof c.blockMove==='function'?c.blockMove(r):c.blockMove;}
+function finTileOf(c,r){return c.tileOf?c.tileOf(r):r.status;}
 function finMoves(p,r){
-  const c=FIN[p],block=c.blockers?c.blockers(r):[];
-  return (c.moves[r.status]||[]).filter(function(m){return !(block.length&&m===c.blockMove);});
+  const c=FIN[p],block=c.blockers?c.blockers(r):[],bm=finBlockMove(c,r);
+  return (c.moves[r.status]||[]).filter(function(m){return !(block.length&&m===bm);});
 }
 
 /* ── Filters ───────────────────────────────────────────────────────────── */
 function finRows(p){
   const c=FIN[p],s=c.st,n=String(s.q||'').trim().toLowerCase();
   const out=finListed(p).filter(function(r){
-    if(s.statusF&&r.status!==s.statusF)return false;
+    if(s.statusF&&finTileOf(c,r)!==s.statusF)return false;
     for(let i=0;i<c.filters.length;i++){const f=c.filters[i],v=s.f[f.id];if(v&&f.get(r)!==v)return false;}
     if(n&&(r.keyStr+' '+c.hay(r)).toLowerCase().indexOf(n)<0)return false;
     return true;
@@ -287,7 +291,7 @@ function finRender(p){
   }else if(s.tab==='logs'){
     const block=c.blockers?c.blockers(r):[];
     const sub=(c.logSub?c.logSub(r):'Change this '+c.noun.toLowerCase()+'\'s status and say why.')
-      +(block.length&&(c.moves[r.status]||[]).indexOf(c.blockMove)>=0?' '+c.labels[c.blockMove]+' is available once nothing depends on it - '+block.join(' and ')+' still '+(block.length===1&&/^1 /.test(block[0])?'does':'do')+'.':'');
+      +(block.length&&(c.moves[r.status]||[]).indexOf(finBlockMove(c,r))>=0?' '+(c.blockMsg?c.blockMsg(r,block):(c.labels[finBlockMove(c,r)]||finBlockMove(c,r))+' is available once nothing depends on it - '+block.join(' and ')+' still '+(block.length===1&&/^1 /.test(block[0])?'does':'do')+'.'):'');
     body=lpLogsView(finSeedLogs(p,r),skLogFormHTML(p,r,finMoves(p,r),sub,'finSaveLog(\''+p+'\','+r.id+')','finNav_'+p),{labels:c.labels});
   }else if(s.tab==='history'){
     body=sbHistoryHTML(r);
@@ -486,7 +490,7 @@ function finBuild(pg){
     +(c.actions?c.actions.html():'')
     +'</div></div>'
     +'<div class="listing-stats">'+c.tiles.map(function(st){
-      return skStatTile(s.statusF===st,st,live.filter(function(r){return r.status===st;}).length,'finStat(\''+p+'\',\''+st+'\')');
+      return skStatTile(s.statusF===st,st,live.filter(function(r){return finTileOf(c,r)===st;}).length,'finStat(\''+p+'\',\''+st+'\')');
     }).join('')+'</div></div>'
     +'<div class="lp-split-wrap ax-split-wrap" style="margin-top:14px" id="'+p+'-split-wrap"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
     +'<table class="lp-table ax-table ec-table fin-table"><thead><tr><th>S. No</th>'

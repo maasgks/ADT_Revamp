@@ -172,7 +172,7 @@ finReg({page:'ord-orders',pre:'ord',title:'Orders',noun:'Order',plural:'orders',
   hero:function(r){return {icon:ORD_ICO,meta:[r.keyStr,ordProcess(r),sbEsc(r.client)]};},
   detail:function(r){
     const f=ordFactoring(r);
-    return axField(AX_ICO.fHash,'Deal Id',sbEsc(r.deal))
+    return axField(AX_ICO.fHash,'Deal Id',typeof dealByKey==='function'&&dealByKey(r.deal)?finLink('deal',dealByKey(r.deal))+' <span class="ax-sub">'+sbEsc(dealByKey(r.deal).title)+'</span>':sbEsc(r.deal))
       +axField(EC_ICO.tag,'Deal Type',r.dealType)
       +axField(EC_ICO.tag,'Order Type',r.orderType+' <span class="ax-sub">'+ordProcess(r)+'</span>')
       +axField(SK_ICO.layers,'Skill Name',sbEsc(r.skill))
