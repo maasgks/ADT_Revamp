@@ -45,11 +45,13 @@
    History / Workflow, + Add popup), drawn by finBuild from a config - the
    same parts as Logistic Partners (js/logistic-bp.js) and Skills.
 
-   Taken from the old screens: BP Group, Ledgers, the Planning Numbers
-   columns, the Provision form. NOT KNOWN from them, so built from
-   accounting practice: Payments & Receipts, Vouchers and Banking fields, the
-   Expense For and Transaction Type options, the due date (30 days) and the
-   UK period (an April year, like India's). */
+   Taken from the old screens: BP Group, Ledgers, Planning Numbers, the
+   Provision listing and form, Payments and Receipts (incl. Multiple
+   Provision Single Payment), Vouchers and its panel, Banking (All
+   Transaction + Import). NOT KNOWN from them, so built from accounting
+   practice: Transaction Type options, Revenue For options, the due date
+   (30 days), Taxable on a payment read as TDS, the UK period (an April
+   year, like India's). Everything is in INR (no currency rate). */
 
 /* ── Reference data ────────────────────────────────────────────────────── */
 const FIN_BP_CATS=['Third Party','Group BP','Director','Assets','VDBP','Statutory','Entity Bank','Vendor CBP','User CBP','Vendor GBP','User GBP',
@@ -65,7 +67,18 @@ const FIN_DIR_EXP=['Payroll Cost','Contractor Fees'];
 const FIN_DIR_REV=['EOR Fees','Contractor Billing'];
 const FIN_EXP_HEADS=['Office Rent','Cloud Hosting','Professional Fees','Travel','Telephone & Internet','Courier & Logistics','Depreciation','Bank Charges'];
 const FIN_REV_HEADS=['Consulting Income','Interest Income','Training Income'];
-const FIN_EXP_FOR=['Contract','Entity','Employee','Contractor'];
+/* Old Payment For (Category) - the same list the old Expense For offers. */
+const FIN_EXP_FOR=['Salary','Incentive','Employee Expense','ICT','IBT','Others'];
+const FIN_REV_FOR=['Indian Revenue','Overseas Revenue'];
+const FIN_TDS=['1%','2%','5%','10%'];
+/* Order codes: the first half of an NF Type (ORDER_MMYYYY). Direct ones are the contract number. */
+const FIN_HEAD_CODE={'Office Rent':'ORNT','Cloud Hosting':'CHST','Professional Fees':'PFEE','Travel':'AEXP','Telephone & Internet':'TELE','Courier & Logistics':'CRLG',
+  'Depreciation':'DEPR','Bank Charges':'BCHG','Consulting Income':'CINC','Interest Income':'IINC','Training Income':'TINC'};
+function finCode(head){return FIN_HEAD_CODE[head]||String(head||'').replace(/[^A-Za-z]/g,'').slice(0,4).toUpperCase();}
+/* 2026-11-30 → 112026, as the old NF Type and Period columns read. */
+function finPer(iso){const p=String(iso||'').split('-');return p.length<2?'':p[1]+p[0];}
+function finNf(order,iso){return order&&iso?order+'_'+finPer(iso):'';}
+function finEmailOf(name){return String(name||'').toLowerCase().replace(/[^a-z ]/g,'').trim().replace(/\s+/g,'.')+'@opendhi.com';}
 const FIN_TXN_TYPES=['Invoice','Reimbursement','Advance','Others'];
 const FIN_GROUP_CUR='GBP';
 /* Months a planning number can be for: FY 2026-27. */
@@ -75,11 +88,12 @@ function finMonthLabel(ym){const p=String(ym||'').split('-');return p.length<2?'
 function finMonthOf(label){return FIN_MONTHS.find(function(m){return finMonthLabel(m)===label;})||'';}
 const FIN_GST=['0%','5%','12%','18%','28%'];
 const FIN_MODES=['NEFT','RTGS','IMPS','Cheque','UPI'];
-const FIN_VCH_TYPES=['Journal','Contra','Adjustment'];
+const FIN_VCH_TYPES=['IBT','ICT','Journal'];
+const FIN_VCH_NAMES={IBT:'Inter Bank Transfer',ICT:'Inter Company Transfer',Journal:'Journal'};
 const FIN_SIDES=['Expense','Revenue'];
 const FIN_NATURES=['Direct','Indirect'];
 /* Ledgers that are not partners, with their group. Heads added from a form join these. */
-const FIN_SYS_LEDGERS={'GST Input':'Duties & Taxes','GST Output':'Duties & Taxes','Office Equipment':'Fixed Assets','Share Capital':'Capital Account'};
+const FIN_SYS_LEDGERS={'GST Input':'Duties & Taxes','GST Output':'Duties & Taxes','TDS Payable':'Duties & Taxes','TDS Receivable':'Current Assets','Office Equipment':'Fixed Assets','Share Capital':'Capital Account'};
 FIN_DIR_EXP.forEach(function(h){FIN_SYS_LEDGERS[h]='Direct Expenses';});
 FIN_DIR_REV.forEach(function(h){FIN_SYS_LEDGERS[h]='Direct Income';});
 FIN_EXP_HEADS.forEach(function(h){FIN_SYS_LEDGERS[h]='Indirect Expenses';});
@@ -403,19 +417,20 @@ function finModalHTML(p){
   const c=FIN[p];
   return '<div class="ct-modal-overlay">'
     +'<div class="ct-modal ct-modal--form ax-modal" onclick="event.stopPropagation()">'
-    +'<div class="ct-modal-hdr"><span class="ct-modal-title">Add '+c.noun+'</span>'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+(c.addTitle||'Add '+c.noun)+'</span>'
       +'<button class="ct-modal-close" onclick="finCancelAdd(\''+p+'\')">'+AX_ICO.x+'</button></div>'
     +'<p class="ct-modal-sub">'+c.addSub+' Fields marked <span class="req">*</span> are required.</p>'
     +'<div class="ep-form-grid">'+finFieldsHTML(p)+'</div>'
     +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
       +'<button class="ep-cancel-btn" onclick="finCancelAdd(\''+p+'\')">Cancel</button>'
-      +'<button class="ep-save-btn" onclick="finSubmitAdd(\''+p+'\')">Add '+c.noun+'</button>'
+      +'<button class="ep-save-btn" onclick="finSubmitAdd(\''+p+'\')">'+(c.addBtn||'Add '+c.noun)+'</button>'
     +'</div></div></div></div>';
 }
 function finSubmitAdd(p){
   const c=FIN[p],s=c.st;
   finSync(p);
   if(!finCheck(p,s.draft,null))return;
+  if(c.submit){c.submit(s.draft);return;}
   const st=stampNow(),id=c.data.reduce(function(m,x){return Math.max(m,x.id);},0)+1;
   const key=c.data.reduce(function(m,x){return Math.max(m,x.key);},0)+1;
   const r=Object.assign({id:id,key:key,status:c.start,createdBy:CURRENT_USER,createdAt:axStamp()},c.make(s.draft,null));
@@ -466,7 +481,7 @@ function finBuild(pg){
     +'</div></div>'
     +skSplitHTML(p,!!s.sel,s.sel?sbRender(function(){return finRender(p);},p):'')
     +'</div></div>'
-    +(s.modal?finModalHTML(p):'');
+    +(s.modal?finModalHTML(p):'')+(c.extra?c.extra():'');
 }
 function finMain(t,sub,trunc){
   return '<div class="lp-c-main ax-c-link'+(trunc?' ax-c-trunc':'')+'" title="'+attrSafe(t)+'">'+sbEsc(t)+'</div>'+(sub!=null?'<div class="lp-c-sub">'+sub+'</div>':'');
@@ -733,13 +748,13 @@ finReg({page:'fin-bp',pre:'fbp',title:'Business Partners',noun:'Business Partner
    out, never typed. While a number is Pending only Amount Units (days
    worked), the exchange rate and the comment can change. */
 const FIN_CONTRACTS=[
-  {ref:'CON-2041',refType:'EOR Contract',user:'Ravi Kumar',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
+  {ref:'CON-2041',order:'2041',refType:'EOR Contract',user:'Ravi Kumar',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
    start:'2026-04-01',end:'2027-03-31',client:'Acme Robotics India Pvt Ltd',vendor:'Swift Staffing Solutions',payType:'Monthly',rateType:'Fixed',
    cost:300000,bill:360000,nfExp:'Payroll Cost',nfRev:'EOR Fees',factoring:'No',branch:'Hyderabad'},
-  {ref:'CON-2057',refType:'Contractor Contract',user:'Anita Desai',category:'Contractor',vendorCat:'Staffing Vendor',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
+  {ref:'CON-2057',order:'2057',refType:'Contractor Contract',user:'Anita Desai',category:'Contractor',vendorCat:'Staffing Vendor',board:'Shaun Test1',sales:'Meera Iyer',am:'Syed Ayaz',
    start:'2026-07-01',end:'2026-12-31',client:'Brightpath Learning LLP',vendor:'Swift Staffing Solutions',payType:'Daily',rateType:'Day Rate',
    cost:12000,bill:15000,nfExp:'Contractor Fees',nfRev:'Contractor Billing',factoring:'Yes',branch:'Bengaluru'},
-  {ref:'CON-2063',refType:'EOR Contract',user:'Karthik Rao',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Tarak Swain',am:'Meera Iyer',
+  {ref:'CON-2063',order:'2063',refType:'EOR Contract',user:'Karthik Rao',category:'EOR',vendorCat:'Payroll Partner',board:'Shaun Test1',sales:'Tarak Swain',am:'Meera Iyer',
    start:'2026-10-01',end:'2027-09-30',client:'Helios Retail Pvt Ltd',vendor:'Swift Staffing Solutions',payType:'Monthly',rateType:'Fixed',
    cost:220000,bill:270000,nfExp:'Payroll Cost',nfRev:'EOR Fees',factoring:'No',branch:'Gurugram'}
 ];
@@ -766,7 +781,7 @@ function finPlanMake(ct,ym,side){
   const exp=side==='Expense';
   return finPlanCalc({side:side,ref:ct.ref,refType:ct.refType,user:ct.user,category:ct.category,vendorCat:ct.vendorCat,factoring:ct.factoring,
     board:ct.board,sales:ct.sales,am:ct.am,start:ct.start,end:ct.end,vendor:ct.vendor,client:ct.client,
-    bp:exp?ct.vendor:ct.client,from:exp?FIN_ENTITY:ct.client,to:exp?ct.vendor:FIN_ENTITY,nfType:exp?ct.nfExp:ct.nfRev,
+    bp:exp?ct.vendor:ct.client,from:exp?FIN_ENTITY:ct.client,to:exp?ct.vendor:FIN_ENTITY,ledger:exp?ct.nfExp:ct.nfRev,order:ct.order,nfType:finNf(ct.order,ym+'-01'),
     payType:ct.payType,rateType:ct.rateType,rate:exp?ct.cost:ct.bill,units:ct.payType==='Daily'?finWorkDays(ym):1,
     tax:'18%',currency:'INR',groupCur:FIN_GROUP_CUR,excRate:finExcFor(ym),month:ym,branch:ct.branch,comment:''});
 }
@@ -820,7 +835,7 @@ function finPlanRun(){
   else showToast('Nothing to generate','info','Every live contract already has its numbers for '+finMonthLabel(ym)+'.');
 }
 finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number',plural:'planning numbers',data:finPlanData,
-  keyOf:function(r){return (r.side==='Expense'?'DEN-':'DRN-')+finPad(r.key);},name:function(r){return r.user+' · '+r.nfType;},
+  keyOf:function(r){return (r.side==='Expense'?'DEN-':'DRN-')+finPad(r.key);},name:function(r){return r.user+' · '+r.ledger;},
   hay:function(r){return [r.user,r.ref,r.refType,r.nfType,r.from,r.to,r.vendor,r.category,r.vendorCat,r.sales,r.am,r.board,r.comment].join(' ');},
   searchPh:'Search number or contract',
   actions:{lede:'Planning numbers are worked out from live contracts, month by month. Pick a month in the filter, then generate.',
@@ -870,7 +885,8 @@ finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number
       +axField(AX_ICO.fUser,'Account Manager',sbEsc(r.am))
       +axField(FIN_ICO.bp,'From BP Name',sbEsc(r.from))
       +axField(FIN_ICO.bp,'To BP Name',sbEsc(r.to))
-      +axField(EC_ICO.tag,'NF Type',sbEsc(r.nfType))
+      +axField(EC_ICO.tag,'NF Type',sbEsc(r.nfType)+' <span class="ax-sub">Order '+sbEsc(r.order)+' · Period '+finPer(r.month+'-01')+'</span>')
+      +axField(SK_ICO.layers,'Ledger',sbEsc(r.ledger))
       +axField(AX_ICO.fCash,'Provisioned',finAmt(used)+' <span class="ax-sub">'+finAmt(Math.max(0,r.amount-used))+' left of '+finAmt(r.amount)+'</span>')
       +axField(FIN_ICO.note,'Comment',sbEsc(r.comment),true);
   },
@@ -933,8 +949,8 @@ finReg({page:'fin-plan',pre:'fpl',title:'Planning Numbers',noun:'Planning Number
    due date). */
 function fpvSeed(id,key,side,nature,plan,bp,head,invoice,date,amount,taxable,status,by,particulars){
   const pl=plan?finPlanFind(plan[0],plan[1],side):null;
-  return {id:id,key:key,side:side,nature:nature,planId:pl?pl.id:null,bp:bp,head:head,expFor:pl?'Contract':'Entity',txnType:'Invoice',
-    vchDate:date,invDate:date,nfDate:pl?plan[1]+'-01':'',particulars:particulars,invoice:invoice,email:'',
+  return {id:id,key:key,side:side,nature:nature,planId:pl?pl.id:null,bp:bp,head:head,expFor:side==='Revenue'?'Indian Revenue':head==='Payroll Cost'?'Salary':head==='Travel'?'Employee Expense':'Others',txnType:'Invoice',
+    vchDate:date,invDate:date,nfDate:pl?plan[1]+'-01':date,particulars:particulars,invoice:invoice,email:'',
     amount:amount==null?(pl?pl.amount:0):amount,taxable:taxable?'Yes':'No',gst:taxable?'18%':'0%',inst:'No',instN:'',
     branch:(finBp(bp)||{}).branch||'',status:status,createdBy:by,createdAt:finStamp(date,'12:00:00 PM')};
 }
@@ -959,9 +975,20 @@ function finProvDue(v){return finAddDays(v.invDate||v.vchDate,30);}
 /* Settled = approved payments; pending ones are counted when deciding how much
    more can be paid, so two drafts cannot pay the same invoice twice. */
 function finProvPaid(v,incPending,except){
-  return finPayData.filter(function(y){return y.provId===v.id&&y!==except&&(y.status==='Approved'||(incPending&&y.status==='Pending'));})
-    .reduce(function(t,y){return t+y.amount;},0);
+  return finPayData.filter(function(y){return y!==except&&(y.status==='Approved'||(incPending&&y.status==='Pending'));})
+    .reduce(function(t,y){return t+y.lines.reduce(function(u,l){return l.provId===v.id?u+l.amount:u;},0);},0);
 }
+/* NF Type = ORDER_MMYYYY: a direct provision's order is its planning number's
+   (the contract), an indirect one's is its ledger's code. */
+function finProvOrder(v){const pl=finPlan(v.planId);return pl?pl.order:finCode(v.head);}
+function finProvNf(v){const pl=finPlan(v.planId);return pl?pl.nfType:finNf(finCode(v.head),v.nfDate);}
+/* Final Status: how far an approved provision is settled. */
+function finProvFinal(v){
+  if(v.status!=='Approved')return '';
+  const exp=v.side==='Expense',paid=finProvPaid(v);
+  return finProvOut(v)<0.005?(exp?'Paid':'Received'):paid>0.005?(exp?'Part Paid':'Part Received'):(exp?'Unpaid':'Not Received');
+}
+function finLedgerType(name){const b=finBp(name);return b?b.cat:'Ledger · '+finLedgerGroup(name);}
 function finProvOut(v){return Math.max(0,Math.round((finProvTotal(v)-finProvPaid(v))*100)/100);}
 function finProvLabel(v){return v.keyStr+' · '+v.bp+' · '+finAmt(finProvTotal(v)-finProvPaid(v,true))+' open';}
 function finSideLabel(side){return side==='Expense'?'Expense (Account Payable)':'Revenue (Account Receivable)';}
@@ -977,36 +1004,48 @@ function finProvPlans(d){
     &&(pl.amount-finPlanUsed(pl,self)>0.005||finPlanLabel(pl)===d.plan);});
 }
 function finOutCell(v){
-  if(v.status!=='Approved')return '<div class="lp-c-plain is-none">—</div>';
-  const out=finProvOut(v);
-  if(out<0.005)return '<div class="lp-c-plain">Settled</div>';
+  if(v.status!=='Approved')return '<div class="lp-c-plain is-none">Once approved</div>';
+  const out=finProvOut(v),f=finProvFinal(v);
+  if(out<0.005)return axBadge(statusTone(f),f);
   const due=finProvDue(v),late=due<finToday();
-  return '<div class="lp-c-plain'+(late?' fin-late':'')+'">'+finAmt(out)+'</div>'+(late?'<div class="lp-c-sub fin-late">Overdue</div>':'<div class="lp-c-sub">due '+axDate(due)+'</div>');
+  return axBadge(statusTone(f),f)+'<div class="lp-c-sub'+(late?' fin-late':'')+'">'+finAmt(out)+(late?' overdue':' open')+'</div>';
+}
+/* Old From BP / To BP: money moves from the expense ledger to the payee, or
+   from the client to the revenue ledger. */
+function finProvFT(v){
+  const led={name:v.head,type:v.nature+' '+(v.side==='Expense'?'Expense':'Revenue')},bp=finBp(v.bp),party={name:v.bp,type:bp?bp.cat:''};
+  return v.side==='Expense'?{from:led.name,fromType:led.type,to:party.name,toType:party.type}:{from:party.name,fromType:party.type,to:led.name,toType:led.type};
 }
 finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'provisions',data:finProvData,
-  keyOf:function(r){return 'PRV-'+r.key;},name:function(r){return r.bp;},
-  hay:function(r){const pl=finPlan(r.planId);return [r.bp,r.invoice,r.email,r.particulars,r.head,r.side,r.nature,r.expFor,r.txnType,pl?pl.keyStr+' '+pl.nfType:''].join(' ');},
-  searchPh:'Search provision, invoice, BP',
+  keyOf:function(r){return (r.side==='Expense'?'EXP-':'REV-')+r.key;},name:function(r){return r.bp;},
+  hay:function(r){const pl=finPlan(r.planId);return [r.bp,r.invoice,r.email,r.particulars,r.head,r.side,r.nature,r.expFor,r.txnType,finProvNf(r),pl?pl.keyStr:''].join(' ');},
+  searchPh:'Search no., invoice, BP, NF Type',
+  actions:{lede:'Invoices owed to vendors (account payable) and by clients (account receivable). Direct ones are booked against a planning number, indirect ones against a ledger.',
+    html:function(){return '<button class="btn-outline" onclick="finExport(\'fpv\')">Export</button>';}},
+  csv:{head:['Expense / Revenue No.','Type','From BP Type','From BP Name','To BP Type','To BP Name','Entity Name','NF Type','Order','Period','Voucher Date','Invoice Date',
+      'Particulars','Gross Amount','Taxes','Net Amount','Total Amount (Local Currency)','Status','Final Status','Invoice Reference','Email Reference'],
+    row:function(r){const ft=finProvFT(r);return [r.keyStr,r.nature+' '+r.side,ft.fromType,ft.from,ft.toType,ft.to,FIN_ENTITY,finProvNf(r),finProvOrder(r),finPer(r.nfDate),r.vchDate,r.invDate,
+      r.particulars,r.amount.toFixed(2),finProvTax(r).toFixed(2),finProvTotal(r).toFixed(2),finProvTotal(r).toFixed(2),r.status,finProvFinal(r),r.invoice,r.email];}},
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
   notes:function(r,st){return {Approved:'Invoice checked against the order, approved.',Rejected:'Bill not supported by a receipt.',Cancelled:'Invoice withdrawn by the partner.'}[st];},
   left:{'Pending':[{title:'Approve or Reject',owner:'Finance Admin'}],'Approved':[{title:'Settle (pay or receive)',owner:'Accounts Team'}],'Rejected':[{title:'Reopen for Review',owner:'Finance Admin'}]},
   blockMove:'Cancelled',
-  blockers:function(r){const n=finPayData.filter(function(y){return y.provId===r.id&&(y.status==='Pending'||y.status==='Approved');}).length;
+  blockers:function(r){const n=finPayData.filter(function(y){return finPayHas(y,r.id)&&(y.status==='Pending'||y.status==='Approved');}).length;
     return n?[n+' '+(r.side==='Expense'?'payment':'receipt')+(n===1?'':'s')]:[];},
   canEdit:function(r){return r.status==='Pending';},
   lockNote:function(r){return r.status==='Approved'?'Approved - posted to the ledger and frozen. Cancel it from Logs to reverse it.':r.status+' - not editable.';},
   filters:[
-    {id:'side',ph:'All Sides',opts:function(){return FIN_SIDES.map(finSideLabel);},get:function(r){return finSideLabel(r.side);}},
-    {id:'nature',ph:'All Natures',opts:function(){return FIN_NATURES;},get:function(r){return r.nature;}},
-    {id:'expFor',ph:'All Purposes',opts:function(){return FIN_EXP_FOR;},get:function(r){return r.expFor;}},
+    {id:'kind',ph:'All Types',opts:function(){return ['Direct Expense','Indirect Expense','Direct Revenue','Indirect Revenue'];},get:function(r){return r.nature+' '+r.side;}},
+    {id:'expFor',ph:'All Categories',opts:function(){return FIN_EXP_FOR.concat(FIN_REV_FOR);},get:function(r){return r.expFor;}},
     {id:'month',ph:'All Months',opts:function(){return FIN_MONTHS.map(finMonthLabel);},get:function(r){return finMonthLabel(String(r.vchDate).slice(0,7));}}
   ],
   cols:[
-    {h:'Provision',td:function(r){return finMain(r.bp,r.keyStr,true);}},
-    {h:'Type',td:function(r){const pl=finPlan(r.planId);return finPlain(r.nature+' '+r.side,pl?pl.keyStr+' · '+sbEsc(pl.nfType):sbEsc(r.head));}},
-    {h:'Invoice',td:function(r){return finPlain(sbEsc(r.invoice),axDate(r.vchDate));}},
-    {h:'Total',num:true,td:function(r){return finPlain(finAmt(finProvTotal(r)),r.taxable==='Yes'?'GST '+r.gst:'Not taxable');}},
-    {h:'Outstanding',num:true,td:finOutCell}
+    {h:'Expense / Revenue No.',td:function(r){return finMain(r.keyStr,axDate(r.vchDate));}},
+    {h:'From BP',td:function(r){const ft=finProvFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.from)+'</div><div class="lp-c-sub">'+sbEsc(ft.fromType)+'</div>';}},
+    {h:'To BP',td:function(r){const ft=finProvFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.to)+'</div><div class="lp-c-sub">'+sbEsc(ft.toType)+'</div>';}},
+    {h:'NF Type',td:function(r){return finPlain(sbEsc(finProvNf(r)),'Order '+sbEsc(finProvOrder(r)));}},
+    {h:'Net Amount',num:true,td:function(r){return finPlain(finAmt(finProvTotal(r)),r.taxable==='Yes'?'incl. GST '+r.gst:'Not taxable');}},
+    {h:'Final Status',td:finOutCell}
   ],
   hero:function(r){return {icon:FIN_ICO.doc,meta:[r.keyStr,r.nature+' '+finSideLabel(r.side),finAmt(finProvTotal(r))]};},
   detail:function(r){
@@ -1014,8 +1053,10 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
     return axField(EC_ICO.tag,'Type',r.nature+' '+finSideLabel(r.side))
       +axField(AX_ICO.fCal,'Voucher Date',axDate(r.vchDate))
       +axField(AX_ICO.fCal,'Invoice Date',axDate(r.invDate))
-      +(r.nature==='Direct'?axField(AX_ICO.fCal,'NF Type Date',axDate(r.nfDate))
-        +axField(FIN_ICO.plan,'NF Type',pl?finLink('fpl',pl)+' <span class="ax-sub">'+sbEsc(pl.nfType)+' · '+sbEsc(pl.user)+'</span>':''):'')
+      +axField(AX_ICO.fCal,'NF Type Date',axDate(r.nfDate))
+      +axField(EC_ICO.tag,'NF Type',sbEsc(finProvNf(r))+' <span class="ax-sub">Order '+sbEsc(finProvOrder(r))+' · Period '+finPer(r.nfDate)+'</span>')
+      +(pl?axField(FIN_ICO.plan,'Planning Number',finLink('fpl',pl)+' <span class="ax-sub">'+sbEsc(pl.user)+'</span>'):'')
+      +axField(FIN_ICO.pay,'Final Status',r.status==='Approved'?finProvFinal(r):'Once approved')
       +axField(SK_ICO.layers,exp?'Expense For':'Revenue For',sbEsc(r.expFor))
       +axField(SK_ICO.layers,(exp?'Dr. ':'Cr. ')+r.nature+(exp?' Expense':' Revenue'),sbEsc(r.head))
       +axField(FIN_ICO.bp,exp?'Cr. To BP':'Dr. From BP',sbEsc(r.bp))
@@ -1031,10 +1072,10 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
       +axField(FIN_ICO.note,'Particulars',sbEsc(r.particulars),true);
   },
   tabs:[{id:'settlements',label:function(r){return r.side==='Expense'?'Payments':'Receipts';},html:function(r){
-    const list=finPayData.filter(function(y){return y.provId===r.id&&y.status!=='Deleted';});
+    const list=finPayData.filter(function(y){return finPayHas(y,r.id)&&y.status!=='Deleted';});
     const word=r.side==='Expense'?'Payments':'Receipts';
     return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">'+word+' Against This Provision</span><span class="ax-count">'+list.length+'</span></div>'
-      +finTable(['Reference','Date','Amount','Status'],list.map(function(y){return [finLink('fpy',y),axDate(y.date),finAmt(y.amount),axBadge(statusTone(y.status),y.status)];}),
+      +finTable(['Reference','Date','Amount','Status'],list.map(function(y){return [finLink('fpy',y)+(y.lines.length>1?' <span class="ax-sub">1 of '+y.lines.length+'</span>':''),axDate(y.date),finAmt(finPayLine(y,r.id)),axBadge(statusTone(y.status),y.status)];}),
         'Nothing has been '+(r.side==='Expense'?'paid':'received')+' against this provision yet.',[2]);
   }}],
   form:[
@@ -1045,14 +1086,13 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
     {k:'sec1',kind:'section',label:'Date'},
     {k:'vchDate',label:'Voucher Date',kind:'date',req:true},
     {k:'invDate',label:'Invoice Date',kind:'date'},
-    {k:'nfDate',label:'NF Type Date',kind:'date',req:true,hook:true,show:function(d){return d.nature==='Direct';},
-      note:function(d){return d.nature==='Direct'?'Any day in the month the work was done.':'';}},
-    {k:'expFor',label:function(d){return finProvSide(d)==='Revenue'?'Revenue For':'Expense For';},kind:'sel',req:true,opts:function(){return FIN_EXP_FOR;},ph:'Select Option'},
+    {k:'nfDate',label:'NF Type Date',kind:'date',req:true,hook:true,note:function(){return 'Any day in the month the cost or income belongs to.';}},
+    {k:'expFor',label:function(d){return finProvSide(d)==='Revenue'?'Revenue For':'Expense For';},kind:'sel',req:true,opts:function(d){return finProvSide(d)==='Revenue'?FIN_REV_FOR:FIN_EXP_FOR;},ph:'Select Option'},
     {k:'particulars',label:'Particulars',kind:'text',req:true,full:true,ph:'Particulars'},
     {k:'sec2',kind:'section',label:'Business Partner Details'},
     {k:'bp',label:function(d){return finProvSide(d)==='Revenue'?'Dr. From BP':'Cr. To BP';},kind:'sel',req:true,hook:true,
       opts:function(d){return finCounterparties(d.bp);},ph:'Select BP'},
-    {k:'head',label:function(d){const s=finProvSide(d);return (s==='Revenue'?'Cr. ':'Dr. ')+d.nature+(s==='Revenue'?' Revenue':' Expense');},kind:'sel',req:true,
+    {k:'head',label:function(d){const s=finProvSide(d);return (s==='Revenue'?'Cr. ':'Dr. ')+d.nature+(s==='Revenue'?' Revenue':' Expense');},kind:'sel',req:true,hook:true,
       show:function(d){return !!d.side;},hint:function(){return 'Pick Provision For first';},
       opts:function(d){return finProvHeads(finProvSide(d),d.nature);},ph:'Select Ledger',
       add:{noun:'Ledger',list:function(d){return finProvHeads(finProvSide(d),d.nature);},
@@ -1066,6 +1106,8 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
         const pl=finByKey(finPlanData,d.plan);
         if(pl)return finAmt(Math.max(0,pl.amount-finPlanUsed(pl,finProvSelf())))+' left of '+finAmt(pl.amount)+' on '+pl.keyStr+'.';
         return d.bp&&d.nfDate&&!finProvPlans(d).length?'No approved planning number for '+sbEsc(d.bp)+' in '+finMonthLabel(String(d.nfDate).slice(0,7))+'.':'';}},
+    {k:'nf',label:'Enter NF Type',kind:'calc',show:function(d){return d.nature==='Indirect';},
+      calc:function(d){const n=finNf(finCode(d.head),d.nfDate);return n?sbEsc(n):'<span class="ax-sub">From the ledger and the NF Type Date</span>';}},
     {k:'txnType',label:'Transaction Type',kind:'sel',req:true,opts:function(){return FIN_TXN_TYPES;},ph:'Select Type'},
     {k:'amount',label:'Amount',kind:'money',req:true,ph:'Net Amount'},
     {k:'sec3',kind:'section',label:'Taxes'},
@@ -1086,13 +1128,14 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
   onChange:function(d){
     const side=finProvSide(d);
     if(d.head&&finProvHeads(side,d.nature).indexOf(d.head)<0)d.head='';
-    if(d.nature!=='Direct'){d.plan='';d.nfDate='';}
+    if(d.expFor&&(side==='Revenue'?FIN_REV_FOR:FIN_EXP_FOR).indexOf(d.expFor)<0)d.expFor='';
+    if(d.nature!=='Direct')d.plan='';
     else{
       const list=finProvPlans(d);
       if(d.plan&&!list.some(function(pl){return finPlanLabel(pl)===d.plan;}))d.plan='';
       if(!d.plan&&list.length===1)d.plan=finPlanLabel(list[0]);
       const pl=finByKey(finPlanData,d.plan);
-      if(pl){if(!d.head)d.head=pl.nfType;if(!d.amount)d.amount=String(Math.max(0,pl.amount-finPlanUsed(pl,finProvSelf())));}
+      if(pl){if(!d.head)d.head=pl.ledger;if(!d.amount)d.amount=String(Math.max(0,pl.amount-finPlanUsed(pl,finProvSelf())));}
     }
     if(d.taxable!=='Yes')d.gst='';else if(!d.gst)d.gst='18%';
     if(d.inst!=='Yes')d.instN='';
@@ -1111,7 +1154,7 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
     if(twin)return ['This invoice is already provisioned',twin.keyStr+' · '+twin.bp];
     return null;
   },
-  blank:function(f){return {side:f.side||'',nature:f.nature||'Direct',vchDate:finToday(),invDate:finToday(),nfDate:'',expFor:f.expFor||'',particulars:'',
+  blank:function(f){const k=String(f.kind||'').split(' ');return {side:k[1]?finSideLabel(k[1]):'',nature:k[0]||'Direct',vchDate:finToday(),invDate:finToday(),nfDate:finToday(),expFor:f.expFor||'',particulars:'',
     bp:'',head:'',plan:'',txnType:'Others',amount:'',taxable:'No',gst:'',inst:'No',instN:'',invoice:'',email:''};},
   draftOf:function(r){const pl=finPlan(r.planId);
     return {side:finSideLabel(r.side),nature:r.nature,vchDate:r.vchDate,invDate:r.invDate,nfDate:r.nfDate,expFor:r.expFor,particulars:r.particulars,
@@ -1120,161 +1163,283 @@ finReg({page:'fin-prov',pre:'fpv',title:'Provisions',noun:'Provision',plural:'pr
   make:function(d,self){
     const side=self?self.side:finProvSide(d),nature=self?self.nature:d.nature,pl=nature==='Direct'?finByKey(finPlanData,d.plan):null;
     return {key:self?self.key:finNextKey(finProvData,function(x){return x.side===side;}),side:side,nature:nature,planId:pl?pl.id:null,
-      bp:d.bp,head:d.head,expFor:d.expFor,txnType:d.txnType,vchDate:d.vchDate,invDate:d.invDate||d.vchDate,nfDate:nature==='Direct'?d.nfDate:'',
+      bp:d.bp,head:d.head,expFor:d.expFor,txnType:d.txnType,vchDate:d.vchDate,invDate:d.invDate||d.vchDate,nfDate:d.nfDate,
       particulars:d.particulars,invoice:d.invoice,email:d.email,amount:parseFloat(d.amount),taxable:d.taxable,gst:d.taxable==='Yes'?d.gst:'0%',
       inst:d.inst,instN:d.inst==='Yes'?d.instN:'',branch:(finBp(d.bp)||{}).branch||''};
   },
   addSub:'An invoice owed to a vendor (account payable) or by a client (account receivable). It posts to the ledger once approved.'
 });
 
-/* ══ PAYMENTS & RECEIPTS ════════════════════════════════════════════════════ */
-function fpySeed(id,key,side,provId,amount,date,bank,mode,ref,status,by){
-  if(amount==null){const v=finProvData.find(function(x){return x.id===provId;});amount=v?finProvTotal(v):0;}
-  return {id:id,key:key,side:side,provId:provId,amount:amount,date:date,bank:bank,mode:mode,ref:ref,narr:'',status:status,createdBy:by,createdAt:finStamp(date,'02:00:00 PM')};
+/* ══ PAYMENTS & RECEIPTS ════════════════════════════════════════════════════
+   Old Direct / Indirect Expense Payment and Direct / Indirect Revenue Receipt
+   (four pages) plus Multiple Provision Single Payment. A payment settles
+   approved expense provisions from one bank account; a receipt settles a
+   revenue provision into one. Its lines say which provisions and how much
+   of each - one line from + Add, several from Multiple Provision Single
+   Payment (one bank transaction for, say, a month's salaries).
+   Payment Nature, the BP on the other side, the invoice details and the NF
+   Type come from the provision and are not typed. Taxable here means tax
+   deducted at source (TDS): the bank moves the net, the partner is settled
+   for the gross. */
+function fpySeed(id,key,side,provId,amount,date,bank,ref,status,by){
+  const v=finProvData.find(function(x){return x.id===provId;});
+  if(amount==null)amount=v?finProvTotal(v):0;
+  return {id:id,key:key,side:side,lines:[{provId:provId,amount:amount}],approval:side==='Expense'?'APR/26/'+(410+id):'',particulars:v?v.particulars:'',
+    date:date,bank:bank,ref:ref,taxable:'No',tds:'',raisedBy:finEmailOf(by),cat:v?v.expFor:'',status:status,createdBy:by,createdAt:finStamp(date,'02:00:00 PM')};
 }
 const finPayData=[
-  fpySeed(7,6003,'Revenue',12,47200,'2026-10-20','HDFC Bank – Current A/c','NEFT','HDFCR26293004418','Approved','Meera Iyer'),
-  fpySeed(6,6002,'Revenue',9,300000,'2026-11-25','HDFC Bank – Current A/c','RTGS','HDFCR26329001187','Approved','Tarak Swain'),
-  fpySeed(5,6001,'Revenue',11,null,'2026-11-20','ICICI Bank – Current A/c','NEFT','ICICN26324008831','Approved','Meera Iyer'),
-  fpySeed(4,5004,'Expense',5,59000,'2026-11-29','ICICI Bank – Current A/c','NEFT','ICICN26333002214','Pending','Meera Iyer'),
-  fpySeed(3,5003,'Expense',6,100300,'2026-10-09','HDFC Bank – Current A/c','IMPS','628212345678','Approved','Tarak Swain'),
-  fpySeed(2,5002,'Expense',4,59000,'2026-10-14','ICICI Bank – Current A/c','NEFT','ICICN26287004402','Approved','Meera Iyer'),
-  fpySeed(1,5001,'Expense',1,354000,'2026-11-14','HDFC Bank – Current A/c','NEFT','HDFCN26318002211','Approved','Tarak Swain')
+  fpySeed(7,6003,'Revenue',12,47200,'2026-10-20','HDFC Bank – Current A/c','HDFCR26293004418','Approved','Meera Iyer'),
+  fpySeed(6,6002,'Revenue',9,300000,'2026-11-25','HDFC Bank – Current A/c','HDFCR26329001187','Approved','Tarak Swain'),
+  fpySeed(5,6001,'Revenue',11,null,'2026-11-20','ICICI Bank – Current A/c','ICICN26324008831','Approved','Meera Iyer'),
+  fpySeed(4,5004,'Expense',5,59000,'2026-11-29','ICICI Bank – Current A/c','ICICN26333002214','Pending','Meera Iyer'),
+  fpySeed(3,5003,'Expense',6,100300,'2026-10-09','HDFC Bank – Current A/c','628212345678','Approved','Tarak Swain'),
+  fpySeed(2,5002,'Expense',4,59000,'2026-10-14','ICICI Bank – Current A/c','ICICN26287004402','Approved','Meera Iyer'),
+  fpySeed(1,5001,'Expense',1,354000,'2026-11-14','HDFC Bank – Current A/c','HDFCN26318002211','Approved','Tarak Swain')
 ];
 function finProv(id){return finProvData.find(function(x){return x.id===id;})||null;}
 function finPayWord(side){return side==='Expense'?'Payment':'Receipt';}
+function finPayHas(y,provId){return y.lines.some(function(l){return l.provId===provId;});}
+function finPayLine(y,provId){return y.lines.reduce(function(t,l){return l.provId===provId?t+l.amount:t;},0);}
+function finPayProvs(y){return y.lines.map(function(l){return finProv(l.provId);}).filter(Boolean);}
+function finPayFirst(y){return finPayProvs(y)[0]||null;}
+function finPayGross(y){return Math.round(y.lines.reduce(function(t,l){return t+l.amount;},0)*100)/100;}
+function finPayTds(y){return y.taxable==='Yes'?Math.round(finPayGross(y)*finGstPct(y.tds))/100:0;}
+function finPayNet(y){return Math.round((finPayGross(y)-finPayTds(y))*100)/100;}
+function finPayParty(y){const ps=finPayProvs(y),names=ps.map(function(v){return v.bp;}).filter(function(n,i,a){return a.indexOf(n)===i;});
+  return names.length?names[0]+(names.length>1?' +'+(names.length-1):''):'—';}
+function finPayNature(y){const v=finPayFirst(y);return v?v.nature+' '+v.side:'';}
+/* Old From BP / To BP: a payment goes from the entity's bank to the partner, a receipt the other way. */
+function finPayFT(y){
+  const v=finPayFirst(y),bp=v?finBp(v.bp):null,party={name:finPayParty(y),type:bp?bp.cat:''},bank={name:y.bank,type:'Entity Bank'};
+  return y.side==='Expense'?{from:bank.name,fromType:bank.type,to:party.name,toType:party.type}:{from:party.name,fromType:party.type,to:bank.name,toType:bank.type};
+}
+function finPaySelf(){return FIN.fpy.st.editing?finRec('fpy',FIN.fpy.st.sel):null;}
+function finPayOpen(v,self){return Math.round((finProvTotal(v)-finProvPaid(v,true,self))*100)/100;}
 finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Receipt',plural:'payments or receipts',data:finPayData,
-  keyOf:function(r){return (r.side==='Expense'?'PAY-':'RCT-')+r.key;},name:function(r){const v=finProv(r.provId);return v?v.bp:'—';},
-  hay:function(r){const v=finProv(r.provId);return [v?v.bp:'',v?v.keyStr:'',v?v.invoice:'',r.ref,r.mode,r.bank].join(' ');},
-  searchPh:'Search reference, UTR, partner',
+  keyOf:function(r){return (r.side==='Expense'?'PAY-':'RCT-')+r.key;},name:finPayParty,
+  hay:function(r){return [finPayParty(r),r.ref,r.approval,r.particulars,r.bank,r.raisedBy,r.cat].concat(finPayProvs(r).map(function(v){return v.keyStr+' '+finProvNf(v)+' '+v.invoice;})).join(' ');},
+  searchPh:'Search no., BP, bank ref, NF Type',
+  actions:{lede:'Settle approved provisions. To pay several provisions of one category in one bank transaction, use Multiple Provision Single Payment.',
+    html:function(){return '<button class="btn-outline" onclick="finMultiOpen()">Multiple Provision Single Payment</button>';}},
+  extra:function(){return finMultiHTML();},
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
-  notes:function(r,st){return {Approved:'Matches the bank advice, approved.',Rejected:'UTR does not match the bank.',Cancelled:'Payment returned by the bank.'}[st];},
-  left:{'Pending':[{title:'Approve or Reject',owner:'Finance Admin'}],'Approved':[{title:'Match on the bank statement',owner:'Accounts Team'}],'Rejected':[{title:'Reopen for Review',owner:'Finance Admin'}]},
+  notes:function(r,st){return {Approved:'Matches the bank advice, approved.',Rejected:'Bank transaction ref does not match the bank.',Cancelled:'Returned by the bank.'}[st];},
+  left:{'Pending':[{title:'Approve or Reject',owner:'Finance Admin'}],'Approved':[{title:'Reconcile on the bank statement',owner:'Accounts Team'}],'Rejected':[{title:'Reopen for Review',owner:'Finance Admin'}]},
   blockMove:'Cancelled',
-  blockers:function(r){return finBankData.some(function(b){return b.matchId===r.id&&b.status==='Matched';})?['a matched bank line']:[];},
-  canEdit:function(r){return r.status==='Pending';},
-  lockNote:function(r){return r.status==='Approved'?'Approved - posted and frozen. Cancel it from Logs to reverse it.':r.status+' - not editable.';},
+  blockers:function(r){return finBankData.some(function(b){return b.matchId===r.id&&b.status==='Reconciled';})?['a reconciled bank line']:[];},
+  canEdit:function(r){return r.status==='Pending'&&r.lines.length===1;},
+  lockNote:function(r){return r.status==='Approved'?'Approved - posted and frozen. Cancel it from Logs to reverse it.':r.lines.length>1?'Pays '+r.lines.length+' provisions in one go - reject it and make it again to change it.':r.status+' - not editable.';},
   filters:[
-    {id:'kind',ph:'All Types',opts:function(){return ['Payments','Receipts'];},get:function(r){return finPayWord(r.side)+'s';}},
-    {id:'nature',ph:'All Natures',opts:function(){return FIN_NATURES;},get:function(r){const v=finProv(r.provId);return v?v.nature:'';}},
-    {id:'bank',ph:'All Banks',opts:function(){return finBanks();},get:function(r){return r.bank;}}
+    {id:'kind',ph:'All Types',opts:function(){return ['Direct Expense','Indirect Expense','Direct Revenue','Indirect Revenue'];},get:finPayNature},
+    {id:'bank',ph:'All Banks',opts:function(){return finBanks();},get:function(r){return r.bank;}},
+    {id:'month',ph:'All Months',opts:function(){return FIN_MONTHS.map(finMonthLabel);},get:function(r){return finMonthLabel(String(r.date).slice(0,7));}}
   ],
   cols:[
-    {h:'Payment / Receipt',td:function(r){return finMain(finProv(r.provId)?finProv(r.provId).bp:'—',r.keyStr,true);}},
-    {h:'Type',td:function(r){const v=finProv(r.provId);return finPlain((v?v.nature+' ':'')+(r.side==='Expense'?'Expense Payment':'Revenue Receipt'),'against '+finLink('fpv',v));}},
-    {h:'Date',td:function(r){return finPlain(axDate(r.date),r.mode);}},
-    {h:'Bank',td:function(r){return finPlain(sbEsc(r.bank.split(' – ')[0]),sbEsc(r.ref));}},
-    {h:'Amount',num:true,td:function(r){return finPlain((r.side==='Expense'?'− ':'+ ')+finAmt(r.amount));}}
+    {h:'Payment / Receipt No.',td:function(r){return finMain(r.keyStr,finPayNature(r)+' · '+axDate(r.date));}},
+    {h:'From BP',td:function(r){const ft=finPayFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.from)+'</div><div class="lp-c-sub">'+sbEsc(ft.fromType)+'</div>';}},
+    {h:'To BP',td:function(r){const ft=finPayFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.to)+'</div><div class="lp-c-sub">'+sbEsc(ft.toType)+'</div>';}},
+    {h:'NF Type',td:function(r){const v=finPayFirst(r);return finPlain(v?sbEsc(finProvNf(v)):'',r.lines.length>1?r.lines.length+' provisions':v?'Order '+sbEsc(finProvOrder(v)):'');}},
+    {h:'Amount',num:true,td:function(r){const t=finPayTds(r);return finPlain(finAmt(finPayNet(r)),t?'Gross '+finAmt(finPayGross(r))+' − TDS':'');}},
+    {h:'Raised By',td:function(r){return '<div class="lp-c-plain ax-c-trunc" title="'+attrSafe(r.raisedBy)+'">'+sbEsc(r.raisedBy)+'</div>';}}
   ],
-  hero:function(r){const v=finProv(r.provId);return {icon:FIN_ICO.pay,meta:[r.keyStr,(v?v.nature+' ':'')+(r.side==='Expense'?'Expense Payment':'Revenue Receipt'),finAmt(r.amount)]};},
+  hero:function(r){return {icon:FIN_ICO.pay,meta:[r.keyStr,finPayNature(r)+' '+finPayWord(r.side),finAmt(finPayNet(r))]};},
   detail:function(r){
-    const v=finProv(r.provId),m=finBankData.find(function(b){return b.matchId===r.id&&b.status==='Matched';});
-    return axField(EC_ICO.tag,'Type',(v?v.nature+' ':'')+(r.side==='Expense'?'Expense Payment':'Revenue Receipt'))
-      +axField(FIN_ICO.bp,r.side==='Expense'?'Paid To':'Received From',v?sbEsc(v.bp):'')
-      +axField(FIN_ICO.doc,'Against Provision',v?finLink('fpv',v)+' <span class="ax-sub">'+sbEsc(v.invoice||v.particulars)+' · '+finAmt(finProvOut(v))+' still outstanding</span>':'')
-      +axField(AX_ICO.fCash,'Amount',finAmt(r.amount))
+    const v=finPayFirst(r),ft=finPayFT(r),m=finBankData.find(function(b){return b.matchId===r.id&&b.status==='Reconciled';}),exp=r.side==='Expense';
+    return axField(EC_ICO.tag,exp?'Payment Nature':'Revenue Nature',finPayNature(r))
+      +(exp?axField(AX_ICO.fHash,'Approval No. (Sent in Mail)',sbEsc(r.approval)):'')
+      +axField(FIN_ICO.doc,exp?'Expense No.':'Revenue Provision Id',finPayProvs(r).map(function(x){return finLink('fpv',x);}).join(', ')+(r.cat?' <span class="ax-sub">'+sbEsc(r.cat)+'</span>':''))
+      +axField(EC_ICO.tag,'NF Type',v?sbEsc(finProvNf(v))+(r.lines.length>1?' <span class="ax-sub">+'+(r.lines.length-1)+' more</span>':''):'')
       +axField(AX_ICO.fCal,finPayWord(r.side)+' Date',axDate(r.date))
-      +axField(FIN_ICO.bank,'Bank Account',sbEsc(r.bank))
-      +axField(SK_ICO.layers,'Mode',sbEsc(r.mode))
-      +axField(AX_ICO.fHash,'Reference / UTR',sbEsc(r.ref))
-      +axField(FIN_ICO.link,'Bank Statement',m?finLink('fbk',m)+' <span class="ax-sub">matched</span>':'Not matched yet')
-      +axField(FIN_ICO.note,'Narration',sbEsc(r.narr),true);
+      +axField(AX_ICO.fHash,'Bank Transaction Ref.',sbEsc(r.ref))
+      +axField(FIN_ICO.bp,'From BP',sbEsc(ft.from)+' <span class="ax-sub">'+sbEsc(ft.fromType)+'</span>')
+      +axField(FIN_ICO.bp,'To BP',sbEsc(ft.to)+' <span class="ax-sub">'+sbEsc(ft.toType)+'</span>')
+      +axField(AX_ICO.fCash,'Gross Amount',finAmt(finPayGross(r))+' <span class="ax-sub">INR</span>')
+      +axField(AX_ICO.fCash,'Taxable',r.taxable==='Yes'?'Yes <span class="ax-sub">TDS '+r.tds+' · '+finAmt(finPayTds(r))+'</span>':'No')
+      +axField(AX_ICO.fCash,'Net Amount',finAmt(finPayNet(r))+' <span class="ax-sub">what the bank moves</span>')
+      +(r.lines.length===1&&v?axField(AX_ICO.fCal,'Invoice Date',axDate(v.invDate))+axField(AX_ICO.fHash,'Invoice Reference',sbEsc(v.invoice))+axField(AX_ICO.fMail,'Email Reference',sbEsc(v.email)):'')
+      +axField(AX_ICO.fMail,'Raised By (Email)',sbEsc(r.raisedBy))
+      +axField(FIN_ICO.link,'Bank Statement',m?finLink('fbk',m)+' <span class="ax-sub">reconciled</span>':'Not reconciled yet')
+      +axField(FIN_ICO.note,'Particulars',sbEsc(r.particulars),true);
   },
+  tabs:[{id:'provisions',label:'Provisions',html:function(r){
+    return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Provisions Settled</span><span class="ax-count">'+r.lines.length+'</span></div>'
+      +finTable(['Provision','BP','NF Type','Amount'],r.lines.map(function(l){const v=finProv(l.provId);return [finLink('fpv',v),v?sbEsc(v.bp):'',v?sbEsc(finProvNf(v)):'',finAmt(l.amount)];})
+        .concat(r.lines.length>1?[['Total','','',finAmt(finPayGross(r))]]:[]),'',[3]);
+  }}],
   form:[
-    {k:'side',label:'Type',kind:'sel',req:true,hook:true,edit:false,opts:function(){return ['Payment (Expense)','Receipt (Revenue)'];},ph:'Payment or Receipt'},
-    {k:'prov',label:'Against Provision',kind:'sel',req:true,hook:true,full:true,show:function(d){return !!d.side;},hint:function(){return 'Pick the type first';},
-      opts:function(d){const side=String(d.side).indexOf('Payment')===0?'Expense':'Revenue',self=FIN.fpy.st.editing?finRec('fpy',FIN.fpy.st.sel):null;
-        return finProvData.filter(function(v){return v.side===side&&v.status==='Approved'&&(finProvTotal(v)-finProvPaid(v,true,self)>0.005||(self&&self.provId===v.id));}).map(finProvLabel).reverse();},
-      note:function(d){const v=finByKey(finProvData,d.prov);return v?v.nature+' · '+sbEsc(v.invoice||v.particulars)+' · due '+axDate(finProvDue(v)):'Only approved provisions with something left to settle are listed.';}},
-    {k:'amount',label:'Amount',kind:'money',req:true},
-    {k:'date',label:'Date',kind:'date',req:true},
-    {k:'bank',label:'Bank Account',kind:'sel',req:true,opts:function(d){return finBanks(d.bank);},ph:'Select Bank'},
-    {k:'mode',label:'Mode',kind:'sel',req:true,opts:function(){return FIN_MODES;},ph:'Select Mode'},
-    {k:'ref',label:'Reference / UTR',kind:'text',req:true,ph:'As on the bank advice'},
-    {k:'narr',label:'Narration',kind:'area',full:true,ph:'Optional'}
+    {k:'sec0',kind:'section',label:'Basic'},
+    {k:'side',label:'Payment For',kind:'sel',req:true,hook:true,edit:false,opts:function(){return ['Expense Payment','Revenue Receipt'];},ph:'Payment or Receipt'},
+    {k:'prov',label:function(d){return d.side==='Revenue Receipt'?'Revenue Provision Id':'Expense No.';},kind:'sel',req:true,hook:true,
+      show:function(d){return !!d.side;},hint:function(){return 'Pick Payment For first';},
+      opts:function(d){const side=d.side==='Revenue Receipt'?'Revenue':'Expense',self=finPaySelf();
+        return finProvData.filter(function(v){return v.side===side&&v.status==='Approved'&&(finPayOpen(v,self)>0.005||(self&&finPayHas(self,v.id)));}).map(finProvLabel).reverse();},
+      note:function(d){const v=finByKey(finProvData,d.prov);return v?sbEsc(finProvNf(v))+' · '+sbEsc(v.particulars)+' · due '+axDate(finProvDue(v)):'Approved provisions with something left to settle.';}},
+    {k:'nature',label:function(d){return d.side==='Revenue Receipt'?'Revenue Nature':'Payment Nature';},kind:'calc',calc:function(d){const v=finByKey(finProvData,d.prov);return v?v.nature+' '+v.side:'<span class="ax-sub">From the provision</span>';}},
+    {k:'approval',label:'Approval No. (Sent in Mail)',kind:'text',req:true,ph:'Approval No.',show:function(d){return d.side!=='Revenue Receipt';},hint:function(){return 'Payments only';}},
+    {k:'particulars',label:'Particulars',kind:'text',req:true,ph:'Particulars'},
+    {k:'date',label:function(d){return d.side==='Revenue Receipt'?'Receipt Date':'Payment Date';},kind:'date',req:true},
+    {k:'ref',label:'Bank Transaction Ref.',kind:'text',req:true,ph:'UTR / cheque number'},
+    {k:'amount',label:'Gross Amount',kind:'money',req:true,ph:'Total Amount'},
+    {k:'sec1',kind:'section',label:'Business Partner'},
+    {k:'bank',label:function(d){return d.side==='Revenue Receipt'?'To BP (bank)':'From BP (bank)';},kind:'sel',req:true,opts:function(d){return finBanks(d.bank);},ph:'Select BP'},
+    {k:'party',label:function(d){return d.side==='Revenue Receipt'?'From BP':'To BP';},kind:'calc',calc:function(d){const v=finByKey(finProvData,d.prov);return v?sbEsc(v.bp):'<span class="ax-sub">From the provision</span>';}},
+    {k:'inv',label:'Invoice Date · Invoice Reference · Email Reference',kind:'calc',full:true,calc:function(d){const v=finByKey(finProvData,d.prov);
+      return v?axDate(v.invDate)+' · '+(sbEsc(v.invoice)||'—')+' · '+(sbEsc(v.email)||'—'):'<span class="ax-sub">From the provision</span>';}},
+    {k:'raisedBy',label:'Raised By (Email)',kind:'text',req:true,ph:'name@company.com'},
+    {k:'sec2',kind:'section',label:'Taxes'},
+    {k:'taxable',label:'Taxable',kind:'seg',req:true,opts:function(){return ['No','Yes'];},note:function(d){return d.taxable==='Yes'?'Tax deducted at source: the partner is settled for the gross, the bank moves the net.':'';}},
+    {k:'tds',label:'TDS Rate',kind:'sel',req:true,hook:true,show:function(d){return d.taxable==='Yes';},hint:function(){return 'Not taxable';},opts:function(){return FIN_TDS;},ph:'Select Rate'},
+    {k:'net',label:'Total Amount (After Tax)',kind:'calc',calc:function(d){
+      const g=parseFloat(d.amount)||0,t=d.taxable==='Yes'?Math.round(g*finGstPct(d.tds))/100:0;
+      return finAmt(g-t)+(t?' <span class="ax-sub">TDS '+finAmt(t)+'</span>':'')+' <span class="ax-sub">INR, local currency</span>';}}
   ],
-  /* Picking a provision fills in what is left on it. */
+  /* Picking a provision fills in what is left on it and its particulars. */
   onChange:function(d){
-    const v=finByKey(finProvData,d.prov),side=String(d.side).indexOf('Payment')===0?'Expense':'Revenue';
+    const v=finByKey(finProvData,d.prov),side=d.side==='Revenue Receipt'?'Revenue':'Expense';
     if(v&&v.side!==side){d.prov='';return;}
-    if(v&&!d.amount){const self=FIN.fpy.st.editing?finRec('fpy',FIN.fpy.st.sel):null;d.amount=String(Math.round((finProvTotal(v)-finProvPaid(v,true,self))*100)/100);}
+    if(v&&!d.amount)d.amount=String(finPayOpen(v,finPaySelf()));
+    if(v&&!d.particulars)d.particulars=v.particulars;
+    if(d.taxable!=='Yes')d.tds='';
+    if(side==='Revenue')d.approval='';
   },
   check:function(d,self){
-    const v=finByKey(finProvData,d.prov);if(!v)return ['Against Provision is required'];
-    const a=parseFloat(d.amount);if(!(a>0))return ['Amount must be more than zero'];
-    const left=finProvTotal(v)-finProvPaid(v,true,self);
-    if(a>left+0.005)return ['Amount is more than is outstanding',finAmt(Math.max(0,left))+' left on '+v.keyStr+'.'];
+    const v=finByKey(finProvData,d.prov);if(!v)return [finLab(FIN.fpy.form[2],d)+' is required'];
+    const a=parseFloat(d.amount);if(!(a>0))return ['Gross Amount must be more than zero'];
+    const left=finPayOpen(v,self);
+    if(a>left+0.005)return ['Gross Amount is more than is outstanding',finAmt(Math.max(0,left))+' left on '+v.keyStr+'.'];
     if(d.date<v.invDate)return ['Date is before the invoice date',v.keyStr+' is dated '+axDate(v.invDate)+'.'];
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.raisedBy))return ['Raised By must be an email',d.raisedBy];
     return null;
   },
-  blank:function(f){return {side:f.kind==='Receipts'?'Receipt (Revenue)':f.kind==='Payments'?'Payment (Expense)':'',prov:'',amount:'',date:finToday(),bank:f.bank||'',mode:'',ref:'',narr:''};},
-  draftOf:function(r){const v=finProv(r.provId);return {side:r.side==='Expense'?'Payment (Expense)':'Receipt (Revenue)',prov:v?finProvLabel(v):'',amount:String(r.amount),date:r.date,bank:r.bank,mode:r.mode,ref:r.ref,narr:r.narr};},
-  make:function(d,self){const v=finByKey(finProvData,d.prov),side=self?self.side:(String(d.side).indexOf('Payment')===0?'Expense':'Revenue');
-    return {key:self?self.key:finNextKey(finPayData,function(x){return x.side===side;}),side:side,provId:v.id,amount:parseFloat(d.amount),date:d.date,bank:d.bank,mode:d.mode,ref:d.ref,narr:d.narr};},
-  addSub:'Money paid against a payable provision, or received against a receivable one - never more than is outstanding.'
+  blank:function(f){const k=f.kind||'';return {side:k.indexOf('Revenue')>=0?'Revenue Receipt':k.indexOf('Expense')>=0?'Expense Payment':'',prov:'',approval:'',particulars:'',
+    date:finToday(),ref:'',amount:'',bank:f.bank||'',raisedBy:finEmailOf(CURRENT_USER),taxable:'No',tds:''};},
+  draftOf:function(r){const v=finPayFirst(r);return {side:r.side==='Expense'?'Expense Payment':'Revenue Receipt',prov:v?finProvLabel(v):'',approval:r.approval,particulars:r.particulars,
+    date:r.date,ref:r.ref,amount:String(finPayGross(r)),bank:r.bank,raisedBy:r.raisedBy,taxable:r.taxable,tds:r.tds};},
+  make:function(d,self){const v=finByKey(finProvData,d.prov),side=self?self.side:(d.side==='Revenue Receipt'?'Revenue':'Expense');
+    return {key:self?self.key:finNextKey(finPayData,function(x){return x.side===side;}),side:side,lines:[{provId:v.id,amount:parseFloat(d.amount)}],
+      approval:side==='Expense'?d.approval:'',particulars:d.particulars,date:d.date,bank:d.bank,ref:d.ref,taxable:d.taxable,tds:d.taxable==='Yes'?d.tds:'',
+      raisedBy:d.raisedBy,cat:v.expFor};},
+  addSub:'Settles one approved provision: an expense payment from a bank account, or a revenue receipt into one. Never more than is outstanding.'
 });
 
-/* ══ VOUCHERS ═══════════════════════════════════════════════════════════════ */
-function fvcSeed(id,key,type,date,branch,ref,lines,narr,status,by){
-  return {id:id,key:key,type:type,date:date,branch:branch,ref:ref||'',lines:lines,narr:narr,status:status,createdBy:by,createdAt:finStamp(date,'05:00:00 PM')};
+/* ── Multiple Provision Single Payment ────────────────────────────────────
+   Old screen: Payment For (Category), Branch, Department, Expense Date, then
+   pick the provisions. One payment, one bank transaction, several lines.
+   (No department is kept on a provision here, so that filter is left out.) */
+const finMulti={open:false,cat:'',branch:'',month:'',picks:{},bank:'',date:'',ref:'',approval:'',raisedBy:'',particulars:''};
+function finMultiOpen(){
+  if(page!=='fin-pay')navigatePage('fin-pay');
+  Object.assign(finMulti,{open:true,cat:'',branch:'',month:'',picks:{},bank:'',date:finToday(),ref:'',approval:'',raisedBy:finEmailOf(CURRENT_USER),particulars:''});
+  renderADTPage();
 }
-function fvL(l,dr,cr){return {ledger:l,dr:dr||0,cr:cr||0};}
+function finMultiClose(){finMulti.open=false;renderADTPage();}
+function finMultiRows(){
+  const m=finMulti;if(!m.cat)return [];
+  return finProvData.filter(function(v){return v.side==='Expense'&&v.status==='Approved'&&v.expFor===m.cat&&(!m.branch||v.branch===m.branch)
+    &&(!m.month||finMonthLabel(String(v.vchDate).slice(0,7))===m.month)&&finPayOpen(v,null)>0.005;});
+}
+function finMultiSync(){
+  const m=finMulti,cs=function(id){return document.getElementById('csw-'+id)?getCSValue(id):null;},val=function(id){const el=document.getElementById(id);return el?el.value.trim():null;};
+  ['cat','branch','month','bank'].forEach(function(k){const v=cs('fpm-'+k);if(v!=null)m[k]=v;});
+  ['date','ref','approval','raisedBy','particulars'].forEach(function(k){const v=val('fpm-'+k);if(v!=null)m[k]=v;});
+  document.querySelectorAll('.fpm-pick').forEach(function(el){m.picks[el.dataset.id]=el.checked;});
+}
+function finMultiHook(){finMultiSync();renderADTPage();}
+function finMultiPicked(){return finMultiRows().filter(function(v){return finMulti.picks[v.id];});}
+function finMultiTick(){finMultiSync();const el=document.getElementById('fpm-total'),list=finMultiPicked();
+  if(el)el.textContent=list.length+' selected · '+finAmt(list.reduce(function(t,v){return t+finPayOpen(v,null);},0));}
+function finMultiAll(on){document.querySelectorAll('.fpm-pick').forEach(function(el){el.checked=on;});finMultiTick();}
+function finMultiHTML(){
+  const m=finMulti;if(!m.open)return '';
+  const rows=finMultiRows(),picked=finMultiPicked(),tot=picked.reduce(function(t,v){return t+finPayOpen(v,null);},0);
+  const grp=function(label,ctl,req,full){return '<div class="ep-form-group'+(full?' ep-form-full':'')+'"><label class="ep-form-label">'+label+(req?' <span class="req">*</span>':'')+'</label>'+ctl+'</div>';};
+  const sec=function(t){return '<div class="ep-form-group ep-form-full fin-fsec"><div class="policy-section-title">'+t+'</div></div>';};
+  const table=!m.cat?'<div class="lp-wf-empty">Pick the category to pay first.</div>'
+    :!rows.length?'<div class="lp-wf-empty">No approved '+sbEsc(m.cat)+' provisions are waiting to be paid'+(m.branch?' in '+sbEsc(m.branch):'')+(m.month?' for '+sbEsc(m.month):'')+'.</div>'
+    :'<div class="sb-hist-wrap"><table class="ax-hist fin-mini fin-pick"><thead><tr><th><input type="checkbox" aria-label="Select all" onchange="finMultiAll(this.checked)"'+(picked.length===rows.length?' checked':'')+'></th><th>Expense No.</th><th>To BP</th><th>NF Type</th><th class="fin-num">To Pay</th></tr></thead><tbody>'
+      +rows.map(function(v){return '<tr><td><input type="checkbox" class="fpm-pick" data-id="'+v.id+'" onchange="finMultiTick()"'+(m.picks[v.id]?' checked':'')+'></td><td>'+v.keyStr+'</td><td>'+sbEsc(v.bp)+'</td><td>'+sbEsc(finProvNf(v))+'</td><td class="fin-num">'+finAmt(finPayOpen(v,null))+'</td></tr>';}).join('')
+      +'</tbody></table></div><div class="fin-note" id="fpm-total">'+picked.length+' selected · '+finAmt(tot)+'</div>';
+  return '<div class="ct-modal-overlay"><div class="ct-modal ct-modal--form ax-modal" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">Multiple Provision Single Payment</span><button class="ct-modal-close" onclick="finMultiClose()">'+AX_ICO.x+'</button></div>'
+    +'<p class="ct-modal-sub">Pay several approved expense provisions of one category from one bank transaction. Fields marked <span class="req">*</span> are required.</p>'
+    +'<div class="ep-form-grid">'
+      +sec('Filters')
+      +grp('Payment For (Category)',axCS('fpm-cat',FIN_EXP_FOR,m.cat,'Select Option','finMultiHook'),true)
+      +grp('Branch',axCS('fpm-branch',FIN_BRANCHES,m.branch,'All Branches','finMultiHook'))
+      +grp('Expense Month',axCS('fpm-month',FIN_MONTHS.map(finMonthLabel),m.month,'All Months','finMultiHook'))
+      +sec('Provisions')
+      +'<div class="ep-form-group ep-form-full">'+table+'</div>'
+      +sec('Payment')
+      +grp('From BP (bank)',axCS('fpm-bank',finBanks(m.bank),m.bank,'Select BP'),true)
+      +grp('Payment Date',apCD('fpm-date',m.date,'dd-mm-yyyy'),true)
+      +grp('Bank Transaction Ref.','<input class="ep-form-input" id="fpm-ref" value="'+attrSafe(m.ref)+'" placeholder="UTR / cheque number">',true)
+      +grp('Approval No. (Sent in Mail)','<input class="ep-form-input" id="fpm-approval" value="'+attrSafe(m.approval)+'" placeholder="Approval No.">',true)
+      +grp('Raised By (Email)','<input class="ep-form-input" id="fpm-raisedBy" value="'+attrSafe(m.raisedBy)+'" placeholder="name@company.com">',true)
+      +grp('Particulars','<input class="ep-form-input" id="fpm-particulars" value="'+attrSafe(m.particulars)+'" placeholder="e.g. November salaries">',true)
+    +'</div>'
+    +'<div class="ct-modal-foot"><div class="ct-modal-btns"><button class="ep-cancel-btn" onclick="finMultiClose()">Cancel</button>'
+    +'<button class="ep-save-btn" onclick="finMultiSubmit()">Make Payment</button></div></div></div></div>';
+}
+function finMultiSubmit(){
+  finMultiSync();const m=finMulti,list=finMultiPicked();
+  const need=[[m.cat,'Payment For (Category)'],[list.length,'At least one provision'],[m.bank,'From BP (bank)'],[m.date,'Payment Date'],[m.ref,'Bank Transaction Ref.'],
+    [m.approval,'Approval No.'],[m.raisedBy,'Raised By (Email)'],[m.particulars,'Particulars']];
+  for(let i=0;i<need.length;i++)if(!need[i][0]){showToast(need[i][1]+' is required','error');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.raisedBy)){showToast('Raised By must be an email','error',m.raisedBy);return;}
+  const late=list.find(function(v){return m.date<v.invDate;});
+  if(late){showToast('Payment Date is before an invoice date','error',late.keyStr+' is dated '+axDate(late.invDate)+'.');return;}
+  const st=stampNow(),r={id:finPayData.reduce(function(x,y){return Math.max(x,y.id);},0)+1,key:finNextKey(finPayData,function(x){return x.side==='Expense';}),side:'Expense',
+    lines:list.map(function(v){return {provId:v.id,amount:finPayOpen(v,null)};}),approval:m.approval,particulars:m.particulars,date:m.date,bank:m.bank,ref:m.ref,
+    taxable:'No',tds:'',raisedBy:m.raisedBy,cat:m.cat,status:'Pending',createdBy:CURRENT_USER,createdAt:axStamp()};
+  r.keyStr=FIN.fpy.keyOf(r);
+  r.logs=[{date:st.date,time:st.time,user:CURRENT_USER,status:'Pending',action:'Payment added for '+list.length+' '+m.cat+' provision'+(list.length===1?'':'s')+', waiting for approval.'}];
+  finPayData.unshift(r);
+  m.open=false;FIN.fpy.st.statusF='';lpLanded('fin-pay',r.id);
+  renderADTPage();
+  showToast('Payment added','success',r.keyStr+' pays '+list.length+' provision'+(list.length===1?'':'s')+', '+finAmt(finPayGross(r))+'. Pending approval.');
+}
+
+/* ══ VOUCHERS ═══════════════════════════════════════════════════════════════
+   Old Add Voucher Entries + All Voucher Entries (Vouchers). A voucher moves an
+   amount from one BP or ledger (Cr.) to another (Dr.): IBT between the
+   entity's bank accounts, ICT between group companies, Journal for the rest.
+   Its NF Type is the type and the NF Type Date's month (IBT_112026). Panel
+   tabs as the old one: Basic Details, BP Details, Transaction, Logs,
+   Workflow. */
+const FIN_VCH_PRE={IBT:'IBT-',ICT:'ICT-',Journal:'JV-'};
+function finVchOrder(type){return type==='Journal'?'JV':type;}
+function finVchLinesOf(r){return [{ledger:r.cr,dr:0,cr:r.amount},{ledger:r.dr,dr:r.amount,cr:0}];}
+function fvcSeed(id,key,type,date,dr,cr,amount,particulars,status,by){
+  const r={id:id,key:key,type:type,date:date,nfDate:date,dr:dr,cr:cr,amount:amount,particulars:particulars,status:status,createdBy:by,createdAt:finStamp(date,'05:00:00 PM')};
+  r.lines=finVchLinesOf(r);return r;
+}
 const finVchData=[
-  fvcSeed(5,30,'Journal','2026-09-30','Hyderabad','',[fvL('Professional Fees',15000),fvL('Tarak Swain',0,15000)],'Director paid an advisor personally; to be reimbursed.','Rejected','Tarak Swain'),
-  fvcSeed(4,32,'Journal','2026-11-30','Hyderabad','GSTR-3B Nov',[fvL('GST Output',50000),fvL('GST Input',0,50000)],'GST input credit set off against output for November.','Pending','Meera Iyer'),
-  fvcSeed(3,12,'Contra','2026-11-05','Bengaluru','TRF-1105',[fvL('ICICI Bank – Current A/c',200000),fvL('HDFC Bank – Current A/c',0,200000)],'Funds moved to the Bengaluru account for vendor payments.','Approved','Tarak Swain'),
-  fvcSeed(2,31,'Journal','2026-10-31','Hyderabad','DEP-OCT',[fvL('Depreciation',25000),fvL('Office Equipment',0,25000)],'Depreciation on office equipment for October.','Approved','Meera Iyer'),
-  fvcSeed(1,4,'Adjustment','2026-04-01','Hyderabad','OPENING',[fvL('HDFC Bank – Current A/c',2500000),fvL('Office Equipment',300000),fvL('Share Capital',0,2800000)],'Opening balances for FY 2026-27.','Approved','Shaun Test1')
+  fvcSeed(6,30,'Journal','2026-09-30','Professional Fees','Tarak Swain',15000,'Director paid an advisor personally; to be reimbursed.','Rejected','Tarak Swain'),
+  fvcSeed(5,32,'Journal','2026-11-30','GST Output','GST Input',50000,'GST input credit set off against output for November.','Pending','Meera Iyer'),
+  fvcSeed(4,12,'IBT','2026-11-05','ICICI Bank – Current A/c','HDFC Bank – Current A/c',200000,'Funds moved to the Bengaluru account for vendor payments.','Approved','Tarak Swain'),
+  fvcSeed(3,31,'Journal','2026-10-31','Depreciation','Office Equipment',25000,'Depreciation on office equipment for October.','Approved','Meera Iyer'),
+  fvcSeed(2,5,'Journal','2026-04-01','Office Equipment','Share Capital',300000,'Opening balance: office equipment.','Approved','Shaun Test1'),
+  fvcSeed(1,4,'Journal','2026-04-01','HDFC Bank – Current A/c','Share Capital',2500000,'Opening balance: HDFC current account.','Approved','Shaun Test1')
 ];
-const FIN_VCH_PRE={'Journal':'JV-','Contra':'CV-','Adjustment':'AV-'};
 function finVchTotal(r,side){return (r.lines||[]).reduce(function(t,l){return t+(+l[side]||0);},0);}
 function finLedgerNames(){
   return finBpData.filter(function(b){return b.status==='Approved';}).map(function(b){return b.name;}).reverse()
     .concat(Object.keys(FIN_SYS_LEDGERS).sort());
 }
 function finLedgerGroup(name){const b=finBp(name);return b?b.group:(FIN_SYS_LEDGERS[name]||'Suspense');}
-/* The lines editor: ledger, debit, credit; totals update as you type. */
-function finVchLinesHTML(d,p){
-  const lines=d.lines,names=finLedgerNames();
-  const td=finVchTotal(d,'dr'),tc=finVchTotal(d,'cr'),diff=Math.round((td-tc)*100)/100;
-  return '<div class="fin-lines" id="'+p+'-lines"><table><thead><tr><th>Ledger</th><th class="fin-num">Debit</th><th class="fin-num">Credit</th><th></th></tr></thead><tbody>'
-    +lines.map(function(l,i){
-      return '<tr><td>'+axCS(p+'-ln-'+i,names,l.ledger,'Select Ledger')+'</td>'
-        +'<td><input class="ep-form-input fin-num" id="'+p+'-dr-'+i+'" type="number" min="0" step="0.01" value="'+(l.dr||'')+'" placeholder="0" oninput="finVchTotals(\''+p+'\')"></td>'
-        +'<td><input class="ep-form-input fin-num" id="'+p+'-cr-'+i+'" type="number" min="0" step="0.01" value="'+(l.cr||'')+'" placeholder="0" oninput="finVchTotals(\''+p+'\')"></td>'
-        +'<td><button type="button" class="att-row-btn is-danger" title="Remove line" aria-label="Remove line" onclick="finVchLine(\''+p+'\','+i+')"'+(lines.length<=2?' disabled':'')+'>'+FIN_ICO.trash+'</button></td></tr>';
-    }).join('')
-    +'</tbody><tfoot><tr><td><button type="button" class="ax-add-link" onclick="finVchLine(\''+p+'\',-1)">'+AX_ICO.plus+'Add line</button></td>'
-    +'<td class="fin-num" id="'+p+'-tdr">'+finAmt(td)+'</td><td class="fin-num" id="'+p+'-tcr">'+finAmt(tc)+'</td><td></td></tr></tfoot></table>'
-    +'<div class="fin-diff'+(diff?' is-off':'')+'" id="'+p+'-diff">'+(diff?'Out by '+finAmt(Math.abs(diff))+' - debits and credits must match':'Balanced')+'</div></div>';
-}
-function finVchSync(d,p){
-  d.lines=d.lines.map(function(l,i){
-    const dr=document.getElementById(p+'-dr-'+i),cr=document.getElementById(p+'-cr-'+i);
-    return {ledger:document.getElementById('csw-'+p+'-ln-'+i)?getCSValue(p+'-ln-'+i):l.ledger,dr:dr?(parseFloat(dr.value)||0):l.dr,cr:cr?(parseFloat(cr.value)||0):l.cr};
-  });
-}
-function finVchLine(p,i){
-  finSync(p);const d=FIN[p].st.draft;
-  if(i<0)d.lines.push({ledger:'',dr:0,cr:0});else if(d.lines.length>2)d.lines.splice(i,1);
-  renderADTPage();
-}
-function finVchTotals(p){
-  const d={lines:FIN[p].st.draft.lines.slice()};finVchSync(d,p);
-  const td=finVchTotal(d,'dr'),tc=finVchTotal(d,'cr'),diff=Math.round((td-tc)*100)/100;
-  const set=function(id,t){const el=document.getElementById(id);if(el)el.textContent=t;};
-  set(p+'-tdr',finAmt(td));set(p+'-tcr',finAmt(tc));
-  const el=document.getElementById(p+'-diff');
-  if(el){el.textContent=diff?'Out by '+finAmt(Math.abs(diff))+' - debits and credits must match':'Balanced';el.classList.toggle('is-off',!!diff);}
-}
-function finVchLedgers(r){
-  const names=r.lines.map(function(l){return l.ledger;});
-  return sbEsc(names.slice(0,2).join(' → '))+(names.length>2?' <span class="ax-sub">+'+(names.length-2)+'</span>':'');
+function finVchOpts(d){return d.type==='IBT'?finBanks():finLedgerNames();}
+function finBpBlock(t,name){
+  const b=finBp(name);
+  return '<div class="lp-sb-view-header fin-gap"><span class="lp-sb-section-title">'+t+'</span></div><div class="lp-sb-detail-grid">'
+    +axField(FIN_ICO.bp,'Business Partner',sbEsc(name))
+    +axField(AX_ICO.fHash,'Business Partner ID',b?'<a class="rb-link" onclick="finGo(\'fbp\','+b.id+')">'+b.keyStr+'</a>':'—')
+    +axField(EC_ICO.tag,'Business Type',sbEsc(b?b.cat:'Ledger'))
+    +axField(SK_ICO.layers,'Group',sbEsc(finLedgerGroup(name)))+'</div>';
 }
 finReg({page:'fin-vch',pre:'fvc',title:'Vouchers',noun:'Voucher',plural:'vouchers',data:finVchData,
-  keyOf:function(r){return FIN_VCH_PRE[r.type]+finPad(r.key);},name:function(r){return r.narr;},
-  hay:function(r){return [r.type,r.ref,r.narr,r.branch].concat(r.lines.map(function(l){return l.ledger;})).join(' ');},
-  searchPh:'Search voucher, ledger, narration',
+  keyOf:function(r){return FIN_VCH_PRE[r.type]+finPad(r.key);},name:function(r){return r.particulars;},
+  hay:function(r){return [r.type,FIN_VCH_NAMES[r.type],r.particulars,r.dr,r.cr,finNf(finVchOrder(r.type),r.nfDate)].join(' ');},
+  searchPh:'Search voucher no., BP, NF Type',
   path:{Approved:['Approved'],Rejected:['Rejected'],Cancelled:['Approved','Cancelled']},
   notes:function(r,st){return {Approved:'Entries checked, approved.',Rejected:'Should be booked as a reimbursement claim instead.',Cancelled:'Reversed.'}[st];},
   left:{'Pending':[{title:'Approve or Reject',owner:'Finance Admin'}],'Rejected':[{title:'Reopen for Review',owner:'Finance Admin'}]},
@@ -1282,161 +1447,237 @@ finReg({page:'fin-vch',pre:'fvc',title:'Vouchers',noun:'Voucher',plural:'voucher
   lockNote:function(r){return r.status==='Approved'?'Approved - posted and frozen. Cancel it from Logs to reverse it.':r.status+' - not editable.';},
   filters:[
     {id:'type',ph:'All Types',opts:function(){return FIN_VCH_TYPES;},get:function(r){return r.type;}},
-    {id:'branch',ph:'All Branches',opts:function(){return FIN_BRANCHES;},get:function(r){return r.branch;}}
+    {id:'month',ph:'All Months',opts:function(){return FIN_MONTHS.map(finMonthLabel);},get:function(r){return finMonthLabel(String(r.date).slice(0,7));}}
   ],
   cols:[
-    {h:'Voucher',td:function(r){return finMain(r.narr,r.keyStr,true);}},
-    {h:'Type',td:function(r){return finPlain(r.type,sbEsc(r.ref));}},
-    {h:'Date',td:function(r){return finPlain(axDate(r.date),r.branch);}},
-    {h:'Ledgers',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+finVchLedgers(r)+'</div>';}},
-    {h:'Amount',num:true,td:function(r){return finPlain(finAmt(finVchTotal(r,'dr')));}}
+    {h:'Voucher No',td:function(r){return finMain(r.keyStr,axDate(r.date));}},
+    {h:'Voucher Type',td:function(r){return finPlain(r.type,FIN_VCH_NAMES[r.type]);}},
+    {h:'From BP',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.cr)+'</div><div class="lp-c-sub">'+sbEsc(finLedgerType(r.cr))+'</div>';}},
+    {h:'To BP',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.dr)+'</div><div class="lp-c-sub">'+sbEsc(finLedgerType(r.dr))+'</div>';}},
+    {h:'NF Type',td:function(r){return finPlain(finNf(finVchOrder(r.type),r.nfDate),'Order '+finVchOrder(r.type)+' · Period '+finPer(r.nfDate));}},
+    {h:'Total Amount',num:true,td:function(r){return finPlain(finAmt(r.amount),'INR');}}
   ],
-  hero:function(r){return {icon:FIN_ICO.vch,meta:[r.keyStr,r.type+' Voucher',finAmt(finVchTotal(r,'dr'))]};},
+  hero:function(r){return {icon:FIN_ICO.vch,meta:[r.keyStr,FIN_VCH_NAMES[r.type],finAmt(r.amount)]};},
   detail:function(r){
-    return axField(EC_ICO.tag,'Voucher Type',r.type)
+    return axField(AX_ICO.fHash,'Voucher No.',r.keyStr)
+      +axField(EC_ICO.tag,'Voucher Type',r.type+' <span class="ax-sub">'+FIN_VCH_NAMES[r.type]+'</span>')
       +axField(AX_ICO.fCal,'Voucher Date',axDate(r.date))
-      +axField(AX_ICO.fBuild,'Branch',sbEsc(r.branch))
-      +axField(AX_ICO.fHash,'Reference',sbEsc(r.ref))
-      +axField(FIN_ICO.note,'Narration',sbEsc(r.narr),true);
+      +axField(AX_ICO.fCal,'NF Type Date',axDate(r.nfDate))
+      +axField(EC_ICO.tag,'NF Type',finNf(finVchOrder(r.type),r.nfDate))
+      +axField(AX_ICO.fBuild,'Entity Name',FIN_ENTITY)
+      +axField(AX_ICO.fCash,'Total Amount',finAmt(r.amount)+' <span class="ax-sub">INR</span>')
+      +axField(AX_ICO.fCash,'Total Amount (Local Currency)',finAmt(r.amount)+' <span class="ax-sub">'+finGbp(r.amount*finExcFor(String(r.date).slice(0,7)))+' group</span>')
+      +axField(FIN_ICO.note,'Particulars',sbEsc(r.particulars),true);
   },
-  detailAfter:function(r){
-    return '<div class="lp-sb-view-header fin-gap"><span class="lp-sb-section-title">Entries</span><span class="ax-count">'+r.lines.length+' lines</span></div>'
-      +finTable(['Ledger','Group','Debit','Credit'],r.lines.map(function(l){return [sbEsc(l.ledger),sbEsc(finLedgerGroup(l.ledger)),l.dr?finAmt(l.dr):'',l.cr?finAmt(l.cr):''];}).concat([['Total','',finAmt(finVchTotal(r,'dr')),finAmt(finVchTotal(r,'cr'))]]),'',[2,3]);
-  },
-  form:[
-    {k:'type',label:'Voucher Type',kind:'sel',req:true,opts:function(){return FIN_VCH_TYPES;},ph:'Select Type'},
-    {k:'date',label:'Voucher Date',kind:'date',req:true},
-    {k:'branch',label:'Branch',kind:'sel',req:true,opts:function(){return FIN_BRANCHES;},ph:'Select Branch'},
-    {k:'ref',label:'Reference',kind:'text',ph:'Optional'},
-    {k:'lines',label:'Entries',kind:'custom',req:true,full:true,html:finVchLinesHTML,sync:finVchSync},
-    {k:'narr',label:'Narration',kind:'area',req:true,full:true,ph:'Why this entry is being made'}
+  tabs:[
+    {id:'bp',label:'BP Details',html:function(r){
+      return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Basic</span></div><div class="lp-sb-detail-grid">'
+        +axField(AX_ICO.fHash,'Voucher Id',r.keyStr)+axField(EC_ICO.tag,'NF Type',finNf(finVchOrder(r.type),r.nfDate))+'</div>'
+        +finBpBlock('From',r.cr)+finBpBlock('To',r.dr);
+    }},
+    {id:'txn',label:'Transaction',html:function(r){
+      const x=finExcFor(String(r.date).slice(0,7)),g=function(n){return n?finGbp(n*x):'';};
+      return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Transaction</span><span class="ax-count">2 lines</span></div>'
+        +finTable(['Business Partner / Group','BP Type','Particulars','Debit','Credit','Group Currency Debit','Group Currency Credit'],
+          r.lines.map(function(l){return [sbEsc(l.ledger)+'<div class="lp-c-sub">'+sbEsc(finLedgerGroup(l.ledger))+'</div>',sbEsc(finLedgerType(l.ledger)),sbEsc(r.particulars),
+            l.dr?finAmt(l.dr):'',l.cr?finAmt(l.cr):'',g(l.dr),g(l.cr)];})
+          .concat([['Total','','',finAmt(r.amount),finAmt(r.amount),g(r.amount),g(r.amount)]]),'',[3,4,5,6]);
+    }}
   ],
+  form:[
+    {k:'sec0',kind:'section',label:'Basic / Date'},
+    {k:'type',label:'Voucher Type',kind:'sel',req:true,hook:true,opts:function(){return FIN_VCH_TYPES;},ph:'Select Option',
+      note:function(d){return FIN_VCH_NAMES[d.type]?FIN_VCH_NAMES[d.type]+(d.type==='IBT'?': between the entity\'s own bank accounts.':d.type==='ICT'?': to or from a group company.':': any other entry.'):'';}},
+    {k:'date',label:'Voucher Date',kind:'date',req:true},
+    {k:'nfDate',label:'NF Type Date',kind:'date',req:true,hook:true},
+    {k:'particulars',label:'Particulars',kind:'text',req:true,ph:'Particulars'},
+    {k:'sec1',kind:'section',label:'Business Partner Details'},
+    {k:'cr',label:'Cr.',kind:'sel',req:true,opts:finVchOpts,ph:'Select Option',note:function(d){return d.type==='IBT'?'Bank accounts only.':'Where the amount comes from.';}},
+    {k:'amount',label:'Amount',kind:'money',req:true,ph:'Net Amount'},
+    {k:'dr',label:'Dr.',kind:'sel',req:true,opts:finVchOpts,ph:'Select Option',note:function(){return 'Where the amount goes.';}},
+    {k:'nf',label:'Enter NF Type',kind:'calc',calc:function(d){const n=finNf(finVchOrder(d.type),d.nfDate);return n&&d.type?n:'<span class="ax-sub">From the type and the NF Type Date</span>';}},
+    {k:'total',label:'Total Amount (Local Currency)',kind:'calc',calc:function(d){return finAmt(parseFloat(d.amount)||0)+' <span class="ax-sub">INR</span>';}}
+  ],
+  onChange:function(d){if(d.type==='IBT'){const b=finBanks();if(b.indexOf(d.cr)<0)d.cr='';if(b.indexOf(d.dr)<0)d.dr='';}},
   check:function(d){
-    const used=d.lines.filter(function(l){return l.ledger||l.dr||l.cr;});
-    if(used.length<2)return ['A voucher needs at least two lines'];
-    for(let i=0;i<used.length;i++){
-      const l=used[i];
-      if(!l.ledger)return ['Line '+(i+1)+' has no ledger'];
-      if((l.dr>0)===(l.cr>0))return ['Line '+(i+1)+' needs a debit or a credit, not both',l.ledger];
-    }
-    const td=finVchTotal({lines:used},'dr'),tc=finVchTotal({lines:used},'cr');
-    if(Math.abs(td-tc)>0.005)return ['Debits and credits do not match','Out by '+finAmt(Math.abs(td-tc))+'.'];
-    if(d.type==='Contra'&&used.some(function(l){const b=finBp(l.ledger);return !b||b.cat!=='Entity Bank';}))return ['A contra voucher moves money between bank accounts only'];
-    d.lines=used;
+    if(!(parseFloat(d.amount)>0))return ['Amount must be more than zero'];
+    if(d.cr===d.dr)return ['Cr. and Dr. are the same','A voucher moves an amount from one to another.'];
+    if(d.type==='IBT'&&(finBanks().indexOf(d.cr)<0||finBanks().indexOf(d.dr)<0))return ['An IBT voucher moves money between bank accounts only'];
     return null;
   },
-  blank:function(f){return {type:f.type||'',date:finToday(),branch:f.branch||'',ref:'',lines:[{ledger:'',dr:0,cr:0},{ledger:'',dr:0,cr:0}],narr:''};},
-  draftOf:function(r){return {type:r.type,date:r.date,branch:r.branch,ref:r.ref,lines:r.lines.map(function(l){return {ledger:l.ledger,dr:l.dr,cr:l.cr};}),narr:r.narr};},
+  blank:function(f){return {type:f.type||'',date:finToday(),nfDate:finToday(),particulars:'',cr:'',dr:'',amount:''};},
+  draftOf:function(r){return {type:r.type,date:r.date,nfDate:r.nfDate,particulars:r.particulars,cr:r.cr,dr:r.dr,amount:String(r.amount)};},
   make:function(d,self){
     const key=self&&self.type===d.type?self.key:finNextKey(finVchData,function(v){return v.type===d.type;});
-    const out={type:d.type,date:d.date,branch:d.branch,ref:d.ref,lines:d.lines,narr:d.narr};
-    if(key!=null)out.key=key;
-    return out;
+    const out={key:key,type:d.type,date:d.date,nfDate:d.nfDate,particulars:d.particulars,cr:d.cr,dr:d.dr,amount:parseFloat(d.amount)};
+    out.lines=finVchLinesOf(out);return out;
   },
-  addSub:'A journal, contra (bank to bank) or adjustment entry. Debits must equal credits; it posts once approved.'
+  addSub:'Moves an amount from one BP or ledger (Cr.) to another (Dr.). It posts once approved.'
 });
 
-/* ══ BANKING ════════════════════════════════════════════════════════════════ */
-function fbkSeed(id,key,bank,date,desc,dir,amount,ref,status,matchId){
-  return {id:id,key:key,bank:bank,date:date,desc:desc,dir:dir,amount:amount,ref:ref||'',status:status,matchId:matchId||null,createdBy:'Bank Feed',createdAt:finStamp(date,'11:59:00 PM')};
+/* ══ BANKING ════════════════════════════════════════════════════════════════
+   Old All Transaction + Import Bank Details. Statement lines come in by CSV
+   import, per bank (+ Add is the import). Each line is Pending until it is
+   Reconciled to the payment or receipt it is, or Excluded (bank charges,
+   transfers booked by voucher). Balance is worked out: the bank's statement
+   opening plus every line up to it. */
+const FIN_STMT_OPEN={'HDFC Bank – Current A/c':2500000,'ICICI Bank – Current A/c':500000};
+function fbkSeed(id,key,bank,date,desc,dir,amount,ref,status,matchId,cheque){
+  return {id:id,key:key,bank:bank,date:date,desc:desc,cheque:cheque||'',dir:dir,amount:amount,ref:ref||'',status:status,matchId:matchId||null,createdBy:'Pardeep Singh',createdAt:finStamp(finAddDays(date,1),'03:07:58 PM')};
 }
 const finBankData=[
-  fbkSeed(8,9008,'ICICI Bank – Current A/c','2026-11-05','TRF FROM HDFC 50200012344521','Money In',200000,'TRF-1105','Excluded'),
-  fbkSeed(7,9007,'HDFC Bank – Current A/c','2026-10-20','NEFT CR HELIOS RETAIL PVT LTD','Money In',47200,'HDFCR26293004418','Unmatched'),
-  fbkSeed(6,9006,'ICICI Bank – Current A/c','2026-11-20','NEFT CR BRIGHTPATH LEARNING','Money In',finPayData[2].amount,'ICICN26324008831','Matched',5),
-  fbkSeed(5,9005,'HDFC Bank – Current A/c','2026-11-30','BANK CHARGES NOV-26','Money Out',590,'','Excluded'),
-  fbkSeed(4,9004,'HDFC Bank – Current A/c','2026-10-09','IMPS DR REGUS WORKSPACES','Money Out',100300,'628212345678','Unmatched'),
-  fbkSeed(3,9003,'ICICI Bank – Current A/c','2026-10-14','NEFT DR NIMBUS CLOUD SERVICES','Money Out',59000,'ICICN26287004402','Matched',2),
-  fbkSeed(2,9002,'HDFC Bank – Current A/c','2026-11-25','RTGS CR ACME ROBOTICS INDIA','Money In',300000,'HDFCR26329001187','Unmatched'),
-  fbkSeed(1,9001,'HDFC Bank – Current A/c','2026-11-14','NEFT DR SWIFT STAFFING SOLUTIONS','Money Out',354000,'HDFCN26318002211','Matched',1)
+  fbkSeed(8,9008,'ICICI Bank – Current A/c','2026-11-05','INF/NEFT/TRF FROM HDFC 50200012344521','Credit',200000,'TRF-1105','Excluded'),
+  fbkSeed(7,9007,'HDFC Bank – Current A/c','2026-10-20','INF/NEFT/HDFCR26293004418/HELIOS RETAIL PVT LTD','Credit',47200,'HDFCR26293004418','Pending'),
+  fbkSeed(6,9006,'ICICI Bank – Current A/c','2026-11-20','INF/NEFT/ICICN26324008831/BRIGHTPATH LEARNING','Credit',finPayData[2].lines[0].amount,'ICICN26324008831','Reconciled',5),
+  fbkSeed(5,9005,'HDFC Bank – Current A/c','2026-11-30','BIL/CHG/BANK CHARGES NOV-26','Debit',590,'','Excluded'),
+  fbkSeed(4,9004,'HDFC Bank – Current A/c','2026-10-09','INF/IMPS/628212345678/REGUS WORKSPACES','Debit',100300,'628212345678','Pending'),
+  fbkSeed(3,9003,'ICICI Bank – Current A/c','2026-10-14','INF/NEFT/ICICN26287004402/NIMBUS CLOUD SERVICES','Debit',59000,'ICICN26287004402','Reconciled',2),
+  fbkSeed(2,9002,'HDFC Bank – Current A/c','2026-11-25','INF/RTGS/HDFCR26329001187/ACME ROBOTICS INDIA','Credit',300000,'HDFCR26329001187','Pending'),
+  fbkSeed(1,9001,'HDFC Bank – Current A/c','2026-11-14','INF/NEFT/HDFCN26318002211/SWIFT STAFFING SOLUTIONS','Debit',354000,'HDFCN26318002211','Reconciled',1)
 ];
 function finPay(id){return finPayData.find(function(x){return x.id===id;})||null;}
-/* Payments or receipts this line could be: same bank, same direction, same
-   amount, approved, not matched to another line. Same reference first. */
+/* Running balance on the statement: opening + every line of that bank up to this one. */
+function finBankBal(b){
+  return finBankData.filter(function(o){return o.status!=='Deleted'&&o.bank===b.bank&&(o.date<b.date||(o.date===b.date&&o.id<=b.id));})
+    .reduce(function(t,o){return t+(o.dir==='Credit'?o.amount:-o.amount);},FIN_STMT_OPEN[b.bank]||0);
+}
+/* Payments or receipts this line could be: same bank, same direction, the
+   net the bank moved, approved, not reconciled to another line. Same reference first. */
 function finBankCandidates(b){
-  const side=b.dir==='Money Out'?'Expense':'Revenue';
+  const side=b.dir==='Debit'?'Expense':'Revenue';
   return finPayData.filter(function(y){
-    return y.status==='Approved'&&y.side===side&&y.bank===b.bank&&Math.abs(y.amount-b.amount)<0.005
-      &&!finBankData.some(function(o){return o!==b&&o.matchId===y.id&&o.status==='Matched';});
+    return y.status==='Approved'&&y.side===side&&y.bank===b.bank&&Math.abs(finPayNet(y)-b.amount)<0.005
+      &&!finBankData.some(function(o){return o!==b&&o.matchId===y.id&&o.status==='Reconciled';});
   }).sort(function(a,c){return (c.ref===b.ref)-(a.ref===b.ref);});
 }
 function finBankMatch(bid,pid){
   const b=finRec('fbk',bid),y=finPay(pid);if(!b||!y)return;
   finSeedLogs('fbk',b);
   const s=stampNow();
-  b.logs.unshift({date:s.date,time:s.time,user:CURRENT_USER,status:'Matched',action:'Matched to '+y.keyStr+'.'});
-  b.status='Matched';b.matchId=y.id;
+  b.logs.unshift({date:s.date,time:s.time,user:CURRENT_USER,status:'Reconciled',action:'Reconciled to '+y.keyStr+'.'});
+  b.status='Reconciled';b.matchId=y.id;
   renderADTPage();
-  showToast('Matched','success',b.keyStr+' is '+y.keyStr+'.');
+  showToast('Reconciled','success',b.keyStr+' is '+y.keyStr+'.');
+}
+/* CSV import: a header row naming Date, Particulars (or Description /
+   Narration), Cheque No, Withdrawal (or Debit) and Deposit (or Credit). */
+function finCsvRows(text){
+  const out=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=ch;}
+    else if(ch==='"')q=true;else if(ch===','){row.push(cell);cell='';}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);cell='';if(row.some(function(c){return c.trim();}))out.push(row);row=[];}
+    else cell+=ch;}
+  row.push(cell);if(row.some(function(c){return c.trim();}))out.push(row);
+  return out;
+}
+function finCsvDate(v){
+  v=String(v||'').trim().split(' ')[0];let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(m)return m[1]+'-'+finPad(m[2],2)+'-'+finPad(m[3],2);
+  m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  return m?m[3]+'-'+finPad(m[2],2)+'-'+finPad(m[1],2):'';
+}
+function finBankImport(d){
+  const c=FIN.fbk,s=c.st,inp=document.getElementById('fbk-e-file'),file=inp&&inp.files&&inp.files[0];
+  if(!file){showToast('Choose a CSV file','error');return;}
+  const rd=new FileReader();
+  rd.onload=function(){
+    const rows=finCsvRows(String(rd.result||''));
+    if(rows.length<2){showToast('Nothing to import','error','The file has no rows under its header.');return;}
+    const h=rows[0].map(function(x){return x.trim().toLowerCase();}),col=function(re){return h.findIndex(function(x){return re.test(x);});};
+    const ci={date:col(/date/),desc:col(/particular|description|narration/),cheque:col(/cheque|chq/),out:col(/withdraw|debit/),inn:col(/deposit|credit/)};
+    if(ci.date<0||ci.desc<0||(ci.out<0&&ci.inn<0)){showToast('Columns not found','error','Need Date, Particulars, Withdrawal and Deposit columns.');return;}
+    let added=0,dup=0,bad=0;const st=stampNow(),num=function(v){return parseFloat(String(v||'').replace(/[^0-9.\-]/g,''))||0;};
+    rows.slice(1).forEach(function(r){
+      const date=finCsvDate(r[ci.date]),desc=String(r[ci.desc]||'').trim(),w=ci.out>=0?num(r[ci.out]):0,dp=ci.inn>=0?num(r[ci.inn]):0;
+      if(!date||!desc||(!w&&!dp)){bad++;return;}
+      const dir=w?'Debit':'Credit',amt=w||dp;
+      if(finBankData.some(function(o){return o.status!=='Deleted'&&o.bank===d.bank&&o.date===date&&o.desc===desc&&Math.abs(o.amount-amt)<0.005;})){dup++;return;}
+      const ref=(desc.match(/[A-Z]{4}[A-Z0-9]{8,}|\d{10,}/)||[''])[0];
+      const id=finBankData.reduce(function(m,x){return Math.max(m,x.id);},0)+1;
+      const rec={id:id,key:finBankData.reduce(function(m,x){return Math.max(m,x.key);},0)+1,bank:d.bank,date:date,desc:desc,cheque:ci.cheque>=0?String(r[ci.cheque]||'').trim():'',
+        dir:dir,amount:amt,ref:ref,status:'Pending',matchId:null,createdBy:CURRENT_USER,createdAt:axStamp()};
+      rec.keyStr=c.keyOf(rec);
+      rec.logs=[{date:st.date,time:st.time,user:CURRENT_USER,status:'Pending',action:'Imported from '+file.name+'.'}];
+      finBankData.unshift(rec);added++;
+    });
+    s.modal=false;s.draft=null;s.statusF='';s.f={bank:d.bank};
+    renderADTPage();
+    showToast(added?added+' line'+(added===1?'':'s')+' imported':'Nothing imported',added?'success':'info',
+      [dup?dup+' already on the statement':'',bad?bad+' without a date, particulars or amount':''].filter(Boolean).join(', ')||file.name);
+  };
+  rd.readAsText(file);
 }
 finReg({page:'fin-bank',pre:'fbk',title:'Banking',noun:'Bank Transaction',plural:'bank transactions',data:finBankData,
   keyOf:function(r){return 'BNK-'+r.key;},name:function(r){return r.desc;},
-  hay:function(r){return [r.desc,r.ref,r.bank,r.dir].join(' ');},
-  searchPh:'Search description, reference',
-  start:'Unmatched',tiles:['Unmatched','Matched','Excluded'],
-  moves:{'Unmatched':['Excluded'],'Matched':['Unmatched'],'Excluded':['Unmatched'],'Deleted':[]},
-  labels:{'Unmatched':'Unmatch / Restore','Excluded':'Exclude','Matched':'Match'},
+  hay:function(r){return [r.desc,r.ref,r.cheque,r.bank,r.dir].join(' ');},
+  searchPh:'Search particulars, reference',
+  addTitle:'Import Bank Details',addBtn:'Import',submit:finBankImport,
+  start:'Pending',tiles:['Pending','Reconciled','Excluded'],
+  moves:{'Pending':['Excluded'],'Reconciled':['Pending'],'Excluded':['Pending'],'Deleted':[]},
+  labels:{'Pending':'Unreconcile / Restore','Excluded':'Exclude','Reconciled':'Reconcile'},
   approver:'Meera Iyer',
-  path:{Matched:['Matched'],Excluded:['Excluded']},
-  notes:function(r,st){const y=finPay(r.matchId);return st==='Matched'?'Matched to '+(y?y.keyStr:'a payment')+'.':'Booked by voucher, nothing to match.';},
-  left:{'Unmatched':[{title:'Match or Exclude',owner:'Accounts Team'}]},
-  logSub:function(r){return r.status==='Unmatched'?'Match this line from its Match tab, or exclude it (bank charges, transfers booked by voucher) and say why.':r.status==='Matched'?'Unmatch this line if it was matched to the wrong entry, and say why.':'Restore this line to match it after all, and say why.';},
-  afterMove:function(r,was,to){if(to==='Unmatched')r.matchId=null;},
-  canEdit:function(r){return r.status==='Unmatched';},
-  lockNote:function(r){return r.status+' - unmatch or restore it from Logs to edit.';},
+  path:{Reconciled:['Reconciled'],Excluded:['Excluded']},
+  notes:function(r,st){const y=finPay(r.matchId);return st==='Reconciled'?'Reconciled to '+(y?y.keyStr:'a payment')+'.':'Booked by voucher, nothing to reconcile.';},
+  left:{'Pending':[{title:'Reconcile or Exclude',owner:'Accounts Team'}]},
+  logSub:function(r){return r.status==='Pending'?'Reconcile this line from its Reconcile tab, or exclude it (bank charges, transfers booked by voucher) and say why.':r.status==='Reconciled'?'Unreconcile this line if it was matched to the wrong entry, and say why.':'Restore this line to reconcile it after all, and say why.';},
+  afterMove:function(r,was,to){if(to==='Pending')r.matchId=null;},
+  canEdit:function(){return false;},
+  lockNote:function(){return 'Statement lines come from the bank and are not edited. Exclude a wrong line from Logs.';},
   filters:[
     {id:'bank',ph:'All Banks',opts:function(){return finBanks();},get:function(r){return r.bank;}},
-    {id:'dir',ph:'In and Out',opts:function(){return ['Money In','Money Out'];},get:function(r){return r.dir;}}
+    {id:'dir',ph:'All Types',opts:function(){return ['Debit','Credit'];},get:function(r){return r.dir;}}
   ],
+  order:function(list){return list.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id;});},
   cols:[
-    {h:'Transaction',td:function(r){return finMain(r.desc,r.keyStr,true);}},
-    {h:'Bank',td:function(r){return finPlain(sbEsc(r.bank.split(' – ')[0]),axDate(r.date));}},
-    {h:'Money In',num:true,td:function(r){return r.dir==='Money In'?finPlain(finAmt(r.amount)):'<div class="lp-c-plain is-none">—</div>';}},
-    {h:'Money Out',num:true,td:function(r){return r.dir==='Money Out'?finPlain(finAmt(r.amount)):'<div class="lp-c-plain is-none">—</div>';}},
-    {h:'Matched To',td:function(r){
-      if(r.status==='Matched')return finPlain(finLink('fpy',finPay(r.matchId)));
+    {h:'Transaction Particulars',td:function(r){return finMain(r.desc,r.keyStr+' · '+sbEsc(r.bank.split(' – ')[0]),true);}},
+    {h:'Transaction Date',td:function(r){return finPlain(axDate(r.date),r.dir);}},
+    {h:'Withdrawal',num:true,td:function(r){return r.dir==='Debit'?finPlain(finAmt(r.amount)):'<div class="lp-c-plain is-none">—</div>';}},
+    {h:'Deposit',num:true,td:function(r){return r.dir==='Credit'?finPlain(finAmt(r.amount)):'<div class="lp-c-plain is-none">—</div>';}},
+    {h:'Balance',num:true,td:function(r){return finPlain(finAmt(finBankBal(r)));}},
+    {h:'Reconciled To',td:function(r){
+      if(r.status==='Reconciled')return finPlain(finLink('fpy',finPay(r.matchId)));
       if(r.status==='Excluded')return '<div class="lp-c-plain is-none">Excluded</div>';
       const n=finBankCandidates(r).length;
-      return n?'<div class="lp-c-plain">'+n+' suggestion'+(n===1?'':'s')+'</div>':'<div class="lp-c-plain is-none">No match yet</div>';}}
+      return n?'<div class="lp-c-plain">'+n+' suggestion'+(n===1?'':'s')+'</div>':'<div class="lp-c-plain is-none">Reconciled Pending</div>';}}
   ],
   hero:function(r){return {icon:FIN_ICO.bank,meta:[r.keyStr,r.dir,finAmt(r.amount)]};},
   detail:function(r){
-    return axField(FIN_ICO.bank,'Bank Account',sbEsc(r.bank))
+    return axField(FIN_ICO.bank,'Bank',sbEsc(r.bank))
+      +axField(AX_ICO.fHash,'Bank Id',r.keyStr)
       +axField(AX_ICO.fCal,'Transaction Date',axDate(r.date))
-      +axField(EC_ICO.tag,'Direction',r.dir)
-      +axField(AX_ICO.fCash,'Amount',finAmt(r.amount))
-      +axField(AX_ICO.fHash,'Bank Reference',sbEsc(r.ref))
-      +axField(FIN_ICO.link,'Matched To',r.status==='Matched'?finLink('fpy',finPay(r.matchId)):r.status==='Excluded'?'Excluded':'Not matched yet')
-      +axField(FIN_ICO.note,'Description',sbEsc(r.desc),true);
+      +axField(AX_ICO.fCal,'Value Date',axDate(r.date))
+      +axField(AX_ICO.fHash,'Cheque No.',sbEsc(r.cheque)||'—')
+      +axField(EC_ICO.tag,'Transaction Type',r.dir)
+      +axField(AX_ICO.fCash,'Withdrawal Amount',finAmt(r.dir==='Debit'?r.amount:0))
+      +axField(AX_ICO.fCash,'Deposit Amount',finAmt(r.dir==='Credit'?r.amount:0))
+      +axField(AX_ICO.fCash,'Balance',finAmt(finBankBal(r)))
+      +axField(FIN_ICO.link,'Sub Status',r.status==='Reconciled'?'Reconciled to&nbsp;'+finLink('fpy',finPay(r.matchId)):r.status==='Excluded'?'Excluded':'Reconciled Pending')
+      +axField(FIN_ICO.note,'Transaction Particulars',sbEsc(r.desc),true);
   },
-  tabs:[{id:'match',label:'Match',html:function(r){
-    if(r.status==='Matched'){const y=finPay(r.matchId);
-      return '<div class="lp-wf-empty">Matched to '+finLink('fpy',y)+'. Unmatch it from Logs to match it to something else.</div>';}
-    if(r.status==='Excluded')return '<div class="lp-wf-empty">Excluded from matching. Restore it from Logs to match it.</div>';
+  tabs:[{id:'match',label:'Reconcile',html:function(r){
+    if(r.status==='Reconciled'){const y=finPay(r.matchId);
+      return '<div class="lp-wf-empty">Reconciled to '+finLink('fpy',y)+'. Unreconcile it from Logs to match it to something else.</div>';}
+    if(r.status==='Excluded')return '<div class="lp-wf-empty">Excluded from reconciling. Restore it from Logs to reconcile it.</div>';
     const list=finBankCandidates(r);
     return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Suggested Matches</span><span class="ax-count">'+list.length+'</span></div>'
-      +finTable(['Reference','Partner','Date','Amount',''],list.map(function(y){const v=finProv(y.provId);
-        return [finLink('fpy',y)+(y.ref===r.ref?' <span class="ax-sub">same UTR</span>':''),v?sbEsc(v.bp):'',axDate(y.date),finAmt(y.amount),
-          '<button class="btn-outline btn-sm" onclick="finBankMatch('+r.id+','+y.id+')">Match</button>'];}),
-        'No approved '+(r.dir==='Money Out'?'payment':'receipt')+' from this bank for '+finAmt(r.amount)+' is waiting to be matched. Record it on Payments & Receipts first, or exclude this line.',[3]);
+      +finTable(['Reference','BP','Date','Net Amount',''],list.map(function(y){
+        return [finLink('fpy',y)+(y.ref===r.ref?' <span class="ax-sub">same ref</span>':''),sbEsc(finPayParty(y)),axDate(y.date),finAmt(finPayNet(y)),
+          '<button class="btn-outline btn-sm" onclick="finBankMatch('+r.id+','+y.id+')">Reconcile</button>'];}),
+        'No approved '+(r.dir==='Debit'?'payment':'receipt')+' from this bank for '+finAmt(r.amount)+' is waiting. Record it on Payments & Receipts first, or exclude this line.',[3]);
   }}],
   form:[
-    {k:'bank',label:'Bank Account',kind:'sel',req:true,opts:function(d){return finBanks(d.bank);},ph:'Select Bank'},
-    {k:'date',label:'Transaction Date',kind:'date',req:true},
-    {k:'dir',label:'Direction',kind:'sel',req:true,opts:function(){return ['Money In','Money Out'];},ph:'In or Out'},
-    {k:'amount',label:'Amount',kind:'money',req:true},
-    {k:'desc',label:'Description',kind:'text',req:true,full:true,ph:'As on the statement'},
-    {k:'ref',label:'Bank Reference',kind:'text',ph:'UTR / cheque number'}
+    {k:'bank',label:'Select Bank',kind:'sel',req:true,opts:function(d){return finBanks(d.bank);},ph:'Select Bank'},
+    {k:'file',label:'Import CSV File',kind:'custom',req:true,
+      html:function(){return '<input class="ep-form-input fin-file" id="fbk-e-file" type="file" accept=".csv,text/csv">'
+        +'<div class="fin-note">Columns: Date, Particulars, Cheque No, Withdrawal, Deposit. Lines already on the statement are skipped.</div>';},
+      sync:function(){}}
   ],
-  check:function(d){
-    if(!(parseFloat(d.amount)>0))return ['Amount must be more than zero'];
-    if(d.date>finToday())return ['Transaction Date is in the future'];
-    return null;
-  },
-  blank:function(f){return {bank:f.bank||'',date:'',dir:f.dir||'',amount:'',desc:'',ref:''};},
-  draftOf:function(r){return {bank:r.bank,date:r.date,dir:r.dir,amount:String(r.amount),desc:r.desc,ref:r.ref};},
-  make:function(d){return {bank:d.bank,date:d.date,dir:d.dir,amount:parseFloat(d.amount),desc:d.desc,ref:d.ref,matchId:null};},
-  addSub:'A line from a bank statement. Match it to the payment or receipt it is, or exclude it.'
+  check:function(d){const inp=document.getElementById('fbk-e-file');return inp&&inp.files&&inp.files.length?null:['Choose a CSV file'];},
+  blank:function(f){return {bank:f.bank||''};},
+  draftOf:function(r){return {bank:r.bank};},
+  make:function(d){return {bank:d.bank};},
+  addSub:'Bring in a bank statement. Each line comes in as Pending and is reconciled to its payment or receipt.'
 });
 
 /* ══ POSTINGS: everything approved, as debits and credits ═════════════════
@@ -1464,14 +1705,15 @@ function finPostings(){
   });
   finPayData.forEach(function(y){
     if(y.status!=='Approved')return;
-    const v=finProv(y.provId);if(!v)return;
-    const n=finPayWord(y.side)+' · '+y.mode+' '+y.ref,k=finPayWord(y.side);
-    if(y.side==='Expense'){post(y.date,v.bp,y.amount,0,y,'fpy',n,v.branch,k);post(y.date,y.bank,0,y.amount,y,'fpy',n,v.branch,k);}
-    else{post(y.date,y.bank,y.amount,0,y,'fpy',n,v.branch,k);post(y.date,v.bp,0,y.amount,y,'fpy',n,v.branch,k);}
+    const k=finPayWord(y.side),n=k+' · '+y.ref,net=finPayNet(y),tds=finPayTds(y),v0=finPayFirst(y),br=v0?v0.branch:'';
+    y.lines.forEach(function(l){const v=finProv(l.provId);if(!v)return;
+      if(y.side==='Expense')post(y.date,v.bp,l.amount,0,y,'fpy',n,v.branch,k);else post(y.date,v.bp,0,l.amount,y,'fpy',n,v.branch,k);});
+    if(y.side==='Expense'){post(y.date,y.bank,0,net,y,'fpy',n,br,k);if(tds)post(y.date,'TDS Payable',0,tds,y,'fpy',n,br,k);}
+    else{post(y.date,y.bank,net,0,y,'fpy',n,br,k);if(tds)post(y.date,'TDS Receivable',tds,0,y,'fpy',n,br,k);}
   });
   finVchData.forEach(function(x){
     if(x.status!=='Approved')return;
-    x.lines.forEach(function(l){post(x.date,l.ledger,l.dr,l.cr,x,'fvc',x.narr,x.branch,x.type);});
+    x.lines.forEach(function(l){post(x.date,l.ledger,l.dr,l.cr,x,'fvc',x.particulars,(finBp(l.ledger)||{}).branch||'',x.type);});
   });
   return out;
 }
@@ -1611,4 +1853,4 @@ function buildFinReportsHTML(){
     +'</div></div>';
 }
 supportPageMeta['fin-reports']={title:'Finance Reports',context:'Finance Reports',filters:[],columns:[],rows:[]};
-Object.assign(SB_STATUS_TONE,{matched:'ok',unmatched:'wait',excluded:'idle'});
+Object.assign(SB_STATUS_TONE,{reconciled:'ok',excluded:'idle',received:'ok','part-paid':'wait','part-received':'wait','not-received':'bad'});

@@ -68,3 +68,12 @@ th.fin-num{text-align:right!important}
 .fin-rep .fin-foot-l{text-align:right;color:var(--gray)}
 .fin-rep .fin-total+.fin-total td{border-top:1px solid var(--border)}
 .fin-part{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Multiple Provision Single Payment: the pick list */
+.fin-pick th:first-child,.fin-pick td:first-child{width:28px;padding-right:0}
+.fin-pick input[type=checkbox]{width:15px;height:15px;accent-color:var(--navy);cursor:pointer}
+/* Bank import file picker */
+.ep-form-input.fin-file{padding:6px 10px;height:auto}
+/* Wide listings (Provisions, Payments, Vouchers): names give way, figures do not */
+.fin-table th{white-space:nowrap}
+.fin-table td .ax-c-trunc{max-width:200px}
