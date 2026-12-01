@@ -1,5 +1,5 @@
 /* ══ CALLS (JustCall) ═════════════════════════════════════════════════════════
-   CRM > Calls is JustCall's own dialer next to our Call Log.
+   CRM > Calls is JustCall's own dialer, on a page of its own.
 
    THE DIALER IS JUSTCALL'S, NOT A COPY. It is the embed the old page used and
    JustCall's Dialer SDK makes: an iframe of https://app.justcall.io/dialer
@@ -9,9 +9,8 @@
    the real JustCall sign-in and to be able to place calls; the earlier
    look-alike connect form and simulated call were removed.)
 
-   LAYOUT. On Calls the dialer is docked on the right, its top level with the
-   Call Log table, and the table makes room for it; the filter bar and count
-   tiles keep the full width. The dialer is created once and never re-created
+   LAYOUT. CRM > Calls is the dialer alone, centred (buildCallsHTML) - no
+   listing (2026-12-01). The dialer is created once and never re-created
    (an iframe that is moved or repainted reloads and would drop a live call),
    so it lives outside the page content: away from Calls - or when the window
    is too narrow to dock it - it becomes a floating dialer behind a JustCall
@@ -34,8 +33,8 @@
    direction are read from the usual field names and anything missing is
    typed in the form.
 
-   The topbar + is Log Call: a call made elsewhere (a mobile, say) logged by
-   hand on the same form. */
+   "Log a call made elsewhere" under the dialer opens the same form for a call
+   made on a mobile, say. */
 const JC={loaded:false,loggedIn:null,open:false,hidden:false,live:null,pending:null,
   log:null   // the Log Call form's draft, or null
 };
@@ -86,11 +85,8 @@ function jcEnsure(){
   jcState();
   return d;
 }
-/* Docked on Calls when there is room; otherwise floating behind the button. */
-function jcDockable(){
-  const wrap=document.getElementById('call-split-wrap');if(!wrap||page!=='crm-calls'||JC.hidden)return false;
-  const content=document.getElementById('adt-content');return !!content&&content.clientWidth>=1000;
-}
+/* On Calls the dialer sits in the page's slot; elsewhere it floats behind the button. */
+function jcDockable(){return page==='crm-calls'&&!!document.getElementById('jc-slot');}
 let jcWasDocked=false;
 function jcLayout(){
   if(page==='crm-calls')jcEnsure();
@@ -103,19 +99,14 @@ function jcLayout(){
   jcWasDocked=dock;
   if(!d)return;
   if(dock){
-    const wrap=document.getElementById('call-split-wrap'),content=document.getElementById('adt-content');
-    /* The table gives up the dialer's width; the dialer's right edge lines up with the count tiles'. */
-    wrap.style.width='calc(100% - 397px)';
-    const wr=wrap.getBoundingClientRect(),cr=content.getBoundingClientRect(),stats=document.querySelector('.listing-stats');
-    const right=stats?stats.getBoundingClientRect().right:wr.right+397;
-    const top=Math.max(wr.top,cr.top+16);
+    /* Laid exactly over the page's slot (the iframe is never moved: moving it would reload JustCall). */
+    const r=document.getElementById('jc-slot').getBoundingClientRect();
     d.className='jc-dock is-docked';
-    d.style.top=Math.round(top)+'px';
-    d.style.left=Math.round(right-381)+'px';
-    d.style.maxHeight=Math.round(window.innerHeight-top-16)+'px';
+    d.style.top=Math.round(r.top)+'px';
+    d.style.left=Math.round(r.left)+'px';
+    d.style.maxHeight=Math.round(Math.max(200,Math.min(r.height,window.innerHeight-r.top-16)))+'px';
     if(fab)fab.hidden=true;
   }else{
-    const wrap=document.getElementById('call-split-wrap');if(wrap)wrap.style.width='';
     d.className='jc-dock is-float'+(JC.open?' is-open':'');
     d.style.top='';d.style.left='';d.style.maxHeight='';
     /* Away from Calls the JustCall button only shows while there is a reason:
@@ -127,13 +118,11 @@ function jcLayout(){
   }
   jcState();
 }
-/* Minimise: on Calls it hides the dock (the table takes the room back); elsewhere it closes the floating dialer. */
+/* Minimise closes the floating dialer; on Calls the dialer is the page, so it has no minimise. */
 function jcMinimise(){
-  if(page==='crm-calls'&&document.body.classList.contains('jc-docked')){jcHideDock();return;}
+  if(document.body.classList.contains('jc-docked'))return;
   JC.open=false;jcLayout();
 }
-function jcShowDock(){JC.hidden=false;renderADTPage();}
-function jcHideDock(){JC.hidden=true;JC.open=false;renderADTPage();}
 /* The header line: signed in or not, or the live call. */
 function jcState(){
   const s=document.getElementById('jc-state'),fab=document.getElementById('jc-fab');
@@ -215,8 +204,9 @@ function jcLogSave(){
   const r={id:callData.reduce(function(m,x){return Math.max(m,x.id);},0)+1,key:callData.reduce(function(m,x){return Math.max(m,x.key);},0)+1,dir:d.dir,name:name,number:num,from:d.from,
     linkType:c?c.linkType:'',linkId:c?c.linkId:null,secs:connected?secs:0,outcome:d.outcome,note:d.note,agent:CURRENT_USER,status:status,createdBy:CURRENT_USER,createdAt:axStamp()};
   r.keyStr=FIN.call.keyOf(r);r.logs=[{date:st.date,time:st.time,user:CURRENT_USER,status:status,action:'Call logged'+(d.fromDialer?' from JustCall':'')+': '+d.outcome+'.'}];
-  callData.unshift(r);jcMirror(r);JC.log=null;FIN.call.st.statusF='';lpLanded('crm-calls',r.id);renderADTPage();
-  showToast('Call logged','success',(name||num)+' - '+d.outcome+'.');
+  callData.unshift(r);jcMirror(r);JC.log=null;renderADTPage();
+  const where=c?(c.linkType==='Client'?jcLinkName(r):c.name)+'’s Calls tab':'';
+  showToast('Call logged','success',(name||num)+' - '+d.outcome+(where?'. Saved to '+where+'.':'.'));
 }
 function jcLogHTML(){
   const d=JC.log;if(!d)return '';
@@ -276,9 +266,8 @@ const callData=[
 function callRedial(id){const r=finRec('call',id);if(r)jcDial(r.number);}
 finReg({page:'crm-calls',pre:'call',title:'Calls',noun:'Call',plural:'calls',data:callData,
   keyOf:function(r){return 'CL-'+r.key;},name:function(r){return r.name||r.number;},
-  /* Hide / Show Dialer after Search; the topbar + is Log Call. */
-  actions:{html:function(){return JC.hidden?'<button class="btn-outline" onclick="jcShowDock()">Show Dialer</button>':'<button class="btn-outline" onclick="jcHideDock()">Hide Dialer</button>';}},
-  extra:jcLogHTML,
+  /* The record store behind the logged calls; the Calls page itself shows only
+     the dialer (buildCallsHTML), so this config draws no listing. */
   hay:function(r){return [r.name,r.number,r.note,r.agent,r.outcome,r.dir,jcLinkName(r)].join(' ');},
   searchPh:'Search calls',
   start:'Completed',tiles:['Completed','Missed','Follow Up'],
@@ -311,6 +300,19 @@ finReg({page:'crm-calls',pre:'call',title:'Calls',noun:'Call',plural:'calls',dat
   form:[],blank:function(){return {};},draftOf:function(){return {};},make:function(){return {};},addSub:''
 });
 Object.assign(SB_STATUS_TONE,{'follow-up':'wait',missed:'bad'});
+
+/* ══ THE CALLS PAGE: JustCall's dialer, and nothing else ════════════════════
+   (2026-12-01: the user wanted only the JustCall interface here - no filters,
+   tiles or Call Log listing.) The page draws an empty slot; jcLayout lays the
+   one dialer over it. Calls logged after a call ends still go on the client's
+   or vendor's own Calls tab. */
+function buildCallsHTML(){
+  return '<div class="lp-page jc-page"><div class="jc-stage">'
+    +'<div class="jc-slot" id="jc-slot" aria-hidden="true"></div>'
+    +'<p class="jc-hint">Call buttons on Clients and Vendors send the number here. When a call ends, its outcome is saved to that client or vendor. '
+      +'<a class="rb-link" onclick="jcNewCall()">Log a call made elsewhere</a></p>'
+    +'</div></div>'+jcLogHTML();
+}
 
 /* Keep the dialer placed after every repaint, scroll and resize. */
 window.addEventListener('load',function(){
