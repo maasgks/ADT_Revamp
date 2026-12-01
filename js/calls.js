@@ -16,6 +16,8 @@
    so it lives outside the page content: away from Calls - or when the window
    is too narrow to dock it - it becomes a floating dialer behind a JustCall
    button at the bottom right, and a call carries on while you work elsewhere.
+   Away from Calls that button shows only during a live call or after a Call
+   button opened the dialer; minimised otherwise, it stays on Calls.
 
    TALKING TO IT (the SDK's messages, hand-built here - no extra script):
      out  {type:'dial-number', phoneNumber}  - a Call button puts the number in
@@ -116,7 +118,12 @@ function jcLayout(){
     const wrap=document.getElementById('call-split-wrap');if(wrap)wrap.style.width='';
     d.className='jc-dock is-float'+(JC.open?' is-open':'');
     d.style.top='';d.style.left='';d.style.maxHeight='';
-    if(fab)fab.hidden=JC.open;
+    /* Away from Calls the JustCall button only shows while there is a reason:
+       a live call to get back to, or a Call button that opened the dialer.
+       Minimised with neither, it stays on Calls and stops following every
+       page (the iframe is kept, so the JustCall sign-in survives). */
+    const keep=page==='crm-calls'||!!JC.live||JC.open;
+    if(fab)fab.hidden=JC.open||!keep;
   }
   jcState();
 }
@@ -164,10 +171,10 @@ function jcOnMessage(ev){
     JC.live=Object.assign(was,{number:num||was.number||'',answered:name==='call-answered'||!!was.answered,
       dir:String(jcPick(data,['direction','call_direction','type'])||'').toLowerCase().indexOf('in')===0?'Incoming':(was.dir||'Outgoing')});
     if(name==='call-answered'&&!JC.live.answerAt)JC.live.answerAt=Date.now();
-    jcState();return;
+    jcLayout();return;
   }
   if(name==='call-ended'){
-    const l=JC.live||{start:Date.now()};JC.live=null;jcState();
+    const l=JC.live||{start:Date.now()};JC.live=null;jcLayout();
     const num=String(jcPick(data,JC_NUM_KEYS)||l.number||'');
     let secs=parseInt(jcPick(data,['duration','call_duration','conversation_time','talk_time']),10);
     if(!(secs>=0))secs=l.answerAt?Math.round((Date.now()-l.answerAt)/1000):0;
