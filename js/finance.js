@@ -1518,11 +1518,10 @@ finReg({page:'fin-vch',pre:'fvc',title:'Vouchers',noun:'Voucher',plural:'voucher
     {id:'month',ph:'All Months',opts:function(){return FIN_MONTHS.map(finMonthLabel);},get:function(r){return finMonthLabel(String(r.date).slice(0,7));}}
   ],
   cols:[
-    {h:'Voucher No',td:function(r){return finMain(r.keyStr,axDate(r.date));}},
-    {h:'Voucher Type',td:function(r){return finPlain(r.type,FIN_VCH_NAMES[r.type]);}},
-    {h:'From BP',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.cr)+'</div><div class="lp-c-sub">'+sbEsc(finLedgerType(r.cr))+'</div>';}},
-    {h:'To BP',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.dr)+'</div><div class="lp-c-sub">'+sbEsc(finLedgerType(r.dr))+'</div>';}},
-    {h:'NF Type',td:function(r){return finPlain(finNf(finVchOrder(r.type),r.nfDate),'Order '+finVchOrder(r.type)+' · Period '+finPer(r.nfDate));}},
+    /* Voucher type rides under the number; BP types, NF Type, order and
+       period live in the sidebar (Basic Details and BP Details). */
+    {h:'Voucher No',td:function(r){return finMain(r.keyStr,sbEsc(FIN_VCH_NAMES[r.type]||r.type)+' · '+axDate(r.date));}},
+    {h:'From → To',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(r.cr)+'</div><div class="lp-c-sub ax-c-trunc">to '+sbEsc(r.dr)+'</div>';}},
     {h:'Total Amount',num:true,td:function(r){return finPlain(finAmt(r.amount),'INR');}}
   ],
   hero:function(r){return {icon:FIN_ICO.vch,meta:[r.keyStr,FIN_VCH_NAMES[r.type],finAmt(r.amount)]};},
@@ -1531,7 +1530,9 @@ finReg({page:'fin-vch',pre:'fvc',title:'Vouchers',noun:'Voucher',plural:'voucher
       +axField(EC_ICO.tag,'Voucher Type',r.type+' <span class="ax-sub">'+FIN_VCH_NAMES[r.type]+'</span>')
       +axField(AX_ICO.fCal,'Voucher Date',axDate(r.date))
       +axField(AX_ICO.fCal,'NF Type Date',axDate(r.nfDate))
-      +axField(EC_ICO.tag,'NF Type',finNf(finVchOrder(r.type),r.nfDate))
+      +axField(EC_ICO.tag,'NF Type',finNf(finVchOrder(r.type),r.nfDate)+' <span class="ax-sub">Order '+finVchOrder(r.type)+' · Period '+finPer(r.nfDate)+'</span>')
+      +axField(FIN_ICO.bp,'From BP',sbEsc(r.cr)+' <span class="ax-sub">'+sbEsc(finLedgerType(r.cr))+'</span>')
+      +axField(FIN_ICO.bp,'To BP',sbEsc(r.dr)+' <span class="ax-sub">'+sbEsc(finLedgerType(r.dr))+'</span>')
       +axField(AX_ICO.fBuild,'Entity Name',FIN_ENTITY)
       +axField(AX_ICO.fCash,'Total Amount',finAmt(r.amount)+' <span class="ax-sub">INR</span>')
       +axField(AX_ICO.fCash,'Total Amount (Local Currency)',finAmt(r.amount)+' <span class="ax-sub">'+finGbp(r.amount*finExcFor(String(r.date).slice(0,7)))+' group</span>')
