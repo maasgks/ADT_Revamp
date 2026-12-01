@@ -1305,9 +1305,9 @@ finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Rec
   ],
   cols:[
     {h:'Payment / Receipt No.',td:function(r){return finMain(r.keyStr,axDate(r.date));}},
-    {h:'From BP',td:function(r){const ft=finPayFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.from)+'</div><div class="lp-c-sub">'+sbEsc(ft.fromType)+'</div>';}},
-    {h:'To BP',td:function(r){const ft=finPayFT(r);return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(ft.to)+'</div><div class="lp-c-sub">'+sbEsc(ft.toType)+'</div>';}},
-    {h:'NF Type',td:function(r){const v=finPayFirst(r);return finPlain(v?sbEsc(finProvNf(v)):'',r.lines.length>1?r.lines.length+' provisions':v?'Order '+sbEsc(finProvOrder(v)):'');}},
+    /* From BP, To BP and NF Type live in the sidebar's Basic Details; the
+       listing keeps who the money is with and which bank moved it. */
+    {h:'Business Partner',td:function(r){return '<div class="lp-c-plain ax-c-trunc">'+sbEsc(finPayParty(r))+'</div><div class="lp-c-sub ax-c-trunc">'+(r.side==='Expense'?'Paid from ':'Received in ')+sbEsc(String(r.bank||'').split(' – ')[0])+'</div>';}},
     {h:'Amount',num:true,td:function(r){const t=finPayTds(r);return finPlain(finAmt(finPayNet(r)),t?'Gross '+finAmt(finPayGross(r))+' − TDS':finPayNature(r));}}
   ],
   hero:function(r){return {icon:FIN_ICO.pay,meta:[r.keyStr,finPayNature(r)+' '+finPayWord(r.side),finAmt(finPayNet(r))]};},
@@ -1316,7 +1316,7 @@ finReg({page:'fin-pay',pre:'fpy',title:'Payments & Receipts',noun:'Payment / Rec
     return axField(EC_ICO.tag,exp?'Payment Nature':'Revenue Nature',finPayNature(r))
       +(exp?axField(AX_ICO.fHash,'Approval No. (Sent in Mail)',sbEsc(r.approval)):'')
       +axField(FIN_ICO.doc,exp?'Expense No.':'Revenue Provision Id',finPayProvs(r).map(function(x){return finLink('fpv',x);}).join(', ')+(r.cat?' <span class="ax-sub">'+sbEsc(r.cat)+'</span>':''))
-      +axField(EC_ICO.tag,'NF Type',v?sbEsc(finProvNf(v))+(r.lines.length>1?' <span class="ax-sub">+'+(r.lines.length-1)+' more</span>':''):'')
+      +axField(EC_ICO.tag,'NF Type',v?sbEsc(finProvNf(v))+(r.lines.length>1?' <span class="ax-sub">+'+(r.lines.length-1)+' more</span>':' <span class="ax-sub">Order '+sbEsc(finProvOrder(v))+'</span>'):'')
       +axField(AX_ICO.fCal,finPayWord(r.side)+' Date',axDate(r.date))
       +axField(AX_ICO.fHash,'Bank Transaction Ref.',sbEsc(r.ref))
       +axField(FIN_ICO.bp,'From BP',sbEsc(ft.from)+' <span class="ax-sub">'+sbEsc(ft.fromType)+'</span>')
