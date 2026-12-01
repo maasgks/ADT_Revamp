@@ -1135,7 +1135,7 @@ function buildSkillsHTML(){
    read from the sets, never typed. */
 const SS_MOVES={'Active':['Inactive','Deleted'],'Inactive':['Active','Deleted'],'Deleted':[]};
 const SS_LABELS={'Active':'Mark Active','Inactive':'Mark Inactive','Deleted':'Delete'};
-let ssQ='',ssPriF='',ssStatusF='',ssReviewF=false;
+let ssQ='',ssPriF='',ssSetF='',ssStatusF='',ssReviewF=false;
 let ssSel=null,ssTab='sets',ssEditing=false,ssDraft=null,ssOrig='',ssModal=false,ssNext=16,ssAddOpen=false;
 
 function ssRec(id){return skCoursesData.find(function(x){return x.id===id;})||null;}
@@ -1143,10 +1143,22 @@ function ssLive(){return skCoursesData.filter(function(x){return x.status!=='Del
 function ssKey(r){return 'CRS-'+r.courseId;}
 function ssApproved(r){return r.sets.filter(function(s){return s.ok;}).length;}
 function ssPending(r){return r.sets.length-ssApproved(r);}
+/* Where a main skill's sets stand, in one word - the Sets filter and column. */
+const SS_SET_STATES=['To Approve','All Approved','No Sets'];
+function ssSetState(r){return !r.sets.length?'No Sets':ssPending(r)?'To Approve':'All Approved';}
+/* Every skill its sets cover, once each, approved sets first. */
+function ssSkillsOf(r){
+  const out=[];
+  r.sets.slice().sort(function(a,b){return (b.ok?1:0)-(a.ok?1:0);}).forEach(function(st){
+    st.skills.forEach(function(n){if(out.indexOf(n)<0)out.push(n);});
+  });
+  return out;
+}
 function ssRows(){
   return ssLive().filter(function(r){
     if(ssStatusF&&r.status!==ssStatusF)return false;
     if(ssReviewF&&!ssPending(r))return false;
+    if(ssSetF&&ssSetState(r)!==ssSetF)return false;
     if(ssPriF&&skPri(r.pri)!==ssPriF)return false;
     if(ssQ){
       const n=ssQ.toLowerCase();
@@ -1156,8 +1168,8 @@ function ssRows(){
     return true;
   });
 }
-function applySsFilters(){ssPriF=getCSValue('ss-f-pri');ssQ=lpSearchValue('ss-f-q');ssSel=null;renderADTPage();}
-function resetSsFilters(){ssQ='';ssPriF='';ssStatusF='';ssReviewF=false;ssSel=null;renderADTPage();}
+function applySsFilters(){ssPriF=getCSValue('ss-f-pri');ssSetF=getCSValue('ss-f-set');ssQ=lpSearchValue('ss-f-q');ssSel=null;renderADTPage();}
+function resetSsFilters(){ssQ='';ssPriF='';ssSetF='';ssStatusF='';ssReviewF=false;ssSel=null;renderADTPage();}
 function ssToggleStat(v){
   if(v==='review'){ssReviewF=!ssReviewF;}else{ssStatusF=ssStatusF===v?'':v;}
   ssSel=null;renderADTPage();
@@ -1232,14 +1244,14 @@ function ssSetsHTML(r){
   const rows=r.sets.map(function(st,i){
     return '<tr><td>'+(i+1)+'</td>'
       +'<td><div class="ss-chips">'+st.skills.map(function(n){return '<span class="ss-chip">'+sbEsc(n)+'</span>';}).join('')+'</div></td>'
-      +'<td>'+axBadge(st.ok?'ok':'wait',st.ok?'Approved':'Unapproved')+'</td>'
+      +'<td>'+axBadge(st.ok?'ok':'wait',st.ok?'Approved':'Awaiting Approval')+'</td>'
       +'<td><div class="ss-acts">'
         +'<button type="button" class="btn-outline btn-sm" onclick="ssSetToggle('+r.id+','+st.id+')" title="'+(st.ok?'Move back to Unapproved':'Approve this set')+'">'+(st.ok?SK_ICO.undo+' Unapprove':SK_ICO.check+' Approve')+'</button>'
         +(st.ok?'':'<button type="button" class="att-row-btn is-danger" onclick="ssSetRemove('+r.id+','+st.id+')" title="Remove this set">'+AX_ICO.trash+'</button>')
       +'</div></td></tr>';
   });
   return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Skill Sets</span>'
-      +'<span class="ss-sum">'+ssApproved(r)+' approved · '+ssPending(r)+' unapproved</span>'
+      +'<span class="ss-sum">'+(r.sets.length?ssApproved(r)+' of '+r.sets.length+' approved':'')+'</span>'
       +(ssAddOpen?'':'<button type="button" class="btn-outline btn-sm" onclick="ssSetAddOpen()">+ Add Set</button>')+'</div>'
     +add
     +(rows.length?'<div class="sb-hist-wrap"><table class="ax-hist ss-table"><thead><tr><th>S. No</th><th>Skills</th><th>Status</th><th>Action</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'
@@ -1262,9 +1274,8 @@ function ssRender(){
       +axField(AX_ICO.fTag,'Main Skill',sbEsc(r.name))
       +axField(AX_ICO.fHash,'Course ID',String(r.courseId))
       +axField(SK_ICO.flag,'Priority',skPri(r.pri))
-      +axField(SK_ICO.layers,'Sets',skPlural(r.sets.length,'set','sets')+' <span class="ax-sub"><a class="rb-link" onclick="navSsTab(\'sets\')">See the sets</a></span>')
-      +axField(SK_ICO.check,'Approved Sets',String(ssApproved(r)))
-      +axField(SK_ICO.flag,'Unapproved Sets',String(ssPending(r)))
+      +axField(SK_ICO.layers,'Sets',skPlural(r.sets.length,'set','sets')+(r.sets.length?' <span class="ax-sub">'+(ssPending(r)?ssPending(r)+' to approve':'all approved')+' · <a class="rb-link" onclick="navSsTab(\'sets\')">See the sets</a></span>':''))
+      +axField(SK_ICO.check,'Skills Covered',ssSkillsOf(r).length?sbEsc(ssSkillsOf(r).join(', ')):'—',true)
       +axField(AX_ICO.fUser,'Created By',r.createdBy)
       +axField(AX_ICO.fCal,'Created On',String(r.createdAt).split(' | ')[0])
       +axField(EC_ICO.note,'Description',sbEsc(r.desc),true)
@@ -1356,43 +1367,51 @@ function ssModalHTML(){
       +'<button class="ep-save-btn" onclick="ssSubmitAdd()">Add Main Skill</button>'
     +'</div></div></div></div>';
 }
+/* The row answers what an admin opens this page for: what the main skill
+   covers and whether any of its sets is waiting to be approved. Status sits
+   in the Action pill, as on every standard listing. */
 function ssRowHTML(r,i){
-  const ok=ssApproved(r),un=ssPending(r);
+  const skills=ssSkillsOf(r),un=ssPending(r),n=r.sets.length;
+  const shown=skills.slice(0,3).join(', ')+(skills.length>3?' +'+(skills.length-3):'');
   return '<tr class="ss-row'+(ssSel===r.id?' lp-row-selected':'')+'" id="ss-row-'+r.id+'" style="cursor:pointer" onclick="openSsSidebar('+r.id+')">'
     +'<td class="lp-c-n">'+(i+1)+'</td>'
-    +'<td><div class="lp-c-main ax-c-link ax-c-trunc" title="'+attrSafe(r.name)+'">'+sbEsc(r.name)+'</div><div class="lp-c-sub">Course ID '+r.courseId+'</div></td>'
+    +'<td><div class="lp-c-main ax-c-trunc" title="'+attrSafe(r.name)+'">'+sbEsc(r.name)+'</div><div class="lp-c-sub">'+ssKey(r)+'</div></td>'
     +'<td><div class="lp-c-plain'+(r.pri?'':' is-none')+'">'+(skPri(r.pri)||'—')+'</div></td>'
-    +'<td><div class="lp-c-plain">'+r.sets.length+'</div></td>'
-    +'<td><div class="lp-c-plain'+(ok?'':' is-none')+'">'+ok+'</div></td>'
-    +'<td>'+(un?'<span class="ss-un">'+un+'</span>':'<div class="lp-c-plain is-none">0</div>')+'</td>'
-    +'<td>'+axBadge(statusTone(r.status),r.status)+'</td>'
+    +'<td>'+(skills.length
+      ?'<div class="lp-c-plain ax-c-trunc ss-cover" title="'+attrSafe(skills.join(', '))+'">'+sbEsc(shown)+'</div><div class="lp-c-sub">'+skPlural(skills.length,'skill','skills')+'</div>'
+      :'<div class="lp-c-plain is-none">No skills yet</div>')+'</td>'
+    +'<td>'+(n
+      ?'<div class="lp-c-plain">'+skPlural(n,'set','sets')+'</div><div class="lp-c-sub'+(un?' ss-wait':'')+'">'+(un?un+' to approve':'All approved')+'</div>'
+      :'<div class="lp-c-plain is-none">No sets yet</div>')+'</td>'
+    +'<td><div class="lp-c-plain">'+sbEsc(r.createdBy)+'</div><div class="lp-c-sub">'+String(r.createdAt).split(' | ')[0]+'</div></td>'
     +'<td onclick="event.stopPropagation()">'+rowLogCell('skill-sets',r.id)+'</td>'
     +'</tr>';
 }
 function buildSkillSetsHTML(){
   const live=ssLive(),shown=ssRows();
   if(ssSel&&!shown.some(function(r){return r.id===ssSel;}))ssSel=null;
-  const pgn=listPage('skill-sets',[ssQ,ssPriF,ssStatusF,ssReviewF].join('|'),shown.map(ssRowHTML),
-    '<tr><td colspan="8" style="padding:24px;text-align:center;color:var(--gray)">No main skills match this filter.</td></tr>');
+  const pgn=listPage('skill-sets',[ssQ,ssPriF,ssSetF,ssStatusF,ssReviewF].join('|'),shown.map(ssRowHTML),
+    '<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">No main skills match this filter.</td></tr>');
   return '<div class="lp-page">'
     +dashboardBackHTML()
-    +'<div class="exp-top ec-top sk-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
+    +'<div class="exp-top ec-top sk-top ss-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
-    +lpSearchField('ss-f-q',ssQ,'Search main skill, course ID or skill','applySsFilters()')
+    +lpSearchField('ss-f-q',ssQ,'Search','applySsFilters()')
     +apCS('ss-f-pri',SK_PRIORITIES.map(skPri),ssPriF,'All Priorities')
-    +clearFiltersBtn([ssQ,ssPriF,ssStatusF,ssReviewF?'1':''],'resetSsFilters()')
+    +apCS('ss-f-set',SS_SET_STATES,ssSetF,'All Sets')
+    +clearFiltersBtn([ssQ,ssPriF,ssSetF,ssStatusF,ssReviewF?'1':''],'resetSsFilters()')
     +'<button class="lp-pill-search" onclick="applySsFilters()">Search</button>'
     +'</div></div>'
     +'<div class="listing-stats">'
       +skStatTile(ssStatusF==='Active', 'Active',live.filter(function(r){return r.status==='Active';}).length,'ssToggleStat(\'Active\')')
       +skStatTile(ssStatusF==='Inactive','Inactive',live.filter(function(r){return r.status==='Inactive';}).length,'ssToggleStat(\'Inactive\')')
-      +'<div class="listing-stat'+(ssReviewF?' stat-selected':'')+'" onclick="ssToggleStat(\'review\')" title="Main skills with at least one unapproved set">'
-        +'<div class="listing-stat-count" style="color:var(--st-wait-fg)">'+live.filter(function(r){return ssPending(r);}).length+'</div><div class="listing-stat-label">Sets to Review</div></div>'
+      +'<div class="listing-stat'+(ssReviewF?' stat-selected':'')+'" onclick="ssToggleStat(\'review\')" title="Main skills with a set awaiting approval">'
+        +'<div class="listing-stat-count" style="color:var(--st-wait-fg)">'+live.filter(function(r){return ssPending(r);}).length+'</div><div class="listing-stat-label">To Approve</div></div>'
     +'</div></div>'
     +'<div class="lp-split-wrap ax-split-wrap" style="margin-top:14px" id="ss-split-wrap"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
-    +'<table class="lp-table ax-table ec-table sk-table"><thead><tr><th>S. No</th><th>Main Skill</th><th>Priority</th><th>Sets</th><th>Approved</th><th>Unapproved</th><th>Status</th><th>Action</th></tr></thead>'
+    +'<table class="lp-table ax-table ec-table sk-table"><thead><tr><th>S. No</th><th>Main Skill</th><th>Priority</th><th>Skills Covered</th><th>Sets</th><th>Created By</th><th>Action</th></tr></thead>'
     +'<tbody>'+pgn.rows+'</tbody></table>'
     +pgn.pager
     +'</div></div>'
