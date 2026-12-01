@@ -159,3 +159,12 @@
    under the cursor on every click. */
 .peo-gated{opacity:.45;pointer-events:none;transition:opacity .18s ease}
 .peo-gated .segmented{background:#eceef1}
+
+/* ── Missing required fields (js/form-errors.js) ─────────────────────────
+   Every empty required field is marked at once, in place, instead of one
+   toast per field. The mark clears as soon as the field is filled. */
+/* Only the empty part is outlined: a phone field keeps its filled dial code plain. */
+.ep-form-group.fe-invalid :is(input,textarea):placeholder-shown,
+.ep-form-group.fe-invalid .cs-trigger.cs-placeholder{border-color:var(--st-bad-fg);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-bad-fg) 12%,transparent)}
+.ep-form-group.fe-invalid .ep-form-label{color:var(--st-bad-fg)}
+.fe-msg{margin-top:5px;font-size:11.5px;line-height:1.3;color:var(--st-bad-fg)}
