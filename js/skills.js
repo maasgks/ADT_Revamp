@@ -1368,7 +1368,8 @@ function ssModalHTML(){
     +'</div></div></div></div>';
 }
 /* The row answers what an admin opens this page for: what the main skill
-   covers and whether any of its sets is waiting to be approved. Status sits
+   covers and whether any of its sets is waiting to be approved (who created
+   it is on the panel, not the row). Status sits
    in the Action pill, as on every standard listing. */
 function ssRowHTML(r,i){
   const skills=ssSkillsOf(r),un=ssPending(r),n=r.sets.length;
@@ -1383,7 +1384,6 @@ function ssRowHTML(r,i){
     +'<td>'+(n
       ?'<div class="lp-c-plain">'+skPlural(n,'set','sets')+'</div><div class="lp-c-sub'+(un?' ss-wait':'')+'">'+(un?un+' to approve':'All approved')+'</div>'
       :'<div class="lp-c-plain is-none">No sets yet</div>')+'</td>'
-    +'<td><div class="lp-c-plain">'+sbEsc(r.createdBy)+'</div><div class="lp-c-sub">'+String(r.createdAt).split(' | ')[0]+'</div></td>'
     +'<td onclick="event.stopPropagation()">'+rowLogCell('skill-sets',r.id)+'</td>'
     +'</tr>';
 }
@@ -1391,7 +1391,7 @@ function buildSkillSetsHTML(){
   const live=ssLive(),shown=ssRows();
   if(ssSel&&!shown.some(function(r){return r.id===ssSel;}))ssSel=null;
   const pgn=listPage('skill-sets',[ssQ,ssPriF,ssSetF,ssStatusF,ssReviewF].join('|'),shown.map(ssRowHTML),
-    '<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">No main skills match this filter.</td></tr>');
+    '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--gray)">No main skills match this filter.</td></tr>');
   return '<div class="lp-page">'
     +dashboardBackHTML()
     +'<div class="exp-top ec-top sk-top ss-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
@@ -1411,7 +1411,7 @@ function buildSkillSetsHTML(){
         +'<div class="listing-stat-count" style="color:var(--st-wait-fg)">'+live.filter(function(r){return ssPending(r);}).length+'</div><div class="listing-stat-label">To Approve</div></div>'
     +'</div></div>'
     +'<div class="lp-split-wrap ax-split-wrap" style="margin-top:14px" id="ss-split-wrap"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
-    +'<table class="lp-table ax-table ec-table sk-table"><thead><tr><th>S. No</th><th>Main Skill</th><th>Priority</th><th>Skills Covered</th><th>Sets</th><th>Created By</th><th>Action</th></tr></thead>'
+    +'<table class="lp-table ax-table ec-table sk-table"><thead><tr><th>S. No</th><th>Main Skill</th><th>Priority</th><th>Skills Covered</th><th>Sets</th><th>Action</th></tr></thead>'
     +'<tbody>'+pgn.rows+'</tbody></table>'
     +pgn.pager
     +'</div></div>'
