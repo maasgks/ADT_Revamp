@@ -281,7 +281,7 @@ function finRender(p){
     status:axBadge(statusTone(r.status),r.status),editing:editing,onEdit:canEdit&&!editing?'finStartEdit(\''+p+'\')':null});};
   let body='';
   if(s.tab==='basic-details'&&s.editing){
-    body=hero(true)+axInlineFormHTML(finFieldsHTML(p),'finCancelEdit(\''+p+'\')','finSaveEdit(\''+p+'\')');
+    body=hero(true)+axInlineFormHTML(finFieldsHTML(p),'finCancelEdit(\''+p+'\')','finSaveEdit(\''+p+'\')')+finLockedHTML(p,r);
   }else if(s.tab==='basic-details'){
     body=hero(false)+(c.lockNote&&!canEdit?'<div class="fin-lock">'+c.lockNote(r)+'</div>':'')
       +'<div class="lp-sb-detail-grid">'+c.detail(r)
@@ -309,6 +309,24 @@ function finRender(p){
      the selected row's. */
   if(c.heroAll&&s.tab!=='basic-details')body=sbHero({icon:h.icon,name:sbEsc(c.name(r)),meta:h.meta,status:axBadge(statusTone(r.status),r.status)})+body;
   return tabBar+'<div class="lp-isb-body">'+body+'</div>';
+}
+/* While editing, everything Basic Details shows that the form does not
+   change stays in view below it, read only - the form only carries the
+   fields that may change, and the rest should not vanish meanwhile. */
+function finLockedHTML(p,r){
+  const c=FIN[p],d=c.st.draft||{},norm=function(t){return String(t).replace(/<[^>]*>/g,'').replace(/\*/g,'').trim().toLowerCase();};
+  const inForm={};
+  c.form.forEach(function(f){if(f.kind==='section'||f.edit===false||(f.hide&&f.hide(d)))return;inForm[norm(finLab(f,d))]=1;});
+  let html='<div class="lp-sb-detail-grid">'+c.detail(r)
+    +axField(AX_ICO.fUser,'Created By',sbEsc(r.createdBy))
+    +axField(AX_ICO.fCal,'Created At',String(r.createdAt).replace(' | ',', '))
+    +'</div>'+(c.detailAfter?c.detailAfter(r):'');
+  html=html.replace(/<div class="lp-sb-field-card[^"]*">[\s\S]*?<div class="lp-sb-field-label">([\s\S]*?)<\/div>[\s\S]*?<\/div><\/div><\/div>/g,
+    function(m,lab){return inForm[norm(lab)]?'':m;});
+  /* A section whose fields are all in the form goes too. */
+  html=html.replace(/<div class="lp-sb-view-header[^"]*"><span[^>]*>[^<]*<\/span><\/div><div class="lp-sb-detail-grid"><\/div>/g,'');
+  if(!/lp-sb-field-card/.test(html))return '';
+  return '<div class="lp-sb-view-header fin-gap"><span class="lp-sb-section-title">Other Details</span><span class="ax-sub">Read only</span></div>'+html;
 }
 function finSaveLog(p,id){
   const c=FIN[p],r=finRec(p,id);if(!r)return;
