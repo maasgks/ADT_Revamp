@@ -187,17 +187,17 @@
       </div>
       <!-- User profile dropdown -->
       <div class="hdr-dd-wrap" id="user-dd-wrap">
-        <div class="user-sel" onclick="toggleHdrDD('user-dd')" id="user-trigger" title="Pallavi Parate">
-          <div class="user-avatar-sm">PP</div>
-          <span class="hdr-sel-label">Pallavi Parate</span>
+        <div class="user-sel" onclick="toggleHdrDD('user-dd')" id="user-trigger" title="Meera Iyer">
+          <div class="user-avatar-sm">MI</div>
+          <span class="hdr-sel-label">Meera Iyer</span>
           <svg class="hdr-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="hdr-dd-panel hdr-dd-panel-right" id="user-dd">
           <div class="hdr-dd-header">
-            <div class="user-avatar-sm" style="width:36px;height:36px;font-size:13px;flex-shrink:0">PP</div>
+            <div class="user-avatar-sm" style="width:36px;height:36px;font-size:13px;flex-shrink:0">MI</div>
             <div>
-              <div class="hdr-dd-title">Pallavi Parate</div>
-              <div class="hdr-dd-subtitle">pallavi@dhihyperlocal.com</div>
+              <div class="hdr-dd-title">Meera Iyer</div>
+              <div class="hdr-dd-subtitle">meera@testemp.com</div>
             </div>
           </div>
           <div class="hdr-dd-info-row"><span class="hdr-dd-info-label">Role</span><span class="hdr-dd-info-val">Admin</span></div>
@@ -2371,11 +2371,13 @@ function switchDashboard(tab){
   if(tab==='csm'&&typeof renderCsmDashCards==='function')renderCsmDashCards();
   syncHeaderUser();
 }
-/* The Employee Dashboard belongs to empSelf (Meera Iyer), so while it is the
-   view on screen the header's profile chip and dropdown show her; every other
-   view shows the signed-in admin. */
+/* ONE SIGNED-IN PERSON: Meera Iyer. Every dashboard is hers - the Employee
+   Dashboard is her own workspace and the other tabs are the same person seen
+   through each role - so the header chip names her everywhere and only the
+   Role line changes. (It used to switch to a second person on the admin
+   tabs, which made one attendance clock belong to two people.) */
 var HDR_USERS={
-  admin:{name:'Pallavi Parate',initials:'PP',email:'pallavi@dhihyperlocal.com',role:'Admin'},
+  admin:{name:'Meera Iyer',initials:'MI',email:'meera@testemp.com',role:'Admin'},
   self:{name:'Meera Iyer',initials:'MI',email:'meera@testemp.com',role:'Employee'}
 };
 function syncHeaderUser(){

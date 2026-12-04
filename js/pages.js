@@ -4923,7 +4923,7 @@ function submitAddTeam(){
   const teamName=name.value.trim();
   const newId=teamsData.length?Math.max.apply(null,teamsData.map(function(t){return t.id;}))+1:1;
   lpLanded('teams',newId);
-  teamsData.unshift({id:newId,teamId:String(2880+newId),name:teamName,dept:dept,country:'India',members:member&&member!=='Select'?1:0,email:email.value.trim(),createdBy:'Pallavi Parate',joinDate:'From: '+new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),status:'Active',membersList:member&&member!=='Select'?[{name:member,role:'Member',desig:'--'}]:[]});
+  teamsData.unshift({id:newId,teamId:String(2880+newId),name:teamName,dept:dept,country:'India',members:member&&member!=='Select'?1:0,email:email.value.trim(),createdBy:CURRENT_USER,joinDate:'From: '+new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),status:'Active',membersList:member&&member!=='Select'?[{name:member,role:'Member',desig:'--'}]:[]});
   const rows=supportPageMeta.teams.rows;
   rows.unshift([0,teamName,dept,'India',member&&member!=='Select'?'1':'0','Active']);
   rows.forEach(function(r,i){r[0]=i+1;});
@@ -6449,7 +6449,8 @@ const TS_ICO={
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
   unlock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
   pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
-  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
+,
   note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
 };
 /* ── Time field ──
@@ -7813,11 +7814,11 @@ function buildMyProfileHTML(){
   const heroCard=`
     <div class="prof-hero-card">
       <div class="prof-avatar-wrap">
-        <div class="prof-avatar">${pe?empInitials(pe.name):'PP'}</div>
+        <div class="prof-avatar">${pe?empInitials(pe.name):'MI'}</div>
         <div class="prof-avatar-badge">${iCheck}</div>
       </div>
       <div class="prof-hero-info">
-        <div class="prof-hero-name">${pe?sbEsc(pe.name):'Pallavi Parate'}</div>
+        <div class="prof-hero-name">${pe?sbEsc(pe.name):'Meera Iyer'}</div>
         <div class="prof-hero-role"><span class="prof-role-badge">${pe?'Employee':'Admin'}</span><span class="prof-hero-entity"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Dhi Hyperlocal</span></div>
         <div class="prof-hero-meta">${pe?sbEsc(pe.empId)+' &nbsp;·&nbsp; '+sbEsc(pe.jobTitle||'')+' &nbsp;·&nbsp; Employee Status: '+sbEsc(pe.status):'Last login: Today, 9:41 AM &nbsp;·&nbsp; Member since Jan 2024'}</div>
       </div>
@@ -7911,8 +7912,8 @@ function buildProfTabContent(){
         <div class="ep-form-card">
           <div class="prof-section-hdr"><span class="policy-section-title">Personal Information</span></div>
           <div class="prof-field-grid">
-            ${fc(iUser,'Full Name','Pallavi Parate')}
-            ${fc(iMail,'Email Address','pallavi@dhihyperlocal.com')}
+            ${fc(iUser,'Full Name','Meera Iyer')}
+            ${fc(iMail,'Email Address','meera@testemp.com')}
             ${fc(iPhone,'Phone Number','+91 98765 43210')}
             ${fc(iGlobe,'Country','India')}
             ${fc(iCal,'Date of Birth','15 Mar 1990')}
@@ -7968,7 +7969,7 @@ function buildProfTabContent(){
       <div class="prof-section-hdr"><span class="policy-section-title">Bank Account Details</span></div>
       <div class="prof-field-grid prof-field-grid-wide">
         ${fc(iGlobe,'Country / Location','India')}
-        ${fc(iUser,'Account Holder Name','Pallavi Parate')}
+        ${fc(iUser,'Account Holder Name','Meera Iyer')}
         ${fc(iBank,'Bank Name','ICICI Bank')}
         ${fc(iHash,'Account Number','3456 7890 1234')}
         ${fc(iKey,'IFSC Code','ICIC0001234')}
@@ -8031,7 +8032,7 @@ function buildProfTabContent(){
     const rows=months.map((m,i)=>`<tr>
       <td class="csag-td csag-num">${i+1}</td>
       <td class="csag-td"><div class="lp-c-main">${m}</div></td>
-      <td class="csag-td">Pallavi Parate</td>
+      <td class="csag-td">Meera Iyer</td>
       <td class="csag-td">EMP-00211</td>
       <td class="csag-td"><span class="lp-status-badge tone-ok">Generated</span></td>
       <td class="csag-td csag-act"><button class="att-row-btn" title="Download ${m}">${iDl}</button></td>
@@ -8048,10 +8049,10 @@ function buildProfTabContent(){
     </div>`;
   }
 
-  /* The signed-in person's own balance and the entity's holidays. The admin
-     is "Pallavi P" in leave data; lhResolve() matches the two spellings. */
+  /* The signed-in person's own balance and the entity's holidays. The signed-in
+     person is Meera Iyer. */
   else if(profTab==='leaves-holidays'){
-    tabContent='<div class="ep-form-card">'+lhPanelHTML('prof',pe?pe.name:'Pallavi Parate')+'</div>';
+    tabContent='<div class="ep-form-card">'+lhPanelHTML('prof',pe?pe.name:'Meera Iyer')+'</div>';
   }
 
   else if(profTab==='change-password'){
@@ -11251,7 +11252,7 @@ function aiSendProposalForApproval(){
     if(rec){
       rec.status='Proposal Sent';
       const now=aiFormatNow();
-      (ctLogsData[aiCreatedContractId]=ctLogsData[aiCreatedContractId]||[]).unshift({date:now.date,time:now.time,user:'Pallavi Parate',status:'Proposal Sent',action:'Proposal sent to '+aiDealManager.name+' ('+aiDealManager.role+') for approval.'});
+      (ctLogsData[aiCreatedContractId]=ctLogsData[aiCreatedContractId]||[]).unshift({date:now.date,time:now.time,user:CURRENT_USER,status:'Proposal Sent',action:'Proposal sent to '+aiDealManager.name+' ('+aiDealManager.role+') for approval.'});
     }
   }
   setTimeout(function(){page='ai-proposal-waiting-approval';renderADTPage();},1400);
@@ -11494,7 +11495,7 @@ function buildAIActiveAutomationHTML(){
     +'<div class="ai-run-meta-item"><span class="ai-run-meta-label">Trigger</span><span class="ai-run-meta-val">'+(cfg&&cfg.trigger?cfg.trigger:'Trigger when proposal is approved')+'</span></div>'
     +'<div class="ai-run-meta-item"><span class="ai-run-meta-label">Entity</span><span class="ai-run-meta-val">'+(cfg&&cfg.entity?cfg.entity:'All ADT Entities')+'</span></div>'
     +'<div class="ai-run-meta-item"><span class="ai-run-meta-label">Country</span><span class="ai-run-meta-val">'+(cfg&&cfg.country?cfg.country:'Multiple Countries')+'</span></div>'
-    +'<div class="ai-run-meta-item"><span class="ai-run-meta-label">Created by</span><span class="ai-run-meta-val">Pallavi Parate</span></div>'
+    +'<div class="ai-run-meta-item"><span class="ai-run-meta-label">Created by</span><span class="ai-run-meta-val">Meera Iyer</span></div>'
     +'</div>'
     +'<div class="stat-grid" style="margin-bottom:20px">'
     +'<div class="stat-card"><div class="stat-label"><span>Automation Status</span></div><div class="stat-val" style="font-size:16px;color:#16a34a">Active</div></div>'
