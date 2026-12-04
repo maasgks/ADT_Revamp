@@ -527,7 +527,7 @@ function lstSaveLog(){
   const dateStr=now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear();
   const h=now.getHours(),mm=now.getMinutes(),ss=now.getSeconds();
   const timeStr=(h%12||12)+':'+(mm<10?'0'+mm:mm)+':'+(ss<10?'0'+ss:ss)+' '+(h>=12?'PM':'AM');
-  getLstLogs().unshift({date:dateStr,time:timeStr,user:'Pallavi Parate',status:status,action:comment});
+  getLstLogs().unshift({date:dateStr,time:timeStr,user:CURRENT_USER,status:status,action:comment});
   // Reflect the new status on the record itself, so the row badge and the
   // Active/Inactive/Pending counters above the table agree with the log.
   const row=getLstSelectedRow(),meta=getPageMeta(lstSelectedPg);
@@ -592,7 +592,7 @@ function lpCommitLog(rec,statusSelId,commentInpId,fixture){
 // One clock for every log and timeline entry, in the format the fixtures
 // already use ("18 Jun 2026" / "04:40:00 PM"), so entries the user adds sit
 // in the same list as the seeded ones without looking foreign.
-const CURRENT_USER='Shaun Test1';
+const CURRENT_USER='Meera Iyer';   // the one signed-in person; see HDR_USERS in index.html
 /* The signed-in user's role. Company Settings → Roles & Access shows the same
    value for this user, and the permission gates read it, so the two cannot
    drift apart. */
@@ -1951,7 +1951,7 @@ function buildTopbar(id,m){
     <button class="tb-icon" onclick="openSearch()" title="Search (Ctrl+K)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
     <button class="tb-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
     <div class="company-sel" style="font-size:12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg> Dhi Hyperlocal <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
-    <div class="user-sel" style="font-size:12px"><div class="user-avatar-sm" style="width:24px;height:24px;font-size:9px">PP</div> Pallavi Parate</div>
+    <div class="user-sel" style="font-size:12px"><div class="user-avatar-sm" style="width:24px;height:24px;font-size:9px">MI</div> Meera Iyer</div>
     <button class="close-btn" onclick="closeAgent()" title="Exit Agent Mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Close</button>
   </div>`;
 }
