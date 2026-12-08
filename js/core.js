@@ -5258,6 +5258,27 @@ const tsAttendance={
       :{in:'09:00 AM',out:'06:00 PM',loc:d%5?'Hyderabad':'Remote',hours:'9.00h',src:'Auto',status:'present'};
   }
 })();
+/* WORK FROM HOME. A WFH day is a working day, not an absence, so it is not a
+   tsAttendance status: the punches and hours stay as they are and the approval
+   is kept here. That also means editing a day's times cannot lose it.
+   `to` is the last day of the request (same as `from` for a single day). */
+const tsWfhRequests=[
+  {from:'2026-05-20',to:'2026-05-20',status:'Approved'},
+  {from:'2026-06-04',to:'2026-06-04',status:'Approved'},
+  {from:'2026-06-17',to:'2026-06-17',status:'Approved'},
+  {from:'2026-06-26',to:'2026-06-26',status:'Pending'},    // not approved, so not shown
+  {from:'2026-07-03',to:'2026-07-03',status:'Approved'},
+  {from:'2026-07-09',to:'2026-07-13',status:'Approved'}    // runs over a weekend, which is not WFH
+];
+/* Is this date an approved WFH day? Only Approved counts, and only on a day
+   there was work to do: a weekly off, a holiday or a leave inside the range
+   stays what it is. */
+function tsIsWfh(iso){
+  if(!tsWfhRequests.some(function(r){return r.status==='Approved'&&iso>=r.from&&iso<=r.to;}))return false;
+  const a=tsAttendance[iso];
+  if(a&&a.status==='leave')return false;
+  return !(typeof arNonWorkingDay==='function'&&arNonWorkingDay(iso));
+}
 function tsOpenDay(d){tsSelectedDay=d;tsMapOpen='';tsEdit=null;renderADTPage();}
 function tsCloseDay(){tsSelectedDay=null;tsMapOpen='';tsEdit=null;renderADTPage();}
 

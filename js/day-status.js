@@ -149,7 +149,9 @@ function dsTagHTML(iso){
      holiday's name does, "Weekly Off" under "Weekly Off" does not. */
   if(!bits.length&&c.label&&c.label!==c.state)bits.push(c.label);
   return '<div class="ds-tagrow">'
-    +'<span class="ds-tag tone-'+c.tone+'">'+c.state+'</span>'
+    +'<span class="ds-tags"><span class="ds-tag tone-'+c.tone+'">'+c.state+'</span>'
+      // Where the day was worked, beside how the shift was kept.
+      +(typeof tsIsWfh==='function'&&tsIsWfh(iso)?'<span class="ds-tag tone-info" title="Work From Home · Approved">WFH</span>':'')+'</span>'
     +(bits.length?'<span class="ds-tag-why">'+bits.join(' · ')+'</span>':'')
   +'</div>';
 }

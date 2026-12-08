@@ -7731,8 +7731,8 @@ function buildMyTimesheetHTML(viewingOther) {
       if (arReq && arReq.status === 'Pending Approval') cellCls += ' ar-pending';
       const clickH = clickable ? ' onclick="tsOpenDay(\''+dateStr+'\')"' : '';
 
-      /* The grid shows worked hours and nothing else - the figure saved in the
-         day panel. Leave, absence, holidays, late / early flags and claims all
+      /* The grid shows worked hours - the figure saved in the day panel - and
+         WFH on a day approved for it (below). Leave, absence, holidays, late / early flags and claims all
          live in that panel, one click away, not on the cell. */
       let body = '';
       if (inRange && !isFuture && att && (att.status === 'present' || att.status === 'inprog') && att.hours !== '--')
@@ -7742,6 +7742,9 @@ function buildMyTimesheetHTML(viewingOther) {
          created, and it is greyed so it never reads as entered time. */
       if (dayLocked && !isFuture && (!att || att.status === 'absent'))
         body = '<span class="ts-day-hrs is-zero" title="No hours recorded">0.00h</span>';
+      // Approved Work From Home, under the hours. Days still to come show it too.
+      if (inRange && tsIsWfh(dateStr))
+        body += '<span class="lp-status-badge tone-info ts-cell-badge" title="Work From Home · Approved">WFH</span>';
 
       // The whole cell already opens the day panel, so the per-cell "View"
       // link was twenty copies of the affordance the cursor gives for free.
