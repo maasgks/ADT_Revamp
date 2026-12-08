@@ -7731,8 +7731,9 @@ function buildMyTimesheetHTML(viewingOther) {
       if (arReq && arReq.status === 'Pending Approval') cellCls += ' ar-pending';
       const clickH = clickable ? ' onclick="tsOpenDay(\''+dateStr+'\')"' : '';
 
-      /* The grid shows worked hours - the figure saved in the day panel - and
-         WFH on a day approved for it (below). Leave, absence, holidays, late / early flags and claims all
+      /* The grid shows worked hours - the figure saved in the day panel - plus
+         two badges: a leave's Paid / Unpaid, and WFH on a day approved for it.
+         Absence, holidays, late / early flags and claims all
          live in that panel, one click away, not on the cell. */
       let body = '';
       if (inRange && !isFuture && att && (att.status === 'present' || att.status === 'inprog') && att.hours !== '--')
@@ -7742,6 +7743,15 @@ function buildMyTimesheetHTML(viewingOther) {
          created, and it is greyed so it never reads as entered time. */
       if (dayLocked && !isFuture && (!att || att.status === 'absent'))
         body = '<span class="ts-day-hrs is-zero" title="No hours recorded">0.00h</span>';
+      /* A leave day has no hours, so its badge says what payroll needs: Pending
+         while it waits on approval, then Paid or Unpaid. The type (Casual,
+         Sick...) is in the tooltip and the day panel. */
+      if (inRange && att && att.status === 'leave') {
+        const lvTag = att.leaveStatus === 'Pending' ? ['Pending','wait'] : att.pay === 'Unpaid' ? ['Unpaid','bad']
+          : att.pay === 'Paid' ? ['Paid','ok'] : ['Leave','idle'];
+        const lvTip = [att.leaveType || 'Leave', att.leaveStatus, att.pay].filter(Boolean).join(' · ');
+        body = '<span class="lp-status-badge tone-'+lvTag[1]+' ts-cell-badge" title="'+attrSafe(lvTip)+'">'+lvTag[0]+'</span>';
+      }
       // Approved Work From Home, under the hours. Days still to come show it too.
       if (inRange && tsIsWfh(dateStr))
         body += '<span class="lp-status-badge tone-info ts-cell-badge" title="Work From Home · Approved">WFH</span>';
