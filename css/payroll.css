@@ -312,14 +312,8 @@
   background:var(--st-bad-bg);border:1px solid var(--st-bad-bd);font-size:13px;line-height:1.5;color:var(--navy);overflow-wrap:anywhere}
 .sc-reject b{font-size:12px;font-weight:600;color:var(--st-bad-fg)}
 #atsal-reject-err{margin:-8px 0 14px}
-/* All Timesheet: what this role has to decide. */
-.atsal-queue{margin-bottom:16px;padding-bottom:6px}
-.atsal-queue .atsal-card-hd{margin-bottom:4px}
-.atsal-q-row{display:grid;grid-template-columns:1.3fr .7fr 1.1fr 1.8fr auto;gap:8px 16px;align-items:center;padding:9px 0;
-  font-size:12.5px;color:var(--gray);font-variant-numeric:tabular-nums}
-.atsal-q-row+.atsal-q-row{border-top:1px solid #f1f3f5}
-.atsal-q-row b{font-weight:600;color:var(--navy)}
-@media (max-width:760px){.atsal-q-row{grid-template-columns:1fr 1fr}.atsal-q-row .btn-sm{justify-self:start}}
+/* All Timesheet: Review beside the row's icons. */
+.at-actions .at-act-review{flex-shrink:0}
 
 /* ATTENDANCE (2026-12-08): read first, edit on demand. Two rows of four
    figures on one grid, the month and then its leave, each a label over a

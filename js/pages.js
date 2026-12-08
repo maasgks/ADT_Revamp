@@ -8072,6 +8072,7 @@ function buildAllTimesheetHTML(){
       +'<button class="at-act-btn" title="View Calendar" onclick="atViewCalendar(\''+emp.empId+'\',\''+emp.name+'\',\''+emp.initials+'\',\''+emp.role+'\')">'+calIco+'</button>'
       +'<button class="at-act-btn" title="Get Salary" onclick="openSalaryCalc(\''+emp.empId+'\',atMonth,\'all-timesheet\')">'+salIco+'</button>'
       +'<button class="at-act-btn" title="View Details" onclick="openAtSidebar(\''+emp.empId+'\')">'+listIco+atReqDotHTML(emp.empId,'at-req-dot at-act-dot')+'</button>'
+      +atSalReviewBtn(emp.empId)   // a salary waiting on this role: js/at-salary.js
       +'</div></td>'
       +'</tr>';
   }),'<tr><td class="at-td" colspan="8" style="padding:24px;text-align:center;color:var(--gray)">No timesheets match this filter.</td></tr>');
@@ -8101,7 +8102,7 @@ function buildAllTimesheetHTML(){
       +'<div class="lp-isb" id="at-isb-inner">'+(atSelectedId?sbRender(renderAtSidebar,'at'):'')+'</div></div>'
     +'</div>';
 
-  return filterBar+atSalQueueHTML()+table;   // salaries waiting on this role: js/at-salary.js
+  return filterBar+table;
 }
 
 // ── AGENT MODE GRADIENT ──

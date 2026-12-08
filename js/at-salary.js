@@ -157,20 +157,13 @@ function atSalOpenFromNotif(i){
   openSalaryCalc(n.empId,n.month,'all-timesheet');
 }
 
-/* WAITING FOR YOU, above the All Timesheet list. The list is one month of the
-   people on it; a salary can be submitted for any month, and from Employees for
-   someone who is not on the list at all. So what this role can decide is named
-   here whatever the list is filtered to. Nothing to decide: nothing shown. */
-function atSalQueueHTML(){
-  const list=Object.keys(atSalState).map(function(k){return atSalState[k];}).filter(atSalCanDecide);
-  if(!list.length)return '';
-  return '<section class="atsal-card atsal-queue"><div class="atsal-card-hd"><span class="lp-sb-section-title">'
-      +(list.length===1?'1 salary is':list.length+' salaries are')+' waiting for your approval</span></div>'
-    +list.map(function(r){
-      return '<div class="atsal-q-row"><b>'+atSalEmp(r.empId).name+'</b><span>'+r.month+' '+AT_YEAR+'</span>'
-        +'<span>Net INR '+atMoney(atSalCalc(r.empId,r).net)+'</span><span>Submitted by '+r.submittedBy+', '+r.submittedAt+'</span>'
-        +'<button class="btn-outline btn-sm" onclick="openSalaryCalc(\''+r.empId+'\',\''+r.month+'\',\'all-timesheet\')">Review</button></div>';
-    }).join('')+'</section>';
+/* Review, in the All Timesheet row's Action column: there only while that
+   month's salary is waiting on the role looking at it. */
+function atSalReviewBtn(empId){
+  if(!AT_PAY[empId])return '';
+  const rec=atSalRec(empId);
+  return atSalCanDecide(rec)?'<button class="btn-outline btn-sm at-act-review" title="'+rec.month+' salary is waiting for your approval"'
+    +' onclick="openSalaryCalc(\''+empId+'\',\''+rec.month+'\',\'all-timesheet\')">Review</button>':'';
 }
 
 /* ── Attendance basis ──────────────────────────────────────────────────────
