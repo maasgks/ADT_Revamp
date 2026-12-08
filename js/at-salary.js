@@ -122,13 +122,12 @@ function atSalOpen(rec){return rec.status==='calculated'||rec.status==='rejected
 
 /* ── Who submits, who approves ─────────────────────────────────────────────
    Roles are the header's "Logged in as". Finance is the RBAC Payroll Approver.
-   NOBODY APPROVES THEIR OWN SUBMISSION: the role that submitted a month is
-   taken out of its approvers, so one Super Admin submits goes to Finance only. */
+   HR prepares and cannot approve. SUPER ADMIN CAN DO EVERY STEP, their own
+   submission included, as everywhere else in the app. */
 const AT_SAL_SUBMIT_ROLES=['HR','Super Admin'];
 const AT_SAL_APPROVE_ROLES=['Finance','Super Admin'];
-function atSalApprovers(rec){return AT_SAL_APPROVE_ROLES.filter(function(r){return r!==rec.submittedBy;});}
 function atSalCanSubmit(){return AT_SAL_SUBMIT_ROLES.indexOf(currentRole)>=0;}
-function atSalCanDecide(rec){return rec.status==='pending'&&atSalApprovers(rec).indexOf(currentRole)>=0;}
+function atSalCanDecide(rec){return rec.status==='pending'&&AT_SAL_APPROVE_ROLES.indexOf(currentRole)>=0;}
 function atSalToday(){return new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
 
 /* The bell. One entry per salary month, replaced at each step: the approvers
@@ -141,6 +140,11 @@ function atSalNotify(rec,title,roles,to){
     salId:id,empId:rec.empId,month:rec.month,roles:roles,
     req:{who:emp.name,kind:'Net INR '+atMoney(atSalCalc(rec.empId,rec).net),day:rec.month+' '+AT_YEAR,to:to}});
   notifUpdateList(true);
+}
+// The decision, told to whoever submitted it. Nobody is told about their own.
+function atSalNotifyResult(rec,title){
+  if(rec.submittedBy===currentRole)atSalNotifDrop(rec);
+  else atSalNotify(rec,title,[rec.submittedBy],'By '+currentRole);
 }
 function atSalNotifDrop(rec){
   const id='sal:'+rec.empId+'|'+rec.month;
@@ -472,7 +476,7 @@ function atSalConfirmSubmit(){
   rec.status='pending';scAttOpen=false;
   rec.submittedBy=currentRole;rec.submittedAt=atSalToday();
   rec.rejectedBy='';rec.rejectedAt='';rec.rejectNote='';
-  const to=atSalApprovers(rec);
+  const to=AT_SAL_APPROVE_ROLES;
   atSalNotify(rec,'Salary waiting for approval',to,to.join(' or '));   // also freezes the figures
   atSalModal=null;atSalModalPaint();renderADTPage();
   showToast('Submitted for approval','success',atSalEmp(rec.empId).name+' · '+rec.month+' '+AT_YEAR+' · '+to.join(' and ')+' notified');
@@ -491,7 +495,7 @@ function atSalConfirmReject(){
   if(!note){document.getElementById('atsal-reject-err').hidden=false;t.focus();return;}
   rec.status='rejected';delete rec.snap;
   rec.rejectedBy=currentRole;rec.rejectedAt=atSalToday();rec.rejectNote=note;
-  atSalNotify(rec,'Salary rejected, needs correction',[rec.submittedBy],'By '+currentRole);
+  atSalNotifyResult(rec,'Salary rejected, needs correction');
   atSalModal=null;atSalModalPaint();renderADTPage();
   showToast('Salary rejected','error','Sent back to '+rec.submittedBy+' to correct and submit again',{duration:5000});
 }
@@ -506,7 +510,7 @@ function atSalApprove(){
   rec.approvedAt=atSalToday();
   rec.approvedBy=currentRole;
   const c=atSalCalc(m.empId,rec);   // the figures frozen at submission
-  atSalNotify(rec,'Salary approved, payslip published',[rec.submittedBy],'By '+currentRole);
+  atSalNotifyResult(rec,'Salary approved, payslip published');
   // Published to the Payslips tab, newest first, replacing any older copy.
   const list=(atPayslipsData[m.empId]=(atPayslipsData[m.empId]||[]).filter(function(p){return p.month!==m.month+'-'+AT_YEAR;}));
   list.unshift({name:atSalSlipName(m.month),size:(170+Math.round(c.net/1000))+' KB',month:m.month+'-'+AT_YEAR,generated:true});
@@ -786,7 +790,7 @@ function atSalNextText(rec){
   return rec.status==='approved'
     ?'Approved'+(rec.approvedBy?' by '+rec.approvedBy:'')+(rec.approvedAt&&rec.approvedAt!=='On file'?' on '+rec.approvedAt:'')+'. Payslip published.'
     :rec.status==='pending'?'Submitted by '+rec.submittedBy+' on '+rec.submittedAt+'. '
-      +(atSalCanDecide(rec)?'Review the figures, then approve or reject.':'Waiting for '+atSalApprovers(rec).join(' or ')+' to approve.')
+      +(atSalCanDecide(rec)?'Review the figures, then approve or reject.':'Waiting for '+AT_SAL_APPROVE_ROLES.join(' or ')+' to approve.')
     :rec.status==='rejected'?'Rejected by '+rec.rejectedBy+'. Correct it, then submit again.'
     :rec.status==='calculated'?(atSalCanSubmit()?'Figures ready. Review them, then submit for approval.'
       :'Figures ready. '+AT_SAL_SUBMIT_ROLES.join(' or ')+' submits them for approval.')
@@ -937,7 +941,7 @@ function atSalModalPaint(){
     const K={
       submit:{title:'Submit for approval',btn:'Submit',call:'atSalConfirmSubmit()',
         sub:'This locks '+emp.name+'’s '+when+' figures and sends them to '
-          +AT_SAL_APPROVE_ROLES.filter(function(r){return r!==currentRole;}).join(' or ')+' for approval.'},
+          +AT_SAL_APPROVE_ROLES.join(' or ')+' for approval.'},
       approve:{title:'Approve salary',btn:'Approve &amp; Generate',call:'atSalApprove()',
         sub:'This approves '+emp.name+'’s '+when+' salary and publishes the payslip to their Payslips tab.'},
       reject:{title:'Reject salary',btn:'Reject',call:'atSalConfirmReject()',
