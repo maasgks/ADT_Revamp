@@ -492,8 +492,8 @@ function atSalRatioText(c){return 'Pro-rated '+atSalDays1(c.att)+' of '+c.wd+' d
    four-column grid, so the two rows line up:
      Present · Unpaid Days · Overtime · Hours Filed        the month
      Paid Leave · Unpaid Leave · Work From Home · Balance  its leave
-   Basis and Salary Type are settings, not figures, so they are a quiet line in
-   the header. A zero is light, so what did happen stands out; unpaid days
+   Attendance Basis and Salary Type are settings, not figures, so they sit in
+   the header, over the grid's last two columns. A zero is light, so what did happen stands out; unpaid days
    cost pay, so above zero they are the one thing in colour.
    The form appears only when HR presses Edit, and holds only what can be
    changed (basis, salary type, the days); Done folds it back. An approved
@@ -516,10 +516,11 @@ function scAttSummaryHTML(pay,rec,c){
     return '<div class="sc-kv'+(+n?(o.cost?' is-flag':''):' is-zero')+'"'+(o.tip?' title="'+o.tip+'"':'')+'><span>'+k+'</span>'
       +'<b>'+atSalDays1(n)+'<small> '+unit+'</small></b></div>';
   };
-  const set=function(k,v){return '<span class="sc-set">'+k+' <b>'+v+'</b></span>';};
+  const set=function(k,v){return '<div class="sc-set"><span>'+k+'</span><b>'+v+'</b></div>';};
   return '<section class="atsal-card sc-att-sum">'
-    +'<div class="atsal-card-hd"><span class="lp-sb-section-title">Attendance · '+rec.month+' '+AT_YEAR+'</span>'
-      +'<div class="sc-sets">'+set('Basis',basis)+set('Salary Type',rec.type)
+    +'<div class="sc-att-hd"><span class="lp-sb-section-title">Attendance · '+rec.month+' '+AT_YEAR+'</span>'
+      +set('Attendance Basis',basis)
+      +'<div class="sc-set-last">'+set('Salary Type',rec.type)
       +(atSalLocked(rec)?'':'<button class="btn-outline btn-sm" onclick="scAttToggle(true)">Edit</button>')+'</div></div>'
     +'<div class="sc-kvs">'
       +kv('Present',c.att,'of '+c.wd+' days')
