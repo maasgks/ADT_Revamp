@@ -434,3 +434,22 @@ button.sc-month-lbl[aria-expanded="true"]{background:#f1f3f5}
 /* And the content a step up. */
 .sc-page .atsal-card .lp-sb-section-title{font-size:14px}
 .sc-page .sc-kv>b{font-size:20px;line-height:26px}
+
+/* Spacing: 24px inside every card, 20px either side of a rule, and the header
+   set apart from the first card so it does not read as part of it. */
+.sc-page .sc-head{margin:4px 0 8px}
+.sc-page .atsal-card{padding:20px 24px 24px}
+.sc-page .sc-bar{padding:14px 24px}
+.sc-page .sc-reject{padding:14px 24px}
+.sc-page .atsal-card-hd{margin-bottom:16px}
+.sc-page .sc-att-hd{margin-bottom:20px;padding-bottom:18px}
+.sc-page .sc-kvs{gap:20px 24px}
+.sc-page .sc-att-hd{column-gap:24px}
+.sc-page .sc-kv{gap:6px}
+.sc-page .sc-set{gap:4px}
+.sc-page .sc-kvs-hd{margin:22px 0 16px;padding-top:20px;font-size:14px}
+@media (max-width:600px){
+  .sc-page .atsal-card{padding:16px 16px 20px}
+  .sc-page .sc-bar,.sc-page .sc-reject{padding:12px 16px}
+  .sc-page .sc-kvs,.sc-page .sc-att-hd{column-gap:16px}
+}
