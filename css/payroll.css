@@ -301,8 +301,7 @@
 .sc-head .sc-step-dot{width:20px;height:20px;font-size:10px}
 .sc-head .sc-step-dot svg{width:10px;height:10px}
 .sc-head .sc-head-r{flex-shrink:0}
-@media (max-width:1365px){.sc-head .sc-steps li:not(.is-current) span:last-child{display:none}}
-@media (max-width:1180px){.sc-head .sc-steps li:not(:last-child)::after{flex-basis:12px;margin:0 4px}}
+@media (max-width:1180px){.sc-head .sc-steps li:not(.is-current) span:last-child{display:none}}
 @media (max-width:820px){.sc-head{flex-wrap:wrap}.sc-head .sc-steps{order:3;flex-basis:100%;justify-content:flex-start}}
 
 .sc-card-acts{display:flex;align-items:center;gap:8px}
@@ -412,3 +411,26 @@ button.sc-month-lbl[aria-expanded="true"]{background:#f1f3f5}
 .sc-mp-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px;padding-top:10px;border-top:1px solid #f1f3f5;font-size:11.5px;color:var(--gray)}
 .sc-mp-legend span{display:inline-flex;align-items:center;gap:6px}
 .sc-mp-legend .sc-mp-dot{position:static}
+
+/* ══ SALARY HEADER, QUIET (2026-12-08) ═════════════════════════════════════
+   The header was a white card like the cards under it, with a solid avatar
+   and inked step circles, so it competed with the salary itself. It is context,
+   not content: no card, a pale avatar, a small progress line. White cards and
+   large figures belong to the content only. */
+.sc-head{gap:24px;padding:0;background:none;border:0;border-radius:0}
+.sc-head .ts-user-av{width:32px;height:32px;background:#e8ecf1;color:#475569;font-size:11.5px;font-weight:600}
+.sc-head .sc-who{gap:10px}
+.sc-head .sc-name{font-size:14px;font-weight:600}
+.sc-head .sc-meta{margin-top:1px}
+.sc-head .sc-steps li{gap:6px;font-size:11.5px;font-weight:500;color:var(--gray)}
+.sc-head .sc-steps li.is-current{font-weight:600;color:var(--navy)}
+.sc-head .sc-steps li:not(:last-child)::after,
+.sc-head .sc-steps li.is-done:not(:last-child)::after{flex:0 0 12px;margin:0 8px 0 2px;background:#d5dbe3}
+/* A dot for a step, a bare tick once it is done. The number is not needed. */
+.sc-head .sc-step-dot{width:6px;height:6px;border:0;background:#c3ccd6;font-size:0}
+.sc-head .sc-steps li.is-current .sc-step-dot{background:var(--navy)}
+.sc-head .sc-steps li.is-done .sc-step-dot{width:12px;height:12px;background:none;color:var(--gray)}
+.sc-head .sc-step-dot svg{width:12px;height:12px}
+/* And the content a step up. */
+.sc-page .atsal-card .lp-sb-section-title{font-size:14px}
+.sc-page .sc-kv>b{font-size:20px;line-height:26px}
