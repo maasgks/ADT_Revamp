@@ -8,14 +8,14 @@
 
    Three layers, one engine:
      Payheads (js/pages.js)            the RULES: slabs, % of Basic, formulas
-     Pay structure (this file)         WHO gets WHICH payhead, and how much
+     Pay structure (this file)         one person's Basic, and the payheads on it
      Salary Calculation (at-salary.js) one month of attendance applied to it
 
-   A LINE IS A PAYHEAD AND, OPTIONALLY, AN AMOUNT. Leave the amount empty and
-   the line follows the payhead's own rule (its slabs on Payheads) — that is
-   how PF and Professional Tax stay statutory without being typed per person.
-   Type an amount and it is this person's fixed monthly figure. Basic Salary is
-   its own first line and always an amount, since every percentage rule reads it.
+   PAYHEADS ARE MANAGED ON THE PAYHEADS PAGE, NOWHERE ELSE. Here they are shown,
+   never edited: no picking, adding, removing or typing an amount per person.
+   The one field is Basic Salary, the figure that belongs to the person; every
+   percentage-of-Basic payhead follows it. A line is {ph, amt}: amt null takes
+   the payhead's rule, and an amount already on file for a person is kept.
 
    The structure is AT_PAY[empId] — the object Salary Calculation reads — so a
    save changes every salary not yet approved; an approved month keeps the
@@ -28,36 +28,30 @@ function psHas(empId){return !!AT_PAY[empId];}
 function psRec(empId){const id=atSalIdent(empId);return id.rec?{rec:id.rec,kind:id.kind}:null;}
 function psName(empId){const r=psRec(empId);return r?r.rec.name:empId;}
 
-// The payheads a line on each side may name, by category.
-const PS_SIDE={earnings:['Earning','Reimbursement'],deductions:['Deduction']};
-function psOptions(side,keep){
+/* What a new structure starts with: every Active payhead, on its own rule.
+   Not Basic (its own line) and not Overtime (worked out from overtime days on
+   Salary Calculation, so a second line would pay it twice). */
+function psMasterLines(cats){
   return payheadsData.filter(function(p){
-    if(p.id===1)return false;   // Basic is its own line
-    if(PS_SIDE[side].indexOf(p.category)<0)return false;
-    return p.status==='Active'||p.id===keep;
-  }).map(function(p){return p.name;});
+    return p.id!==1&&p.id!==6&&p.status==='Active'&&cats.indexOf(p.category)>=0;
+  }).map(function(p){return {ph:p.id,amt:null};});
 }
-function psByName(name){return payheadsData.find(function(p){return p.name===name;})||null;}
 function psLineCount(pay){return 1+(pay.earnings||[]).length+(pay.deductions||[]).length;}
 
 const PS_ICO={
-  plus:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-  trash:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
   back:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
-  edit:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
   wallet:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg>'
 };
 
 /* ── State ─────────────────────────────────────────────────────────────── */
-/* psEdit: the structure being edited — {empId, kind, isNew, draft, orig}.
+/* psEdit: the structure being edited — {empId, kind, isNew, basic, orig, earnings, deductions}.
    psReturn: set when the edit was opened from Salary Calculation, so the
    detour ends back on that month. */
 let psEdit=null,psReturn=null;
-function psDraft(){return psEdit&&psEdit.draft;}
 function psDropEdit(){psEdit=null;}
 
 /* ── Read-only: what each line pays in a full month ─────────────────────── */
-function psStructureHTML(pay){
+function psLedgerHTML(pay){
   const c=atPayPreview(pay);
   const how=function(l){
     const p=phById(l.ph);if(!p)return '—';
@@ -77,13 +71,7 @@ function psStructureHTML(pay){
     }).join('');
   };
   const sec=function(t,n,sign){return '<tr class="atsal-l-sec"><td colspan="2"><span class="atsal-l-sign">'+sign+'</span>'+t+' <span class="atsal-l-count">'+n+'</span></td></tr>';};
-  return '<div class="atsal-sum atsal-sum--4">'
-      +'<div class="atsal-sum-cell"><span>Basic Salary</span><b>INR '+atMoney0(c.basic)+'</b></div>'
-      +'<div class="atsal-sum-cell"><span>Monthly Gross</span><b>INR '+atMoney0(c.totalEarn)+'</b></div>'
-      +'<div class="atsal-sum-cell"><span>Deductions</span><b>INR '+atMoney0(c.totalDed)+'</b></div>'
-      +'<div class="atsal-sum-cell is-net"><span>Net Pay</span><b>INR '+atMoney0(c.net)+'</b></div>'
-    +'</div>'
-    +'<div class="atsal-ledger-wrap"><table class="atsal-ledger">'
+  return '<div class="atsal-ledger-wrap"><table class="atsal-ledger">'
       +'<thead><tr><th>Component</th><th class="atsal-num">Monthly</th></tr></thead><tbody>'
       +sec('Earnings',pay.earnings.length+1,'+')
       +'<tr><td><div class="atsal-l-name">Basic Salary</div><div class="atsal-l-how">Fixed amount · read by every %-of-Basic rule</div></td><td class="atsal-num">'+atMoney0(c.basic)+'</td></tr>'
@@ -92,7 +80,17 @@ function psStructureHTML(pay){
       +sec('Deductions',pay.deductions.length,'−')
       +lineRows(pay.deductions,'deductions')
       +'<tr class="atsal-l-total"><td>Total Deductions</td><td class="atsal-num">'+atMoney(c.totalDed)+'</td></tr>'
-    +'</tbody></table></div>'
+    +'</tbody></table></div>';
+}
+function psStructureHTML(pay){
+  const c=atPayPreview(pay);
+  return '<div class="atsal-sum atsal-sum--4">'
+      +'<div class="atsal-sum-cell"><span>Basic Salary</span><b>INR '+atMoney0(c.basic)+'</b></div>'
+      +'<div class="atsal-sum-cell"><span>Monthly Gross</span><b>INR '+atMoney0(c.totalEarn)+'</b></div>'
+      +'<div class="atsal-sum-cell"><span>Deductions</span><b>INR '+atMoney0(c.totalDed)+'</b></div>'
+      +'<div class="atsal-sum-cell is-net"><span>Net Pay</span><b>INR '+atMoney0(c.net)+'</b></div>'
+    +'</div>'
+    +psLedgerHTML(pay)
     +'<p class="atsal-hint ps-hint">A full month at full attendance. Attendance, overtime and one-off adjustments are applied on Salary Calculation.</p>';
 }
 
@@ -114,64 +112,22 @@ function psRunsHTML(empId){
 }
 
 /* ── The editor ────────────────────────────────────────────────────────────
-   THE FORM IS STATE, NOT MARKUP. Adding or removing a line repaints only that
-   side's list, so what was typed above stays; everything is read back into
-   the draft first. The form is an .lp-sb-edit-form, so the panel's own
-   unsaved-changes guard (close, switch record, switch tab) covers it. */
-function psBlank(){return {ph:'',amt:''};}
-function psDraftFrom(pay){
-  const line=function(l){return {ph:l.ph,amt:atLineRuled(l)?'':String(l.amt)};};
-  return {basic:String(pay.basic),earnings:pay.earnings.map(line),deductions:pay.deductions.map(line)};
-}
+   Basic Salary is typed; the payheads under it are the same read-only ledger
+   the tab shows, repainted as Basic changes. The form is an .lp-sb-edit-form,
+   so the panel's own unsaved-changes guard (close, switch record, switch tab)
+   covers it. */
 function psStartEdit(empId){
   const r=psRec(empId);if(!r)return;
-  const pay=AT_PAY[empId];
-  // A new structure starts with the statutory deductions on their rules.
-  const draft=pay?psDraftFrom(pay):{basic:'',earnings:[psBlank()],deductions:[{ph:3,amt:''},{ph:4,amt:''}]};
-  psEdit={empId:empId,kind:r.kind,isNew:!pay,draft:draft,orig:JSON.stringify(draft)};
+  const pay=AT_PAY[empId],basic=pay?String(pay.basic):'';
+  psEdit={empId:empId,kind:r.kind,isNew:!pay,basic:basic,orig:basic,
+    earnings:pay?pay.earnings:psMasterLines(['Earning','Reimbursement']),
+    deductions:pay?pay.deductions:psMasterLines(['Deduction'])};
 }
-function psSync(){
-  const d=psDraft();if(!d)return;
-  const b=document.getElementById('ps-basic');if(b)d.basic=b.value.trim();
-  ['earnings','deductions'].forEach(function(side){
-    d[side].forEach(function(l,i){
-      const id='ps-'+side[0]+'-'+i;
-      if(document.getElementById('csw-'+id+'-ph')){const p=psByName(getCSValue(id+'-ph'));l.ph=p?p.id:'';}
-      const a=document.getElementById(id+'-amt');if(a)l.amt=a.value.trim();
-    });
-  });
-}
-function psDirty(){if(!psEdit)return false;psSync();return JSON.stringify(psEdit.draft)!==psEdit.orig;}
-// Picks in the custom selects fire no input event; tell the panel guard.
-function psMarkDirty(){if(psEdit&&typeof sbMarkPanelDirty==='function')sbMarkPanelDirty(psEdit.kind);}
+function psSync(){const b=document.getElementById('ps-basic');if(psEdit&&b)psEdit.basic=b.value.trim();}
+function psDirty(){if(!psEdit)return false;psSync();return psEdit.basic!==psEdit.orig;}
 function psDraftPay(){
-  const d=psDraft();
-  const conv=function(lines){return lines.filter(function(l){return l.ph;}).map(function(l){return {ph:+l.ph,amt:l.amt===''?null:+l.amt};});};
-  const base=AT_PAY[psEdit.empId]||{};
-  return {basic:+d.basic||0,earnings:conv(d.earnings),deductions:conv(d.deductions),
-    leaves:base.leaves||{yearly:24,takenYear:0}};
-}
-function psLinesHTML(side){
-  const lines=psDraft()[side];
-  const head=side==='earnings'?'Earnings':'Deductions';
-  const rows=lines.length?lines.map(function(l,i){
-    const id='ps-'+side[0]+'-'+i;
-    const p=l.ph?phById(l.ph):null;
-    const rule=p?phRuleText(p):'';
-    return '<div class="ps-line">'
-      +'<div class="ep-form-group"><label class="ep-form-label">Payhead <span class="req">*</span></label>'
-        +axCS(id+'-ph',psOptions(side,l.ph),p?p.name:'','Select payhead','psLineHook')+'</div>'
-      +'<div class="ep-form-group"><label class="ep-form-label" for="'+id+'-amt">Monthly Amount</label>'
-        +'<div class="ax-currency"><span>INR</span><input class="ep-form-input" id="'+id+'-amt" type="number" min="0" step="1" value="'+attrSafe(l.amt)+'"'
-        +' placeholder="'+(p?'As per rule':'Amount')+'" oninput="psTotals()"></div>'
-        +'<div class="ea-hint">'+(p?(l.amt===''?'Empty follows the rule: '+rule:'Fixed amount. Clear it to follow the rule ('+rule+').'):'Pick a payhead first.')+'</div></div>'
-      +'<button type="button" class="ph-slab-del" onclick="psRemoveLine(\''+side+'\','+i+')" title="Remove this payhead">'+PS_ICO.trash+'</button>'
-      +'</div>';
-  }).join(''):'<div class="ps-none">No '+head.toLowerCase()+' yet.</div>';
-  return '<div class="ep-form-card ph-slab-card ps-side">'
-    +'<div class="ph-slab-head"><span class="ep-form-title">'+head+'</span>'
-      +'<button type="button" class="ph-add-slab" onclick="psAddLine(\''+side+'\')">'+PS_ICO.plus+'Add '+(side==='earnings'?'Earning':'Deduction')+'</button></div>'
-    +'<div class="ph-slab-body">'+rows+'</div></div>';
+  return {basic:+psEdit.basic||0,earnings:psEdit.earnings,deductions:psEdit.deductions,
+    leaves:(AT_PAY[psEdit.empId]||{}).leaves||{yearly:24,takenYear:0}};
 }
 function psTotalsHTML(){
   const c=atPayPreview(psDraftPay());
@@ -179,64 +135,33 @@ function psTotalsHTML(){
     +'<span>Deductions <b>INR '+atMoney0(c.totalDed)+'</b></span>'
     +'<span>Net Pay <b>INR '+atMoney0(c.net)+'</b></span>';
 }
-function psTotals(){psSync();const el=document.getElementById('ps-totals');if(el)el.innerHTML=psTotalsHTML();}
-function psRenderLines(side){
-  const box=document.getElementById('ps-side-'+side);
-  if(!box){renderADTPage();return;}
-  box.innerHTML=psLinesHTML(side);
-  psTotals();
+function psTotals(){
+  psSync();
+  const t=document.getElementById('ps-totals'),l=document.getElementById('ps-ledger');
+  if(t)t.innerHTML=psTotalsHTML();
+  if(l)l.innerHTML=psLedgerHTML(psDraftPay());
 }
-// A payhead picked: its rule becomes the placeholder, so repaint its side.
-function psLineHook(v,csid){psSync();psMarkDirty();psRenderLines(String(csid||'').indexOf('ps-e-')===0?'earnings':'deductions');}
-function psAddLine(side){psSync();psDraft()[side].push(psBlank());psMarkDirty();psRenderLines(side);}
-function psRemoveLine(side,i){psSync();psDraft()[side].splice(i,1);psMarkDirty();psRenderLines(side);}
 function psEditorHTML(){
-  const d=psDraft();
   return '<div class="lp-sb-edit-form ps-form">'
     +'<div class="ep-form-group"><label class="ep-form-label" for="ps-basic">Basic Salary (Monthly) <span class="req">*</span></label>'
-      +'<div class="ax-currency"><span>INR</span><input class="ep-form-input" id="ps-basic" type="number" min="0" step="1" value="'+attrSafe(d.basic)+'" placeholder="0" oninput="psTotals()"></div>'
-      +'<div class="ea-hint">Every percentage-of-Basic payhead reads this.</div></div>'
-    +'<div id="ps-side-earnings">'+psLinesHTML('earnings')+'</div>'
-    +'<div id="ps-side-deductions">'+psLinesHTML('deductions')+'</div>'
+      +'<div class="ax-currency"><span>INR</span><input class="ep-form-input" id="ps-basic" type="number" min="0" step="1" value="'+attrSafe(psEdit.basic)+'" placeholder="0" oninput="psTotals()"></div>'
+      +'<div class="ea-hint">Payheads set as a percentage of Basic follow this amount.</div></div>'
+    +'<div class="ps-ph-head"><div class="ps-title">Payheads</div><div class="ps-sub">View only. Payheads are managed in Payroll Management → Payheads.</div></div>'
+    +'<div id="ps-ledger">'+psLedgerHTML(psDraftPay())+'</div>'
     +'<div class="ps-totals" id="ps-totals">'+psTotalsHTML()+'</div>'
     +'<div class="ps-foot"><button type="button" class="btn-outline" onclick="psCancel()">Cancel</button>'
       +'<button type="button" class="btn-primary" onclick="psSave()">Save Pay Structure</button></div>'
     +'</div>';
 }
-function psCheck(d){
-  const b=parseFloat(d.basic);
+function psCheck(){
+  const b=parseFloat(psEdit.basic);
   if(isNaN(b)||b<=0){showToast('Basic Salary must be more than 0','error');return false;}
-  const seen={};
-  const sides=[['earnings','Earning'],['deductions','Deduction']];
-  for(let s=0;s<sides.length;s++){
-    const lines=d[sides[s][0]];
-    for(let i=0;i<lines.length;i++){
-      const l=lines[i];
-      if(!l.ph){showToast(sides[s][1]+' '+(i+1)+' has no payhead','error','Pick one, or remove the line.');return false;}
-      if(seen[l.ph]){showToast(phById(l.ph).name+' is added twice','error','A payhead can appear once in a structure.');return false;}
-      seen[l.ph]=1;
-      if(l.amt!==''&&!(parseFloat(l.amt)>=0)){showToast(phById(l.ph).name+' has an invalid amount','error');return false;}
-    }
-  }
   if(atPayPreview(psDraftPay()).net<0){showToast('Deductions exceed earnings','error','The net pay for a full month would be negative.');return false;}
   return true;
 }
-// How many lines changed, for the toast. History lists them field by field.
-function psChangeCount(before,after){
-  if(!before)return 1;
-  let n=+before.basic!==+after.basic?1:0;
-  ['earnings','deductions'].forEach(function(side){
-    const b={},a={};
-    before[side].forEach(function(l){b[l.ph]=l;});after[side].forEach(function(l){a[l.ph]=l;});
-    const amt=function(l){return atLineRuled(l)?'rule':String(l.amt);};
-    Object.keys(a).forEach(function(k){if(!b[k]||amt(b[k])!==amt(a[k]))n++;});
-    Object.keys(b).forEach(function(k){if(!a[k])n++;});
-  });
-  return n;
-}
 function psApply(empId,next){
   const cur=AT_PAY[empId];
-  if(cur){cur.basic=next.basic;cur.earnings=next.earnings;cur.deductions=next.deductions;return;}
+  if(cur){cur.basic=next.basic;return;}
   AT_PAY[empId]={pan:'—',bank:'—',filledHours:0,leaves:{yearly:24,takenYear:0,wfh:0,paid:0,unpaid:0,thisMonth:0},
     basic:next.basic,earnings:next.earnings,deductions:next.deductions};
 }
@@ -247,17 +172,16 @@ function psClean(){
 function psSave(){
   if(!psEdit)return;
   psSync();
-  if(!psCheck(psEdit.draft))return;
+  if(!psCheck())return;
   const empId=psEdit.empId,isNew=psEdit.isNew;
   const next=psDraftPay();
-  const n=psChangeCount(isNew?null:AT_PAY[empId],next);
-  if(!n){psClean();psDropEdit();renderADTPage();showToast('No changes','info','The pay structure is as it was.');return;}
+  if(!isNew&&+AT_PAY[empId].basic===next.basic){psClean();psDropEdit();renderADTPage();showToast('No changes','info','The pay structure is as it was.');return;}
   psApply(empId,next);
   psClean();psDropEdit();
   renderADTPage();
   showToast(isNew?'Pay structure set up':'Pay structure saved','success',
     isNew?psName(empId)+' can now be paid from Salary Calculation.'
-         :psName(empId)+': '+n+' change'+(n===1?'':'s')+'. Unapproved salaries use it from now.');
+         :psName(empId)+': Basic Salary is INR '+atMoney0(next.basic)+'. Unapproved salaries use it from now.');
 }
 function psCancel(){psClean();psDropEdit();renderADTPage();}
 // Buttons in the tab.
@@ -277,13 +201,13 @@ function empSalaryTabHTML(emp){
   };
   if(editing){
     return ret+head(psEdit.isNew?'Set Up Pay Structure':'Edit Pay Structure',
-      'Leave an amount empty to follow that payhead’s rule from Payheads; type one for a fixed monthly figure.')
+      'Only the basic salary is set here.')
       +psEditorHTML();
   }
   if(!pay){
     return ret+'<div class="ps-empty"><div class="ps-empty-ico">'+PS_ICO.wallet+'</div>'
       +'<b>No pay structure yet</b>'
-      +'<span>Set the basic salary and the payheads '+emp.name+' gets. Salary cannot be calculated until this is done.</span>'
+      +'<span>Set the basic salary for '+emp.name+'. Salary cannot be calculated until this is done.</span>'
       +'<button type="button" class="btn-primary" onclick="psStart(\''+emp.empId+'\')">Set Up Pay Structure</button></div>';
   }
   return ret

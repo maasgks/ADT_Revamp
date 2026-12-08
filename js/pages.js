@@ -5930,7 +5930,7 @@ function buildCreatePayheadModalHTML(){
     +'<div class="ct-modal ct-modal--form ph-modal" onclick="event.stopPropagation()">'
     +'<div class="ct-modal-hdr"><span class="ct-modal-title">Create Payhead</span>'
       +'<button class="ct-modal-close" onclick="cancelAddPayhead()">'+xSvg+'</button></div>'
-    +'<p class="ct-modal-sub">A payhead is one line on the payslip and the rule that produces it. Assign it to people on Employees → Salary Details.</p>'
+    +'<p class="ct-modal-sub">A payhead is one line on the payslip and the rule that produces it. New pay structures include every active payhead.</p>'
     +'<div class="ep-form-grid">'
     +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Name <span class="req">*</span></label>'
       +'<input type="text" class="ep-form-input" id="ph-new-name" placeholder="Payhead Name"></div>'
@@ -5973,7 +5973,7 @@ function submitAddPayhead(){
     createdBy:CURRENT_USER,createdAt:stamp,slabs:phDraftSlabs.map(function(s){return Object.assign({},s);}),logs:[]});
   phDraftSlabs=[];phModalOpen=false;
   page='payheads';renderADTPage();
-  showToast('Payhead created','success','"'+name+'" added as an active '+cat.toLowerCase()+'. Assign it on Employees → Salary Details.');
+  showToast('Payhead created','success','"'+name+'" added as an active '+cat.toLowerCase()+'. New pay structures will include it.');
 }
 
 /* ══ HOLIDAYS ══════════════════════════════════════════════════════════════

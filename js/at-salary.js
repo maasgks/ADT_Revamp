@@ -41,17 +41,17 @@ const AT_PAY={
   '11803':{pan:'JHOPK5868J',bank:'XXXXXX4521',filledHours:0,
     leaves:{yearly:24,takenYear:0,wfh:0,paid:0,unpaid:0,thisMonth:0},
     basic:10275,
-    earnings:[{ph:2,amt:4110},{ph:9,amt:1028},{ph:10,amt:2000},{ph:11,amt:3137}],
-    deductions:[{ph:12,amt:0},{ph:4,amt:null}]},
+    earnings:[{ph:2,amt:null},{ph:9,amt:null},{ph:10,amt:null},{ph:11,amt:3137}],
+    deductions:[{ph:12,amt:null},{ph:4,amt:null}]},
   '11755':{pan:'BXQPS4410L',bank:'XXXXXX0917',filledHours:168,
     leaves:{yearly:24,takenYear:6,wfh:2,paid:1,unpaid:1,thisMonth:2},
     basic:18000,
-    earnings:[{ph:2,amt:7200},{ph:9,amt:1500},{ph:10,amt:1000},{ph:11,amt:4300}],
+    earnings:[{ph:2,amt:null},{ph:9,amt:1500},{ph:10,amt:1000},{ph:11,amt:4300}],
     deductions:[{ph:3,amt:null},{ph:4,amt:null}]},
   '11754':{pan:'CKTPS7731M',bank:'XXXXXX3388',filledHours:144,
     leaves:{yearly:24,takenYear:9,wfh:4,paid:2,unpaid:0,thisMonth:2},
     basic:10000,
-    earnings:[{ph:2,amt:4000},{ph:10,amt:2000}],
+    earnings:[{ph:2,amt:null},{ph:10,amt:null}],
     deductions:[{ph:3,amt:null},{ph:4,amt:null}]}
 };
 /* The Employee dashboard's signed-in employee (empSelf: direct employee 6).
@@ -60,7 +60,7 @@ const AT_PAY={
 AT_PAY['EMP006']={pan:'AKMPI4471Q',bank:'XXXXXX6620',filledHours:0,
   leaves:{yearly:24,takenYear:0,wfh:0,paid:0,unpaid:0,thisMonth:0},
   basic:60000,
-  earnings:[{ph:2,amt:24000},{ph:11,amt:43000}],
+  earnings:[{ph:2,amt:null},{ph:11,amt:43000}],
   deductions:[{ph:3,amt:null},{ph:4,amt:null}]};
 const AT_HOURS_PER_DAY=9;
 const AT_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
