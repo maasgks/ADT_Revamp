@@ -17,6 +17,8 @@
    THE LIFECYCLE, and who owes the next move:
      Not calculated  nothing worked out yet           → Get Salary / Rollover
      Calculated      figures ready, HR reviewing      → Recalculate / Submit
+     Pending Approval  locked, with the approver      → Approve / Reject
+     Rejected        sent back with a comment         → correct, Submit again
      Approved        locked, payslip published        → View Payslip / Reopen
    A month that already has a payslip on file reads as Approved.
 
@@ -109,11 +111,63 @@ function atSalRec(empId,mon){
   return atSalState[k];
 }
 function atSalStatusLabel(rec){
-  return {approved:'Approved',calculated:'Calculated'}[rec.status]||'Not Calculated';
+  return {approved:'Approved',pending:'Pending Approval',rejected:'Rejected',calculated:'Calculated'}[rec.status]||'Not Calculated';
 }
-// Calculated is amber: worked out, but still owes its submission.
-function atSalTone(rec){return {approved:'ok',calculated:'wait'}[rec.status]||'idle';}
-function atSalLocked(rec){return rec.status==='approved';}
+// Amber is for the one state that waits on somebody else: Pending Approval.
+function atSalTone(rec){return {approved:'ok',pending:'wait',rejected:'bad',calculated:'info'}[rec.status]||'idle';}
+// Locked from the moment it is submitted: the approver decides on fixed figures.
+function atSalLocked(rec){return rec.status==='approved'||rec.status==='pending';}
+// Worked out and still HR's to change. A rejected month is edited like a calculated one.
+function atSalOpen(rec){return rec.status==='calculated'||rec.status==='rejected';}
+
+/* ── Who submits, who approves ─────────────────────────────────────────────
+   Roles are the header's "Logged in as". Finance is the RBAC Payroll Approver.
+   NOBODY APPROVES THEIR OWN SUBMISSION: the role that submitted a month is
+   taken out of its approvers, so one Super Admin submits goes to Finance only. */
+const AT_SAL_SUBMIT_ROLES=['HR','Super Admin'];
+const AT_SAL_APPROVE_ROLES=['Finance','Super Admin'];
+function atSalApprovers(rec){return AT_SAL_APPROVE_ROLES.filter(function(r){return r!==rec.submittedBy;});}
+function atSalCanSubmit(){return AT_SAL_SUBMIT_ROLES.indexOf(currentRole)>=0;}
+function atSalCanDecide(rec){return rec.status==='pending'&&atSalApprovers(rec).indexOf(currentRole)>=0;}
+function atSalToday(){return new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+
+/* The bell. One entry per salary month, replaced at each step: the approvers
+   while it is pending, then the submitter once it is decided. roles is who
+   sees it (notifMine, core.js). */
+function atSalNotify(rec,title,roles,to){
+  const id='sal:'+rec.empId+'|'+rec.month,emp=atSalEmp(rec.empId);
+  atSalNotifDrop(rec);
+  notifData.unshift({name:title,ini:scInitials(emp.name),time:'Just now',pending:true,go:'salary',
+    salId:id,empId:rec.empId,month:rec.month,roles:roles,
+    req:{who:emp.name,kind:'Net INR '+atMoney(atSalCalc(rec.empId,rec).net),day:rec.month+' '+AT_YEAR,to:to}});
+  notifUpdateList(true);
+}
+function atSalNotifDrop(rec){
+  const id='sal:'+rec.empId+'|'+rec.month;
+  for(let i=notifData.length-1;i>=0;i--)if(notifData[i].salId===id)notifData.splice(i,1);
+  notifSyncBell();
+}
+function atSalOpenFromNotif(i){
+  const n=notifData[i];if(!n)return;
+  n.pending=false;notifOpen=false;renderNotif();
+  openSalaryCalc(n.empId,n.month,'all-timesheet');
+}
+
+/* WAITING FOR YOU, above the All Timesheet list. The list is one month of the
+   people on it; a salary can be submitted for any month, and from Employees for
+   someone who is not on the list at all. So what this role can decide is named
+   here whatever the list is filtered to. Nothing to decide: nothing shown. */
+function atSalQueueHTML(){
+  const list=Object.keys(atSalState).map(function(k){return atSalState[k];}).filter(atSalCanDecide);
+  if(!list.length)return '';
+  return '<section class="atsal-card atsal-queue"><div class="atsal-card-hd"><span class="lp-sb-section-title">'
+      +(list.length===1?'1 salary is':list.length+' salaries are')+' waiting for your approval</span></div>'
+    +list.map(function(r){
+      return '<div class="atsal-q-row"><b>'+atSalEmp(r.empId).name+'</b><span>'+r.month+' '+AT_YEAR+'</span>'
+        +'<span>Net INR '+atMoney(atSalCalc(r.empId,r).net)+'</span><span>Submitted by '+r.submittedBy+', '+r.submittedAt+'</span>'
+        +'<button class="btn-outline btn-sm" onclick="openSalaryCalc(\''+r.empId+'\',\''+r.month+'\',\'all-timesheet\')">Review</button></div>';
+    }).join('')+'</section>';
+}
 
 /* ── Attendance basis ──────────────────────────────────────────────────────
    The legacy "Complete all actual hours  OR  Percentage" pair, as one choice:
@@ -199,7 +253,7 @@ function atSalCompute(pay,rec){
     totalEarn:totalEarn,totalDed:totalDed,net:totalEarn-totalDed};
 }
 function atSalCalc(empId,rec){
-  if(rec.status==='approved'){
+  if(atSalLocked(rec)){   // frozen at submission, so what is approved is what was reviewed
     if(!rec.snap)rec.snap=atSalCompute(AT_PAY[empId],rec);
     return rec.snap;
   }
@@ -291,8 +345,8 @@ function scMonthPickerHTML(empId){
   const cells=AT_MONTHS.map(function(m){
     const r=atSalRec(empId,m);
     const slip=r.status==='approved'&&atSalHasSlip(empId,m);
-    const st=slip?'slip':r.status==='calculated'?'calc':'';
-    const tip=slip?'Payslip ready: opens the payslip':st==='calc'?'Calculated, not yet approved':'Not calculated';
+    const st=slip?'slip':{calculated:'calc',pending:'pend',rejected:'rej'}[r.status]||'';
+    const tip=slip?'Payslip ready: opens the payslip':{calc:'Calculated, not yet submitted',pend:'Waiting for approval',rej:'Rejected: correct and submit again'}[st]||'Not calculated';
     return '<button type="button" class="ts-mp-month sc-mp-m'+(m===cur?' sel':'')+(st?' is-'+st:'')+'" title="'+tip+'"'
       +' onclick="scMpPick(\''+m+'\',event)">'+m+(st?'<i class="sc-mp-dot"></i>':'')+'</button>';
   }).join('');
@@ -300,7 +354,8 @@ function scMonthPickerHTML(empId){
     +'<div class="ts-mp-panel sc-mp-panel" onclick="event.stopPropagation()">'
     +'<div class="ts-mp-head sc-mp-head"><span class="ts-mp-year">'+AT_YEAR+'</span><span class="sc-mp-sub">Payroll year</span></div>'
     +'<div class="ts-mp-grid">'+cells+'</div>'
-    +'<div class="sc-mp-legend"><span class="is-slip"><i class="sc-mp-dot"></i>Payslip</span><span class="is-calc"><i class="sc-mp-dot"></i>Calculated</span></div>'
+    +'<div class="sc-mp-legend"><span class="is-slip"><i class="sc-mp-dot"></i>Payslip</span><span class="is-calc"><i class="sc-mp-dot"></i>Calculated</span>'
+      +'<span class="is-pend"><i class="sc-mp-dot"></i>Pending</span><span class="is-rej"><i class="sc-mp-dot"></i>Rejected</span></div>'
     +'</div>';
 }
 function scMpPick(m,ev){
@@ -369,7 +424,9 @@ function atSalGet(){
   const rec=atSalRec(atSalCur());if(atSalLocked(rec))return;
   const probs=atSalProblems(rec);
   if(probs.length){showToast('Cannot calculate salary','error',probs[0]);return;}
-  rec.amt={};rec.status='calculated';scAttOpen=false;
+  // A rejected month stays Rejected until it is submitted again.
+  rec.amt={};if(rec.status!=='rejected')rec.status='calculated';
+  scAttOpen=false;
   const c=atSalCalc(rec.empId,rec);
   renderADTPage();atSalRevealDetails();
   showToast('Salary calculated','success','Net INR '+atMoney(c.net)+' for '+rec.month+' '+AT_YEAR);
@@ -396,29 +453,60 @@ function atSalRollover(){
   renderADTPage();atSalRevealDetails();
   showToast('Rolled over from '+prev,'success','Last month’s approved figures applied to '+rec.month+' '+AT_YEAR);
 }
-/* Submit goes straight to the approval popup. Approve & Generate publishes the
-   payslip; Cancel leaves the month Calculated and editable. */
+/* Submit asks once, because it locks the figures, then sends the month to its
+   approvers. Cancel leaves it as it was and editable. */
 function atSalSubmit(){
   const rec=atSalRec(atSalCur());
-  if(rec.status!=='calculated')return;
+  if(!atSalOpen(rec)||!atSalCanSubmit())return;
   const probs=atSalProblems(rec);
   if(probs.length){showToast('Cannot submit salary','error',probs[0]);return;}
   const c=atSalCalc(rec.empId,rec);
-  if(c.net<0){showToast('Net salary is negative','error','Deductions exceed earnings — check the amounts before approving.');return;}
-  atSalModal={kind:'approve',empId:rec.empId,month:rec.month};atSalModalPaint();
+  if(c.net<0){showToast('Net salary is negative','error','Deductions exceed earnings — check the amounts before submitting.');return;}
+  atSalModal={kind:'submit',empId:rec.empId,month:rec.month};atSalModalPaint();
+}
+function atSalConfirmSubmit(){
+  const m=atSalModal;if(!m||m.kind!=='submit')return;
+  const rec=atSalRec(m.empId,m.month);
+  if(!atSalOpen(rec)||!atSalCanSubmit())return;
+  delete rec.snap;
+  rec.status='pending';scAttOpen=false;
+  rec.submittedBy=currentRole;rec.submittedAt=atSalToday();
+  rec.rejectedBy='';rec.rejectedAt='';rec.rejectNote='';
+  const to=atSalApprovers(rec);
+  atSalNotify(rec,'Salary waiting for approval',to,to.join(' or '));   // also freezes the figures
+  atSalModal=null;atSalModalPaint();renderADTPage();
+  showToast('Submitted for approval','success',atSalEmp(rec.empId).name+' · '+rec.month+' '+AT_YEAR+' · '+to.join(' and ')+' notified');
+}
+// The approver's two answers, each confirmed in a popup.
+function atSalAskDecide(ok){
+  const rec=atSalRec(atSalCur());if(!atSalCanDecide(rec))return;
+  atSalModal={kind:ok?'approve':'reject',empId:rec.empId,month:rec.month};atSalModalPaint();
+  const t=document.getElementById('atsal-reject-note');if(t)t.focus();
+}
+// Rejecting needs a reason: it is what HR corrects the month from.
+function atSalConfirmReject(){
+  const m=atSalModal;if(!m||m.kind!=='reject')return;
+  const rec=atSalRec(m.empId,m.month);if(!atSalCanDecide(rec))return;
+  const t=document.getElementById('atsal-reject-note'),note=t?t.value.trim():'';
+  if(!note){document.getElementById('atsal-reject-err').hidden=false;t.focus();return;}
+  rec.status='rejected';delete rec.snap;
+  rec.rejectedBy=currentRole;rec.rejectedAt=atSalToday();rec.rejectNote=note;
+  atSalNotify(rec,'Salary rejected, needs correction',[rec.submittedBy],'By '+currentRole);
+  atSalModal=null;atSalModalPaint();renderADTPage();
+  showToast('Salary rejected','error','Sent back to '+rec.submittedBy+' to correct and submit again',{duration:5000});
 }
 function atSalAskReopen(){
   const rec=atSalRec(atSalCur());if(rec.status!=='approved')return;
   atSalModal={kind:'reopen',empId:rec.empId,month:rec.month};atSalModalPaint();
 }
 function atSalApprove(){
-  const m=atSalModal;if(!m)return;
-  const rec=atSalRec(m.empId,m.month);
-  delete rec.snap;
+  const m=atSalModal;if(!m||m.kind!=='approve')return;
+  const rec=atSalRec(m.empId,m.month);if(!atSalCanDecide(rec))return;
   rec.status='approved';scAttOpen=false;   // a paid month reads as a record: folded
-  rec.approvedAt=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
-  rec.approvedBy=(typeof currentRole!=='undefined'&&currentRole)||'HR';
-  const c=atSalCalc(m.empId,rec);   // freezes the figures
+  rec.approvedAt=atSalToday();
+  rec.approvedBy=currentRole;
+  const c=atSalCalc(m.empId,rec);   // the figures frozen at submission
+  atSalNotify(rec,'Salary approved, payslip published',[rec.submittedBy],'By '+currentRole);
   // Published to the Payslips tab, newest first, replacing any older copy.
   const list=(atPayslipsData[m.empId]=(atPayslipsData[m.empId]||[]).filter(function(p){return p.month!==m.month+'-'+AT_YEAR;}));
   list.unshift({name:atSalSlipName(m.month),size:(170+Math.round(c.net/1000))+' KB',month:m.month+'-'+AT_YEAR,generated:true});
@@ -431,6 +519,7 @@ function atSalReopen(){
   const m=atSalModal;if(!m)return;
   const rec=atSalRec(m.empId,m.month);
   rec.status='calculated';rec.approvedAt='';rec.approvedBy='';delete rec.snap;
+  rec.submittedBy='';rec.submittedAt='';atSalNotifDrop(rec);   // it has to be submitted and approved again
   atPayslipsData[m.empId]=(atPayslipsData[m.empId]||[]).filter(function(p){return p.month!==m.month+'-'+AT_YEAR;});
   atSalModal=null;atSalModalPaint();renderADTPage();
   showToast('Salary reopened','success','Payslip for '+m.month+' '+AT_YEAR+' withdrawn');
@@ -453,10 +542,10 @@ function atSalPaint(){
   const attEl=document.getElementById('atsal-att');
   if(attEl&&rec.basis!=='timesheet'&&attEl!==document.activeElement){if(attEl.tagName==='INPUT')attEl.value=c.att;else attEl.textContent=atSalDays1(c.att);}
   const sub=document.getElementById('atsal-submit');
-  if(sub){sub.disabled=rec.status!=='calculated'||!!probs.length;}
+  if(sub){sub.disabled=!atSalOpen(rec)||!!probs.length||!atSalCanSubmit();}
   const get=document.getElementById('atsal-get');
-  if(get){get.disabled=!!probs.length;if(rec.status==='calculated')get.hidden=!atSalAdjusted(rec);}
-  if(rec.status!=='calculated')return;
+  if(get){get.disabled=!!probs.length;if(atSalOpen(rec))get.hidden=!atSalAdjusted(rec);}
+  if(!atSalOpen(rec))return;
   // The pro-rating every earning line states, and the summary strip.
   document.querySelectorAll('.atsal-ratio').forEach(function(el){el.textContent=atSalRatioText(c);});
   set('atsal-s-paid',atSalDays1(c.att)+' / '+c.wd);
@@ -676,22 +765,31 @@ function atSalAdjusted(rec){
 }
 /* Actions: ONE next step per state, and a secondary button only while it has
    work to do. Draft → Get Salary (Rollover is a link on the structure line).
-   Calculated → Submit for Approval, plus Recalculate only once an amount has
-   been adjusted. Approved → View Payslip; Reopen is a quiet link by the note. */
+   Calculated / Rejected → Submit for Approval, plus Recalculate only once an
+   amount has been adjusted. Pending → Approve or Reject, for an approver only;
+   for everyone else the note says who has it. Approved → View Payslip, Reopen. */
 function atSalFootHTML(emp,rec,probs){
-  if(atSalLocked(rec))return '<div class="atsal-foot-r">'
+  if(rec.status==='pending')return atSalCanDecide(rec)?'<div class="atsal-foot-r">'
+    +'<button class="btn-outline" onclick="atSalAskDecide(false)">Reject</button>'
+    +'<button class="btn-primary" onclick="atSalAskDecide(true)">Approve</button></div>':'';
+  if(rec.status==='approved')return '<div class="atsal-foot-r">'
     +'<button class="btn-outline" onclick="atSalAskReopen()" title="Withdraw the payslip and make this month editable again">Reopen</button>'
     +'<button class="btn-primary" onclick="atSalViewSlip()">View Payslip</button></div>';
   if(rec.status==='draft')return '<div class="atsal-foot-r"><button class="btn-primary" id="atsal-get" onclick="atSalGet()"'+(probs.length?' disabled':'')+'>Get Salary</button></div>';
   return '<div class="atsal-foot-r">'
     +'<button class="btn-outline" id="atsal-get" onclick="atSalGet()" title="Clear the adjusted amounts and work the month out again"'+(probs.length?' disabled':'')+(atSalAdjusted(rec)?'':' hidden')+'>Recalculate</button>'
-    +'<button class="btn-primary" id="atsal-submit" onclick="atSalSubmit()"'+(probs.length?' disabled title="Fix the attendance figures first"':'')+'>Submit for Approval</button>'
+    +'<button class="btn-primary" id="atsal-submit" onclick="atSalSubmit()"'+(probs.length?' disabled title="Fix the attendance figures first"'
+      :atSalCanSubmit()?'':' disabled title="Only '+AT_SAL_SUBMIT_ROLES.join(' or ')+' can submit a salary"')+'>Submit for Approval</button>'
     +'</div>';
 }
 function atSalNextText(rec){
   return rec.status==='approved'
     ?'Approved'+(rec.approvedBy?' by '+rec.approvedBy:'')+(rec.approvedAt&&rec.approvedAt!=='On file'?' on '+rec.approvedAt:'')+'. Payslip published.'
-    :rec.status==='calculated'?'Figures ready. Review them, then Submit for Approval to publish the payslip.'
+    :rec.status==='pending'?'Submitted by '+rec.submittedBy+' on '+rec.submittedAt+'. '
+      +(atSalCanDecide(rec)?'Review the figures, then approve or reject.':'Waiting for '+atSalApprovers(rec).join(' or ')+' to approve.')
+    :rec.status==='rejected'?'Rejected by '+rec.rejectedBy+'. Correct it, then submit again.'
+    :rec.status==='calculated'?(atSalCanSubmit()?'Figures ready. Review them, then submit for approval.'
+      :'Figures ready. '+AT_SAL_SUBMIT_ROLES.join(' or ')+' submits them for approval.')
     :'Not worked out yet. Check attendance, then Get Salary.';
 }
 
@@ -721,9 +819,9 @@ function atSalTabHTML(emp){
 }
 
 /* ── The Salary Calculation page ───────────────────────────────────────── */
-const SC_STEPS=['Attendance','Calculated','Approved'];
+const SC_STEPS=['Attendance','Calculated','Submitted','Approved'];
 function scStepsHTML(rec){
-  const done=rec.status==='approved'?3:rec.status==='calculated'?2:0;
+  const done={approved:4,pending:3,calculated:2,rejected:2}[rec.status]||0;
   const tick='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
   return '<ol class="sc-steps">'+SC_STEPS.map(function(s,i){
     const st=i<done?'is-done':i===done?'is-current':'';
@@ -761,7 +859,10 @@ function buildSalaryCalcHTML(){
   }
   const c=atSalCalc(emp.empId,rec);
   const probs=atSalProblems(rec);
-  return '<div class="sc-page atsal">'+back+head(scStepsHTML(rec))
+  // The approver's reason in full, above the figures it is about.
+  const sentBack=rec.status==='rejected'
+    ?'<div class="sc-reject"><b>Rejected by '+rec.rejectedBy+' on '+rec.rejectedAt+'</b><span>'+sbEsc(rec.rejectNote)+'</span></div>':'';
+  return '<div class="sc-page atsal">'+back+head(scStepsHTML(rec))+sentBack
     +(scAttOpen&&!atSalLocked(rec)?atSalAttCardHTML(emp,pay,rec,c,probs):scAttSummaryHTML(pay,rec,c))
     +(rec.status==='draft'?scStructLineHTML(emp,pay,rec):atSalDetailsCardHTML(emp,pay,rec,c))
     +'<div class="sc-bar"><div class="sc-bar-l">'+(rec.status==='draft'?'':'<div class="sc-bar-net"><span>Net Pay</span><b id="atsal-bar-net">INR '+atMoney(c.net)+'</b></div>')
@@ -813,7 +914,7 @@ function atPayslipHTML(empId,mon,year){
     +'</div>';
 }
 
-/* ── Modals: approve, reopen, payslip preview ──────────────────────────── */
+/* ── Modals: submit, approve, reject, reopen, payslip preview ──────────────────────────── */
 function atSalModalPaint(){
   let host=document.getElementById('atsal-modal');
   if(!atSalModal){if(host)host.remove();return;}
@@ -832,20 +933,32 @@ function atSalModalPaint(){
       +'</div>';
   }else{
     const rec=atSalRec(m.empId,m.month),c=atSalCalc(m.empId,rec);
-    const approve=m.kind==='approve';
+    const when=m.month+' '+AT_YEAR;
+    const K={
+      submit:{title:'Submit for approval',btn:'Submit',call:'atSalConfirmSubmit()',
+        sub:'This locks '+emp.name+'’s '+when+' figures and sends them to '
+          +AT_SAL_APPROVE_ROLES.filter(function(r){return r!==currentRole;}).join(' or ')+' for approval.'},
+      approve:{title:'Approve salary',btn:'Approve &amp; Generate',call:'atSalApprove()',
+        sub:'This approves '+emp.name+'’s '+when+' salary and publishes the payslip to their Payslips tab.'},
+      reject:{title:'Reject salary',btn:'Reject',call:'atSalConfirmReject()',
+        sub:'This sends '+emp.name+'’s '+when+' salary back to '+rec.submittedBy+' to correct and submit again.'},
+      reopen:{title:'Reopen salary',btn:'Reopen',call:'atSalReopen()',
+        sub:'This withdraws the '+when+' payslip for '+emp.name+' and makes the figures editable again.'}
+    }[m.kind];
     inner='<div class="ct-modal" onclick="event.stopPropagation()">'
-      +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+(approve?'Approve salary':'Reopen salary')+'</span>'+x+'</div>'
-      +'<p class="ct-modal-sub">'+(approve
-        ?'This locks '+emp.name+'’s '+m.month+' '+AT_YEAR+' figures and publishes the payslip to their Payslips tab.'
-        :'This withdraws the '+m.month+' '+AT_YEAR+' payslip for '+emp.name+' and makes the figures editable again.')+'</p>'
+      +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+K.title+'</span>'+x+'</div>'
+      +'<p class="ct-modal-sub">'+K.sub+'</p>'
       +'<div class="ct-modal-grid">'
         +'<div class="ct-modal-field"><div class="ct-modal-flabel">Total Earnings</div><div class="ct-modal-fval">INR '+atMoney(c.totalEarn)+'</div></div>'
         +'<div class="ct-modal-field"><div class="ct-modal-flabel">Total Deductions</div><div class="ct-modal-fval">INR '+atMoney(c.totalDed)+'</div></div>'
         +'<div class="ct-modal-field"><div class="ct-modal-flabel">Attendance</div><div class="ct-modal-fval">'+c.att+' of '+c.wd+' days</div></div>'
         +'<div class="ct-modal-field"><div class="ct-modal-flabel">Net Salary</div><div class="ct-modal-fval">INR '+atMoney(c.net)+'</div></div>'
       +'</div>'
+      +(m.kind==='reject'?'<div><label class="ep-form-label" for="atsal-reject-note">Comment <span class="req">*</span></label>'
+        +'<textarea class="lp-logs-form-textarea" id="atsal-reject-note" maxlength="255" placeholder="What needs to be corrected?" oninput="document.getElementById(\'atsal-reject-err\').hidden=true"></textarea>'
+        +'<div class="tsb-err" id="atsal-reject-err" hidden>Add a comment saying what needs to be corrected.</div></div>':'')
       +'<div class="ct-modal-foot"><div class="ct-modal-btns"><button class="btn-outline" onclick="atSalCloseModal()">Cancel</button>'
-        +'<button class="btn-primary" onclick="'+(approve?'atSalApprove()':'atSalReopen()')+'">'+(approve?'Approve &amp; Generate':'Reopen')+'</button></div></div>'
+        +'<button class="btn-primary" onclick="'+K.call+'">'+K.btn+'</button></div></div>'
       +'</div>';
   }
   host.innerHTML='<div class="ct-modal-overlay" onclick="atSalCloseModal()">'+inner+'</div>';

@@ -1817,7 +1817,10 @@ const notifData=[
   {name:'Your Invoice is ready for review',cid:'675',time:'1 day ago',pending:true}
 ];
 function toggleNotif(e){if(e)e.stopPropagation();closeAllHdrDD();notifOpen=!notifOpen;renderNotif();}
-function notifMarkAllRead(){notifData.forEach(function(n){n.pending=false;});notifUpdateList();showToast('All notifications marked as read');}
+// An entry with roles is only for those "Logged in as" roles (salary approvals).
+// One without is for everyone, as before.
+function notifMine(n){return !n.roles||n.roles.indexOf(currentRole)>=0;}
+function notifMarkAllRead(){notifData.filter(notifMine).forEach(function(n){n.pending=false;});notifUpdateList();showToast('All notifications marked as read');}
 /* Refresh spins its icon once and fades the list back in. Restarting the
    class (remove, reflow, add) lets a second click replay the spin. */
 function notifRefresh(btn){
@@ -1835,7 +1838,7 @@ function notifToggleUnread(btn){
   notifUpdateList();
 }
 function notifListHTML(){
-  const list=notifShowUnread?notifData.filter(n=>n.pending):notifData;
+  const list=notifData.filter(n=>notifMine(n)&&(!notifShowUnread||n.pending));
   /* Each unread row carries its own "Mark as read" (a tick, under the time).
      Index into notifData, not into the filtered list, so the button still
      points at the right notification while "Only Show Unread" is on. */
@@ -1872,7 +1875,7 @@ function notifUpdateList(quiet){
 /* The bell carries the unread count and says whether its panel is open, so
    the panel always reads as belonging to the button under it. */
 function notifSyncBell(){
-  const n=notifData.filter(x=>x.pending).length;
+  const n=notifData.filter(x=>x.pending&&notifMine(x)).length;
   const b=document.getElementById('notif-badge');
   if(b)b.hidden=!n;
   const t=document.getElementById('notif-trigger');
@@ -1916,6 +1919,7 @@ function setAppRole(r){
   const lbl=document.getElementById('role-label');if(lbl)lbl.textContent=r;
   document.querySelectorAll('.role-dd-item').forEach(b=>b.classList.toggle('is-current',b.dataset.role===r));
   closeAllHdrDD();
+  notifSyncBell();
   renderADTPage();
   showToast('Logged in as '+r,'info',r==='Super Admin'?'Every lifecycle and contract step can be recorded.'
     :r==='Employee'?'You can cancel your own leave requests from their Logs.'

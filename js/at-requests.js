@@ -282,7 +282,9 @@ function atReqNotifDone(id){
 }
 // Open from the bell: All Timesheets, the employee's panel, Requests tab.
 function atReqOpenFromNotif(i){
-  const n=notifData[i];if(!n||n.go!=='at-requests')return;
+  const n=notifData[i];
+  if(n&&n.go==='salary'){atSalOpenFromNotif(i);return;}   // js/at-salary.js
+  if(!n||n.go!=='at-requests')return;
   n.pending=false;
   notifOpen=false;if(typeof renderNotif==='function')renderNotif();
   page='all-timesheet';

@@ -8101,7 +8101,7 @@ function buildAllTimesheetHTML(){
       +'<div class="lp-isb" id="at-isb-inner">'+(atSelectedId?sbRender(renderAtSidebar,'at'):'')+'</div></div>'
     +'</div>';
 
-  return filterBar+table;
+  return filterBar+atSalQueueHTML()+table;   // salaries waiting on this role: js/at-salary.js
 }
 
 // ── AGENT MODE GRADIENT ──
