@@ -577,17 +577,25 @@ function atSalAttCardHTML(emp,pay,rec,c,probs){
     +'<div class="atsal-errors"'+(probs.length?'':' hidden')+'>'+probs.map(function(p){return '<div>'+p+'</div>';}).join('')+'</div>'
     +'</section>';
 }
-/* Before Get Salary: the structure it will calculate from, in one line, with
-   Rollover offered here only when last month was approved. */
+// The same button wherever the salary page offers it.
+function scEditPayBtn(empId){return '<button class="btn-outline btn-sm" onclick="psOpenFromSalary(\''+empId+'\')">Edit Pay Structure</button>';}
+/* Before Get Salary: the structure it will calculate from, on the attendance
+   card's grid, with Rollover offered here only when last month was approved. */
 function scStructLineHTML(emp,pay,rec){
   const pv=atPayPreview(pay);
   const prev=atSalCanRollover(emp.empId,rec.month)?atSalPrevMonth(rec.month):null;
-  return '<div class="sc-struct">'
-    +'<span>Pay structure: <b>Basic INR '+atMoney0(pay.basic)+'</b> · <b>'+psLineCount(pay)+' payheads</b> · full-month gross <b>INR '+atMoney0(pv.totalEarn)+'</b></span>'
-    +'<span class="sc-struct-acts">'
-      +(prev?'<button class="lp-sb-section-link" onclick="atSalRollover()" title="Carry '+prev+'’s approved figures into '+rec.month+'">Rollover from '+prev+'</button>':'')
-      +'<button class="lp-sb-section-link" onclick="psOpenFromSalary(\''+emp.empId+'\')">Edit Pay Structure</button>'
-    +'</span></div>';
+  const set=function(k,v){return '<div class="sc-set"><span>'+k+'</span><b>'+v+'</b></div>';};
+  return '<section class="atsal-card sc-struct">'
+    +'<div class="atsal-card-hd"><span class="lp-sb-section-title">Pay Structure</span>'
+    +'<div class="sc-card-acts">'
+      +(prev?'<button class="btn-outline btn-sm" onclick="atSalRollover()" title="Carry '+prev+'’s approved figures into '+rec.month+'">Rollover from '+prev+'</button>':'')
+      +scEditPayBtn(emp.empId)
+    +'</div></div>'
+    +'<div class="sc-kvs">'
+      +set('Basic Salary','INR '+atMoney0(pay.basic))
+      +set('Payheads',psLineCount(pay))
+      +set('Full-Month Gross','INR '+atMoney0(pv.totalEarn))
+    +'</div></section>';
 }
 
 /* SALARY DETAILS. Earnings and deductions used to sit side by side, each a
@@ -615,7 +623,7 @@ function atSalSumHTML(c){
 }
 function atSalDetailsCardHTML(emp,pay,rec,c){
   const locked=atSalLocked(rec),dis=locked?' disabled':'';
-  const link=locked?'':'<button class="lp-sb-section-link" onclick="psOpenFromSalary(\''+emp.empId+'\')">Edit Pay Structure</button>';
+  const link=locked?'':scEditPayBtn(emp.empId);
   const ratio='<span class="atsal-ratio">'+atSalRatioText(c)+'</span>';
   const how=function(r,side){
     if(r.key==='ot')return c.otDays?atSalDays1(c.otDays)+' overtime day'+(c.otDays===1?'':'s')+' at the daily gross rate':'No overtime this month';
@@ -671,7 +679,9 @@ function atSalAdjusted(rec){
    Calculated → Submit for Approval, plus Recalculate only once an amount has
    been adjusted. Approved → View Payslip; Reopen is a quiet link by the note. */
 function atSalFootHTML(emp,rec,probs){
-  if(atSalLocked(rec))return '<div class="atsal-foot-r"><button class="btn-primary" onclick="atSalViewSlip()">View Payslip</button></div>';
+  if(atSalLocked(rec))return '<div class="atsal-foot-r">'
+    +'<button class="btn-outline" onclick="atSalAskReopen()" title="Withdraw the payslip and make this month editable again">Reopen</button>'
+    +'<button class="btn-primary" onclick="atSalViewSlip()">View Payslip</button></div>';
   if(rec.status==='draft')return '<div class="atsal-foot-r"><button class="btn-primary" id="atsal-get" onclick="atSalGet()"'+(probs.length?' disabled':'')+'>Get Salary</button></div>';
   return '<div class="atsal-foot-r">'
     +'<button class="btn-outline" id="atsal-get" onclick="atSalGet()" title="Clear the adjusted amounts and work the month out again"'+(probs.length?' disabled':'')+(atSalAdjusted(rec)?'':' hidden')+'>Recalculate</button>'
@@ -756,7 +766,6 @@ function buildSalaryCalcHTML(){
     +(rec.status==='draft'?scStructLineHTML(emp,pay,rec):atSalDetailsCardHTML(emp,pay,rec,c))
     +'<div class="sc-bar"><div class="sc-bar-l">'+(rec.status==='draft'?'':'<div class="sc-bar-net"><span>Net Pay</span><b id="atsal-bar-net">INR '+atMoney(c.net)+'</b></div>')
       +'<span class="sc-bar-note" title="'+attrSafe(atSalNextText(rec))+'">'+atSalNextText(rec)+'</span>'
-      +(atSalLocked(rec)?'<button class="lp-sb-section-link sc-bar-link" onclick="atSalAskReopen()" title="Withdraw the payslip and make this month editable again">Reopen</button>':'')
     +'</div><div class="atsal-foot">'+atSalFootHTML(emp,rec,probs)+'</div></div>'
     +'</div>';
 }
