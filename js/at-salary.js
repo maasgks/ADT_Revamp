@@ -157,13 +157,19 @@ function atSalOpenFromNotif(i){
   openSalaryCalc(n.empId,n.month,'all-timesheet');
 }
 
-/* Review, in the All Timesheet row's Action column: there only while that
-   month's salary is waiting on the role looking at it. */
-function atSalReviewBtn(empId){
-  if(!AT_PAY[empId])return '';
-  const rec=atSalRec(empId);
-  return atSalCanDecide(rec)?'<button class="btn-outline btn-sm at-act-review" title="'+rec.month+' salary is waiting for your approval"'
-    +' onclick="openSalaryCalc(\''+empId+'\',\''+rec.month+'\',\'all-timesheet\')">Review</button>':'';
+/* APPROVAL LIVES IN THE PAYSLIPS TAB of the All Timesheet panel. A submitted
+   month is the payslip that comes next, so it heads that list, whatever month
+   the page is on: Pending Approval where the file will be, and Review for a
+   role that can decide it. */
+function atSalPending(empId){
+  return AT_MONTHS.slice().reverse().map(function(m){return atSalState[empId+'|'+m];})
+    .filter(function(r){return r&&r.status==='pending';});
+}
+// The same dot Requests uses, on the row's details icon and the tab, for a role
+// that has something to decide there.
+function atSalDotHTML(empId,cls){
+  const n=atSalPending(empId).filter(atSalCanDecide).length,t=n+' payslip'+(n===1?'':'s')+' waiting for your approval';
+  return n?'<span class="'+cls+'" title="'+t+'" aria-label="'+t+'"></span>':'';
 }
 
 /* ── Attendance basis ──────────────────────────────────────────────────────
@@ -314,14 +320,14 @@ function tsGetSalary(){
   const mon=tsMonth.year===AT_YEAR?AT_MONTHS[tsMonth.month]:atMonth;
   openSalaryCalc(atViewedEmp.empId,mon,'timesheet');
 }
-const SC_BACK={'timesheet':'Back to Timesheet','all-timesheet':'Back to All Timesheet','employees':'Back to Employees'};
+const SC_BACK={'timesheet':'Back to Timesheet','all-timesheet':'Back to All Timesheet','payslips':'Back to Payslips','employees':'Back to Employees'};
 function scBack(){
   if(scFrom==='timesheet'&&atViewedEmp){page='at-timesheet-view';}
   else if(scFrom==='employees'){
     // Back to the person's record, on the Salary Details tab the trip started from.
     psReturn=null;if(!psGoTo(scEmpId))page='employees';
   }
-  else{atViewedEmp=null;tsSubTab='all';page='timesheet';if(scEmpId&&typeof atEmp==='function'&&atEmp(scEmpId)){atSelectedId=scEmpId;atTab='salary';}}
+  else{atViewedEmp=null;tsSubTab='all';page='timesheet';if(scEmpId&&typeof atEmp==='function'&&atEmp(scEmpId)){atSelectedId=scEmpId;atTab=scFrom==='payslips'?'payslips':'salary';}}
   renderADTPage();
 }
 function scMonth(step){

@@ -312,8 +312,6 @@
   background:var(--st-bad-bg);border:1px solid var(--st-bad-bd);font-size:13px;line-height:1.5;color:var(--navy);overflow-wrap:anywhere}
 .sc-reject b{font-size:12px;font-weight:600;color:var(--st-bad-fg)}
 #atsal-reject-err{margin:-8px 0 14px}
-/* All Timesheet: Review beside the row's icons. */
-.at-actions .at-act-review{flex-shrink:0}
 
 /* ATTENDANCE (2026-12-08): read first, edit on demand. Two rows of four
    figures on one grid, the month and then its leave, each a label over a

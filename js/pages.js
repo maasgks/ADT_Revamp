@@ -7899,7 +7899,7 @@ function navAtTab(tab){atTab=tab;isbTab('at',renderAtSidebar);}
 
 function renderAtSidebar(){
   const emp=atEmp(atSelectedId);if(!emp)return'';
-  const tabs=[{id:'timesheet',label:'Timesheet'},{id:'salary',label:'Salary'},{id:'payslips',label:'Payslips'},
+  const tabs=[{id:'timesheet',label:'Timesheet'},{id:'salary',label:'Salary'},{id:'payslips',label:'Payslips',dot:atSalDotHTML(emp.empId,'at-tab-dot')},
     // The dot says something is waiting before the tab is opened. js/at-requests.js
     {id:'requests',label:'Requests',dot:atReqDotHTML(emp.empId,'at-tab-dot')}];
   const tabBar='<div class="lp-isb-tabbar">'
@@ -7960,16 +7960,28 @@ function renderAtSidebar(){
     const dlIco='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
     const pdfIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
     const iInfo='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
-    const list=slips.length?slips.map(function(p,i){
+    // Submitted months first: the payslips still to be approved (js/at-salary.js).
+    const waiting=atSalPending(emp.empId);
+    const waitRows=waiting.map(function(r,i){
       return '<tr>'
         +'<td style="'+tdS+';color:var(--gray)">'+(i+1)+'</td>'
+        +'<td style="'+tdS+';font-weight:600">'+atSalSlipName(r.month)+'</td>'
+        +'<td style="'+tdS+'"><span class="lp-status-badge tone-'+atSalTone(r)+'" title="Submitted by '+r.submittedBy+' on '+r.submittedAt+'">'+atSalStatusLabel(r)+'</span></td>'
+        +'<td style="'+tdS+';white-space:nowrap">'+r.month+'-'+AT_YEAR+'</td>'
+        +'<td style="'+tdS+';text-align:center"><button class="btn-outline btn-sm" onclick="openSalaryCalc(\''+emp.empId+'\',\''+r.month+'\',\'payslips\')">'
+          +(atSalCanDecide(r)?'Review':'View')+'</button></td>'
+        +'</tr>';
+    }).join('');
+    const list=slips.length?slips.map(function(p,i){
+      return '<tr>'
+        +'<td style="'+tdS+';color:var(--gray)">'+(waiting.length+i+1)+'</td>'
         +'<td style="'+tdS+';font-weight:600">'+p.name+'</td>'
         +'<td style="'+tdS+'"><span class="at-sb-file">'+pdfIco+'PDF &middot; '+p.size+'</span></td>'
         +'<td style="'+tdS+';white-space:nowrap">'+p.month+'</td>'
         +'<td style="'+tdS+';text-align:center"><button class="at-sb-icon-btn" title="Download '+attrSafe(p.name)+'" '
           +'onclick="atSalViewSlip(\''+emp.empId+'\',\''+p.month.slice(0,3)+'\')">'+dlIco+'</button></td>'
         +'</tr>';
-    }).join(''):empty(5,'No payslips found');
+    }).join(''):waiting.length?'':empty(5,'No payslips found');
     // Said once, above the list, because a capped list that does not admit it
     // is indistinguishable from a complete one.
     const note='<div class="at-sb-note">'+iInfo+'<span>Showing last '+AT_PAYSLIP_LIMIT
@@ -7978,7 +7990,7 @@ function renderAtSidebar(){
       +'<thead><tr>'
       +'<th style="'+thS+'">Sr. No</th><th style="'+thS+'">Attachment Name</th><th style="'+thS+'">Attach File</th>'
       +'<th style="'+thS+'">Month-Year</th><th style="'+thS+';text-align:center">Action</th>'
-      +'</tr></thead><tbody>'+list+'</tbody></table></div>';
+      +'</tr></thead><tbody>'+waitRows+list+'</tbody></table></div>';
   }
   return tabBar+'<div class="lp-isb-body">'+head+body+'</div>';
 }
@@ -8071,8 +8083,7 @@ function buildAllTimesheetHTML(){
       +'<td class="at-td" onclick="event.stopPropagation()"><div class="at-actions">'
       +'<button class="at-act-btn" title="View Calendar" onclick="atViewCalendar(\''+emp.empId+'\',\''+emp.name+'\',\''+emp.initials+'\',\''+emp.role+'\')">'+calIco+'</button>'
       +'<button class="at-act-btn" title="Get Salary" onclick="openSalaryCalc(\''+emp.empId+'\',atMonth,\'all-timesheet\')">'+salIco+'</button>'
-      +'<button class="at-act-btn" title="View Details" onclick="openAtSidebar(\''+emp.empId+'\')">'+listIco+atReqDotHTML(emp.empId,'at-req-dot at-act-dot')+'</button>'
-      +atSalReviewBtn(emp.empId)   // a salary waiting on this role: js/at-salary.js
+      +'<button class="at-act-btn" title="View Details" onclick="openAtSidebar(\''+emp.empId+'\')">'+listIco+(atReqDotHTML(emp.empId,'at-req-dot at-act-dot')||atSalDotHTML(emp.empId,'at-req-dot at-act-dot'))+'</button>'
       +'</div></td>'
       +'</tr>';
   }),'<tr><td class="at-td" colspan="8" style="padding:24px;text-align:center;color:var(--gray)">No timesheets match this filter.</td></tr>');
