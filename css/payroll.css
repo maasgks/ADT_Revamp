@@ -209,12 +209,11 @@
 .atsal-l-none{text-align:center;color:#9ca3af!important;padding:14px!important}
 .atsal-ledger .atsal-amt{width:112px}
 .atsal-ledger .atsal-amt-ro{min-width:0;padding:0 11px 0 0}
-.atsal-l-foot{display:block;margin-top:10px}
-.atsal-l-foot b{color:var(--navy)}
 /* Narrow: Full Month drops out; the rule line under each name still says how. */
 @media (max-width:560px){
-  .atsal-ledger .atsal-l-colfull{width:0}
-  .atsal-ledger th:nth-child(2):not(:last-child),.atsal-ledger td.atsal-l-full{display:none}
+  /* Emptied, not display:none: a removed cell moves This Month into its column. */
+  .atsal-ledger .atsal-l-colfull{width:1px}
+  .atsal-ledger th:nth-child(2),.atsal-ledger td:nth-child(2){padding-left:0;padding-right:0;font-size:0;letter-spacing:0;overflow:hidden}
 }
 
 /* The draft card names the structure it will calculate from. */
@@ -260,8 +259,8 @@
      them. The separate status pill went; the steps already say it.
    · Attendance opens with four facts, two across, then the basis and the day
      fields. An approved month shows values as text, not disabled inputs.
-   · Ledger amounts are quiet fields: they read as numbers until hovered or
-     focused, so a calculated month is a statement, not a wall of inputs. */
+   · Ledger amounts that can be edited always look like fields. They were plain
+     numbers until hovered, and nobody could tell they were editable. */
 .sc-head{flex-direction:column;align-items:stretch;gap:0;padding:16px 20px 14px}
 .sc-head-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .sc-head .sc-steps{margin-top:14px;padding-top:14px;border-top:1px solid #f1f3f5}
@@ -273,12 +272,21 @@
 .sc-att .atsal-inputs{margin-top:12px}
 .sc-att .atsal-inputs .ep-form-group{display:flex;flex-direction:column;gap:6px}
 .sc-type-hint{display:block;margin-top:6px;text-align:right}
-/* Quiet amount fields. */
-.sc-page .atsal-amt{border-color:transparent;background:transparent;font-weight:600;transition:border-color .11s,background .11s}
-.sc-page .atsal-amt:hover{border-color:var(--border);background:#fff}
+/* Amount fields: boxed at rest, a shade darker than the row rules so the box
+   is not lost among them. The column is wide enough to hold the box, and every
+   figure in it (head, fixed rows, totals, net) ends where the boxed digits do:
+   14px cell + 1px border + 10px padding. A locked month has no boxes. */
+.sc-page .atsal-amt{width:120px;height:34px;border-color:#cbd5e1;background:#fff;font-weight:600;cursor:text;transition:border-color .11s,box-shadow .11s}
+.sc-page .atsal-amt:hover{border-color:#64748b}
+.sc-page .atsal-ledger .atsal-l-colcur{width:148px}
+.sc-page .atsal-ledger.is-editable th:last-child,
+.sc-page .atsal-ledger.is-editable .atsal-l-total td:last-child{padding-right:25px}
+.sc-page .atsal-ledger-wrap:has(.is-editable)+.atsal-net{padding-right:26px}
+.sc-page .atsal-l-hint{margin:-8px 0 14px;font-size:12px}
 .sc-page .atsal-amt:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(15,23,42,.08)}
 .sc-page .atsal-amt.is-edited{border-color:var(--st-wait-bd);background:var(--st-wait-bg)}
-.sc-page .atsal-ledger .atsal-amt-ro{padding:0 11px 0 0}
+.sc-page .atsal-ledger .atsal-amt-ro{padding:0}
+.sc-page .atsal-ledger.is-editable .atsal-amt-ro{padding-right:11px}
 /* No spinner arrows on money and day fields: they are typed, not nudged. */
 .sc-page input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .sc-page input[type=number]::-webkit-inner-spin-button,

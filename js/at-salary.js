@@ -733,7 +733,7 @@ function atSalDetailsCardHTML(emp,pay,rec,c){
       ?'<span class="atsal-amt-ro" id="atsal-v-'+r.key+'">'+atMoney0(v)+'</span>'
       :'<input class="atsal-amt'+(edited?' is-edited':'')+'" id="atsal-v-'+r.key+'" type="text" inputmode="decimal" value="'+atMoney0(v)+'" onblur="atSalAmtBlur(this)"'
         +' oninput="atSalAmt(\''+r.key+'\',this)"'+' aria-label="'+attrSafe(r.name)+' this month"'
-        +' title="'+(edited?'Adjusted for this month. Recalculate clears it.':'Click to adjust for this month only')+'">';
+        +' title="'+(edited?'Adjusted for this month. Recalculate clears it.':'Edit for this month only')+'">';
     return '<tr><td><div class="atsal-l-name">'+r.name+'</div><div class="atsal-l-how">'+how(r,side)+'</div></td>'
       +'<td class="atsal-num atsal-l-full">'+(side==='e'&&r.actual?atMoney0(r.actual):'<span class="atsal-l-dash">—</span>')+'</td>'
       +'<td class="atsal-num">'+cell+'</td></tr>';
@@ -748,7 +748,8 @@ function atSalDetailsCardHTML(emp,pay,rec,c){
     // No summary row here: paid days and LOP are on the attendance line above, gross and
     // deductions are the ledger totals, and net is in the bar below and the action bar.
     +(c.skipped.length?'<div class="atsal-skip">Skipped — inactive on Payheads: '+c.skipped.join(', ')+'</div>':'')
-    +'<div class="atsal-ledger-wrap"><table class="atsal-ledger">'
+    +(locked?'':'<p class="atsal-hint atsal-l-hint">Amounts in a box can be edited. Changes apply to this month only.</p>')
+    +'<div class="atsal-ledger-wrap"><table class="atsal-ledger'+(locked?'':' is-editable')+'">'
       +'<colgroup><col><col class="atsal-l-colfull"><col class="atsal-l-colcur"></colgroup>'
       +'<thead><tr><th>Component</th><th class="atsal-num">Full Month</th><th class="atsal-num">This Month</th></tr></thead>'
       +'<tbody>'+sec('Earnings',c.earnings.length,'+')+earnRows
@@ -758,7 +759,6 @@ function atSalDetailsCardHTML(emp,pay,rec,c){
       +'</tbody></table></div>'
     +'<div class="atsal-net"><div><span>Net Salary</span><small id="atsal-words">'+atSalWords(c.net)+'</small></div>'
       +'<b>INR <span id="atsal-t-net">'+atMoney(c.net)+'</span></b></div>'
-    +(locked?'':'<p class="atsal-hint atsal-l-foot">Click an amount under <b>This Month</b> to adjust it for this month only.</p>')
     +'</section>';
 }
 // Has HR typed over any amount this month? Only then is Recalculate useful:
