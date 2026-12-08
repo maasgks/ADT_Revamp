@@ -488,15 +488,16 @@ function atSalFact(label,val,id){
 function atSalDays1(n){n=Math.round((+n||0)*10)/10;return String(n);}
 function atSalRatioText(c){return 'Pro-rated '+atSalDays1(c.att)+' of '+c.wd+' days';}
 
-/* ATTENDANCE. Fifth pass: READ FIRST, EDIT ON DEMAND. The month's attendance
-   is a compact summary in every state — five figures on one line, with what
-   the timesheet and leave say on a quiet line under them:
-     Present · Unpaid · Overtime · Basis · Salary Type
-     From the timesheet: hours filed · leave this month · leave balance
+/* ATTENDANCE. READ FIRST, EDIT ON DEMAND. Every figure sits in one
+   four-column grid, so the two rows line up:
+     Present · Unpaid Days · Overtime · Hours Filed        the month
+     Paid Leave · Unpaid Leave · Work From Home · Balance  its leave
+   Basis and Salary Type are settings, not figures, so they are a quiet line in
+   the header. A zero is light, so what did happen stands out; unpaid days
+   cost pay, so above zero they are the one thing in colour.
    The form appears only when HR presses Edit, and holds only what can be
    changed (basis, salary type, the days); Done folds it back. An approved
-   month has no Edit — Reopen in the action bar is the way back in. Unpaid
-   days are the one figure that costs pay, so above zero they are marked. */
+   month has no Edit — Reopen in the action bar is the way back in. */
 let scAttOpen=false;   // the attendance editor, opened with Edit
 function scAttToggle(on){
   const rec=atSalRec(atSalCur());
@@ -508,22 +509,31 @@ function scAttSummaryHTML(pay,rec,c){
   const L=pay.leaves,left=Math.max(0,L.yearly-L.takenYear);
   const lop=c.wd-c.att,ot=+c.otDays||0;
   const basis=(AT_BASIS.find(function(b){return b[0]===rec.basis;})||[0,''])[1]+(rec.basis==='pct'?' ('+attrSafe(rec.pct)+'%)':'');
-  const kv=function(k,v,flag){return '<div class="sc-kv'+(flag?' is-flag':'')+'"><span>'+k+'</span><b>'+v+'</b></div>';};
-  const dot='<span class="sb-dot">•</span>';
+  const days=function(n){return +n===1?'day':'days';};
+  // o.cost: a figure that takes pay away, marked when it is above zero.
+  const kv=function(k,n,unit,o){
+    o=o||{};
+    return '<div class="sc-kv'+(+n?(o.cost?' is-flag':''):' is-zero')+'"'+(o.tip?' title="'+o.tip+'"':'')+'><span>'+k+'</span>'
+      +'<b>'+atSalDays1(n)+'<small> '+unit+'</small></b></div>';
+  };
+  const set=function(k,v){return '<span class="sc-set">'+k+' <b>'+v+'</b></span>';};
   return '<section class="atsal-card sc-att-sum">'
     +'<div class="atsal-card-hd"><span class="lp-sb-section-title">Attendance · '+rec.month+' '+AT_YEAR+'</span>'
-      +(atSalLocked(rec)?'':'<button class="btn-outline btn-sm" onclick="scAttToggle(true)">Edit</button>')+'</div>'
+      +'<div class="sc-sets">'+set('Basis',basis)+set('Salary Type',rec.type)
+      +(atSalLocked(rec)?'':'<button class="btn-outline btn-sm" onclick="scAttToggle(true)">Edit</button>')+'</div></div>'
     +'<div class="sc-kvs">'
-      +kv('Present',atSalDays1(c.att)+'<small> of '+c.wd+' days</small>')
-      +kv('Unpaid',atSalDays1(lop)+'<small> day'+(lop===1?'':'s')+'</small>',lop>0)
-      +kv('Overtime',atSalDays1(ot)+'<small> day'+(ot===1?'':'s')+'</small>')
-      +kv('Basis',basis)
-      +kv('Salary Type',rec.type)
+      +kv('Present',c.att,'of '+c.wd+' days')
+      +kv('Unpaid Days',lop,days(lop),{cost:1})
+      +kv('Overtime',ot,days(ot))
+      +kv('Hours Filed',pay.filledHours,'of '+atSalDays1(c.wd*AT_HOURS_PER_DAY)+' h',{tip:'Hours filed on the timesheet'})
     +'</div>'
-    +'<div class="sc-src"><span>From the timesheet</span>'
-      +'<b>'+pay.filledHours+' h</b>&nbsp;filed of '+atSalDays1(c.wd*AT_HOURS_PER_DAY)+' h'
-      +dot+'Leave&nbsp;<b>'+L.thisMonth+' day'+(L.thisMonth===1?'':'s')+'</b>&nbsp;(paid '+L.paid+', '+(L.unpaid>0?'<em>unpaid '+L.unpaid+'</em>':'unpaid 0')+', WFH '+L.wfh+')'
-      +dot+'Balance&nbsp;<b>'+left+' of '+L.yearly+'</b></div>'
+    +'<div class="sc-kvs-hd">Leave · '+L.thisMonth+' '+days(L.thisMonth)+' this month</div>'
+    +'<div class="sc-kvs">'
+      +kv('Paid Leave',L.paid,days(L.paid))
+      +kv('Unpaid Leave',L.unpaid,days(L.unpaid),{cost:1})
+      +kv('Work From Home',L.wfh,days(L.wfh))
+      +kv('Leave Balance',left,'of '+L.yearly+' days',{tip:'Left of the yearly allowance'})
+    +'</div>'
     +'</section>';
 }
 /* The editor: only what HR can change. Attendance (Days) shows only when the
