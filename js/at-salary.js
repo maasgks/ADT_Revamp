@@ -742,28 +742,32 @@ function atSalDetailsCardHTML(emp,pay,rec,c){
       :'<input class="atsal-amt'+(edited?' is-edited':'')+'" id="atsal-v-'+r.key+'" type="text" inputmode="decimal" value="'+atMoney0(v)+'" onblur="atSalAmtBlur(this)"'
         +' oninput="atSalAmt(\''+r.key+'\',this)"'+' aria-label="'+attrSafe(r.name)+' this month"'
         +' title="'+(edited?'Adjusted for this month. Recalculate clears it.':'Edit for this month only')+'">';
-    return '<tr><td><div class="atsal-l-name">'+r.name+'</div><div class="atsal-l-how">'+how(r,side)+'</div></td>'
+    // The how sits in its own column on wide screens (the gap between name and
+    // figures was empty) and under the name on narrow ones; CSS shows one.
+    const h=how(r,side);
+    return '<tr><td><div class="atsal-l-name">'+r.name+'</div><div class="atsal-l-how atsal-l-how--under">'+h+'</div></td>'
+      +'<td class="atsal-l-calc"><div class="atsal-l-how">'+h+'</div></td>'
       +'<td class="atsal-num atsal-l-full">'+(side==='e'&&r.actual?atMoney0(r.actual):'<span class="atsal-l-dash">—</span>')+'</td>'
       +'<td class="atsal-num">'+cell+'</td></tr>';
   };
   const sec=function(title,n,sign){
-    return '<tr class="atsal-l-sec"><td colspan="3"><span class="atsal-l-sign">'+sign+'</span>'+title+' <span class="atsal-l-count">'+n+'</span></td></tr>';
+    return '<tr class="atsal-l-sec"><td colspan="4"><span class="atsal-l-sign" aria-hidden="true">'+sign+'</span>'+title+' <span class="atsal-l-count">'+n+'</span></td></tr>';
   };
   const earnRows=c.earnings.map(function(e){return row(e,'e');}).join('');
   const dedRows=c.deductions.length?c.deductions.map(function(d){return row(d,'d');}).join('')
-    :'<tr><td colspan="3" class="atsal-l-none">No deductions in this structure</td></tr>';
+    :'<tr><td colspan="4" class="atsal-l-none">No deductions in this structure</td></tr>';
   return '<section class="atsal-card" id="atsal-details"><div class="atsal-card-hd"><span class="lp-sb-section-title">Salary Details</span>'+link+'</div>'
     // No summary row here: paid days and LOP are on the attendance line above, gross and
     // deductions are the ledger totals, and net is in the bar below and the action bar.
     +(c.skipped.length?'<div class="atsal-skip">Skipped — inactive on Payheads: '+c.skipped.join(', ')+'</div>':'')
     +(locked?'':'<p class="atsal-hint atsal-l-hint">Amounts in a box can be edited. Changes apply to this month only.</p>')
     +'<div class="atsal-ledger-wrap"><table class="atsal-ledger'+(locked?'':' is-editable')+'">'
-      +'<colgroup><col><col class="atsal-l-colfull"><col class="atsal-l-colcur"></colgroup>'
-      +'<thead><tr><th>Component</th><th class="atsal-num">Full Month</th><th class="atsal-num">This Month</th></tr></thead>'
+      +'<colgroup><col class="atsal-l-colname"><col class="atsal-l-colcalc"><col class="atsal-l-colfull"><col class="atsal-l-colcur"></colgroup>'
+      +'<thead><tr><th>Component</th><th class="atsal-l-calc">Calculation</th><th class="atsal-num">Full Month</th><th class="atsal-num">This Month</th></tr></thead>'
       +'<tbody>'+sec('Earnings',c.earnings.length,'+')+earnRows
-        +'<tr class="atsal-l-total"><td>Total Earnings</td><td class="atsal-num">'+atMoney(c.grossActual)+'</td><td class="atsal-num" id="atsal-t-earn">'+atMoney(c.totalEarn)+'</td></tr>'
+        +'<tr class="atsal-l-total"><td>Total Earnings</td><td class="atsal-l-calc"></td><td class="atsal-num">'+atMoney(c.grossActual)+'</td><td class="atsal-num" id="atsal-t-earn">'+atMoney(c.totalEarn)+'</td></tr>'
         +sec('Deductions',c.deductions.length,'−')+dedRows
-        +'<tr class="atsal-l-total"><td>Total Deductions</td><td></td><td class="atsal-num" id="atsal-t-ded">'+atMoney(c.totalDed)+'</td></tr>'
+        +'<tr class="atsal-l-total"><td>Total Deductions</td><td class="atsal-l-calc"></td><td></td><td class="atsal-num" id="atsal-t-ded">'+atMoney(c.totalDed)+'</td></tr>'
       +'</tbody></table></div>'
     +'<div class="atsal-net"><div><span>Net Salary</span><small id="atsal-words">'+atSalWords(c.net)+'</small></div>'
       +'<b>INR <span id="atsal-t-net">'+atMoney(c.net)+'</span></b></div>'
