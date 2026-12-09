@@ -1228,7 +1228,9 @@ tr.lp-row-selected>td:first-child,
 .rl-modal .rl-scope{margin:0 0 16px}
 
 /* Apply Application: not enough leave in the type picked (js/apply-application.js). */
-.aa-short{max-width:480px}
+.aa-short{max-width:520px}
+.aa-short .ct-modal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:480px){.aa-short .ct-modal-grid{grid-template-columns:1fr 1fr}}
 .aa-short .ct-modal-fval.aa-short-bad{color:var(--st-bad-fg)}
-.aa-short-note{margin:-6px 0 20px;font-size:12.5px;line-height:1.5;color:var(--gray)}
+.aa-short-note{display:flex;flex-direction:column;gap:3px;margin:-4px 0 22px;padding:12px 14px;border-radius:10px;background:var(--st-wait-bg,#fef9c3);border:1px solid var(--st-wait-bd,#fde68a);font-size:12.5px;line-height:1.5;color:#475569}
 .aa-short-note b{color:var(--navy);font-weight:600}
