@@ -423,7 +423,7 @@ function evFieldsHTML(){
         +axCS('ev-e-sub',ecSubOptions(d.cat,d.sub),d.sub,'Select Sub Category')
         +axInlineAdd('ev','sub',evAddOpen,'Sub Category Name','evSaveAdd','evCancelAdd'),'Pick a Category first.')
       +(anm?'<div class="ep-form-group ep-form-full"><div class="ev-anm-note">'+ANM_ICO.megaphone
-        +'<span>Posted to the Announcements panel on the employee dashboard, for the audience and dates below. The sub category is what it is filed under.</span></div></div>':''));
+        +'<span>Posted to the Announcements panel on My Dashboard, for the audience and dates below. The sub category is what it is filed under.</span></div></div>':''));
   if(anm)return catSec+anmEvFieldsHTML(d.anm,sec);
   return catSec+sec('Event Details',
       '<div class="ep-form-group ep-form-full"><label class="ep-form-label" for="ev-e-name">Event Name <span class="req">*</span></label>'
@@ -508,7 +508,7 @@ function buildAddEvModalHTML(){
     +'<div class="ct-modal ct-modal--form ax-modal" onclick="event.stopPropagation()">'
     +'<div class="ct-modal-hdr"><span class="ct-modal-title">Add Event</span>'
       +'<button class="ct-modal-close" onclick="cancelAddEv()">'+AX_ICO.x+'</button></div>'
-    +'<p class="ct-modal-sub">When a record reaches a state, send an email to an audience - or, under Announcement, post a notice to the employee dashboard. Fields marked <span class="req">*</span> are required.</p>'
+    +'<p class="ct-modal-sub">When a record reaches a state, send an email to an audience - or, under Announcement, post a notice to My Dashboard. Fields marked <span class="req">*</span> are required.</p>'
     +'<div class="ep-form-card ev-form-card" id="ev-m-grid">'+evFieldsHTML()+'</div>'
     +'<div class="ct-modal-foot" id="ev-m-foot"><div class="ct-modal-btns">'
       +'<button class="ep-cancel-btn" onclick="cancelAddEv()">Cancel</button>'
