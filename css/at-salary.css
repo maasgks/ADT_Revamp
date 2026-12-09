@@ -143,7 +143,7 @@
 .sg-doc{position:relative;margin:24px 0 24px 24px;padding:16px 14px;background:#fff;border:1px solid var(--border);border-radius:10px;
   box-shadow:0 1px 0 rgba(15,23,42,.04),0 10px 24px -12px rgba(15,23,42,.25);display:flex;flex-direction:column;gap:14px;overflow:hidden;min-height:228px}
 .sg-doc::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--navy)}
-.sg-doc>div{display:flex;flex-direction:column;gap:7px}
+.sg-doc>div:not(.sg-doc-scan):not(.sg-doc-stamp){display:flex;flex-direction:column;gap:7px}
 .sg-doc-head{padding-bottom:12px;border-bottom:1px dashed var(--border)}
 .sg-doc-cols{flex-direction:row!important;gap:10px!important}
 .sg-doc-cols>div{flex:1;display:flex;flex-direction:column;gap:7px}
@@ -162,7 +162,7 @@
 .sg-doc-stamp{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
   background:var(--st-ok-fg);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(22,163,74,.15);
   opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .35s cubic-bezier(.34,1.56,.64,1)}
-.sg-doc-stamp svg{width:26px;height:26px}
+.sg-doc-stamp svg{width:26px;height:26px;display:block;margin-top:1px}
 .sg.is-done .sg-doc-scan{animation:none;opacity:0;transition:opacity .2s}
 .sg.is-done .sg-doc-stamp{opacity:1;transform:scale(1)}
 .sg-body{padding:26px 26px 24px 24px;display:flex;flex-direction:column;min-width:0}
