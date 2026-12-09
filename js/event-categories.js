@@ -34,7 +34,7 @@ function ecSeed(id,name,desc,status,by,at,catId){
   return {id:id,key:id,name:name,desc:desc||'',status:status,createdBy:by,createdAt:at,catId:catId||null};
 }
 const eventCategoriesData=[
-  Object.assign(ecSeed(6,'Announcement','Notices posted to the employee dashboard for an audience and a window of dates.','Active','Priya Sharma','1 Oct 2026 | 09:00:00 AM'),{anm:true}),
+  Object.assign(ecSeed(6,'Announcement','Notices posted to My Dashboard for an audience and a window of dates.','Active','Priya Sharma','1 Oct 2026 | 09:00:00 AM'),{anm:true}),
   ecSeed(5,'Promotional','Offers and announcements sent to a chosen audience.','Inactive','Meera Iyer','3 Mar 2026 | 09:15:00 AM'),
   ecSeed(4,'Payroll Flow','Timesheets, payslips and pay runs.','Active','Meera Iyer','8 Jan 2026 | 11:00:00 AM'),
   ecSeed(3,'Compliance Flow','Reminders and checks that keep an entity compliant.','Active','Syed Ayaz','18 Aug 2023 | 03:11:00 PM'),
