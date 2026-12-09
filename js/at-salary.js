@@ -580,13 +580,16 @@ function atSalFact(label,val,id){
 function atSalDays1(n){n=Math.round((+n||0)*10)/10;return String(n);}
 function atSalRatioText(c){return 'Pro-rated '+atSalDays1(c.att)+' of '+c.wd+' days';}
 
-/* ATTENDANCE. READ FIRST, EDIT ON DEMAND. Every figure sits in one
-   four-column grid, so the two rows line up:
-     Present · Unpaid Days · Overtime · Hours Filed        the month
-     Paid Leave · Unpaid Leave · Work From Home · Balance  its leave
-   Attendance Basis and Salary Type are settings, not figures, so they sit in
-   the header, over the grid's last two columns. A zero is light, so what did happen stands out; unpaid days
-   cost pay, so above zero they are the one thing in colour.
+/* ATTENDANCE (2026-12-09). READ FIRST, EDIT ON DEMAND. A payslip-style
+   ledger: two lists that each add up to the line under their rule.
+     Pay days        Working days, Worked, WFH, Paid leave, Unpaid (LOP)
+                     ─ Payable days   (= attendance, what pay is pro-rated on)
+     Time & leave    Overtime, Hours filed, Leave this month / this year
+                     ─ Leave balance
+   Worked is what is left of payable days after WFH and paid leave, so the
+   pay-days list always adds up. Attendance Basis and Salary Type are
+   settings, not figures: small pills in the header beside Edit. A zero is
+   light; unpaid days cost pay, so above zero they are the one thing in colour.
    The form appears only when HR presses Edit, and holds only what can be
    changed (basis, salary type, the days); Done folds it back. An approved
    month has no Edit — Reopen in the action bar is the way back in. */
@@ -602,30 +605,35 @@ function scAttSummaryHTML(pay,rec,c){
   const lop=c.wd-c.att,ot=+c.otDays||0;
   const basis=(AT_BASIS.find(function(b){return b[0]===rec.basis;})||[0,''])[1]+(rec.basis==='pct'?' ('+attrSafe(rec.pct)+'%)':'');
   const days=function(n){return +n===1?'day':'days';};
-  // o.cost: a figure that takes pay away, marked when it is above zero.
-  const kv=function(k,n,unit,o){
+  const wfh=Math.min(+L.wfh||0,c.att),paidLv=Math.min(+L.paid||0,c.att-wfh);
+  const worked=Math.max(0,c.att-wfh-paidLv);
+  // One ledger line. o.cost: takes pay away, in colour above zero; o.total: the line under the rule.
+  const row=function(k,v,n,o){
     o=o||{};
-    return '<div class="sc-kv'+(+n?(o.cost?' is-flag':''):' is-zero')+'"'+(o.tip?' title="'+o.tip+'"':'')+'><span>'+k+'</span>'
-      +'<b>'+atSalDays1(n)+'<small> '+unit+'</small></b></div>';
+    const cls=o.total?' is-total':(+n?(o.cost?' is-flag':''):' is-zero');
+    return '<div class="sc-led-row'+cls+'"'+(o.tip?' title="'+o.tip+'"':'')+'><span>'+k+'</span><b>'+v+'</b></div>';
   };
-  const set=function(k,v){return '<div class="sc-set"><span>'+k+'</span><b>'+v+'</b></div>';};
+  const pill=function(k,v){return '<span class="sc-att-pill">'+k+': <b>'+v+'</b></span>';};
   return '<section class="atsal-card sc-att-sum">'
     +'<div class="sc-att-hd"><span class="lp-sb-section-title">Attendance · '+rec.month+' '+AT_YEAR+'</span>'
-      +set('Attendance Basis',basis)
-      +'<div class="sc-set-last">'+set('Salary Type',rec.type)
-      +(atSalLocked(rec)?'':'<button class="btn-outline btn-sm" onclick="scAttToggle(true)">Edit</button>')+'</div></div>'
-    +'<div class="sc-kvs">'
-      +kv('Present',c.att,'of '+c.wd+' days')
-      +kv('Unpaid Days',lop,days(lop),{cost:1})
-      +kv('Overtime',ot,days(ot))
-      +kv('Hours Filed',pay.filledHours,'of '+atSalDays1(c.wd*AT_HOURS_PER_DAY)+' h',{tip:'Hours filed on the timesheet'})
-    +'</div>'
-    +'<div class="sc-kvs-hd">Leave · '+L.thisMonth+' '+days(L.thisMonth)+' this month</div>'
-    +'<div class="sc-kvs">'
-      +kv('Paid Leave',L.paid,days(L.paid))
-      +kv('Unpaid Leave',L.unpaid,days(L.unpaid),{cost:1})
-      +kv('Work From Home',L.wfh,days(L.wfh))
-      +kv('Leave Balance',left,'of '+L.yearly+' days',{tip:'Left of the yearly allowance'})
+      +pill('Basis',basis)+pill('Type',rec.type)
+      +(atSalLocked(rec)?'':'<button class="btn-outline btn-sm" onclick="scAttToggle(true)">Edit</button>')+'</div>'
+    +'<div class="sc-led">'
+      +'<div class="sc-led-col"><div class="sc-led-hd">Pay Days</div><div class="sc-led-rows">'
+        +row('Working days',c.wd,c.wd)
+        +row('Worked',atSalDays1(worked),worked)
+        +row('Work from home',atSalDays1(wfh),wfh)
+        +row('Paid leave',atSalDays1(paidLv),paidLv)
+        +row('Unpaid days (LOP)',(lop?'− ':'')+atSalDays1(lop),lop,{cost:1,tip:'Working days not paid this month'})
+        +'</div>'+row('Payable days',atSalDays1(c.att)+' <small>of '+c.wd+'</small>',c.att,{total:1,tip:'The days this month’s pay is pro-rated on'})
+      +'</div>'
+      +'<div class="sc-led-col"><div class="sc-led-hd">Time &amp; Leave</div><div class="sc-led-rows">'
+        +row('Overtime',atSalDays1(ot)+' '+days(ot),ot)
+        +row('Hours filed',pay.filledHours+' of '+atSalDays1(c.wd*AT_HOURS_PER_DAY)+' h',pay.filledHours,{tip:'Hours filed on the timesheet'})
+        +row('Leave taken this month',L.thisMonth+' '+days(L.thisMonth),L.thisMonth)
+        +row('Leave taken this year',L.takenYear+' '+days(L.takenYear),L.takenYear)
+        +'</div>'+row('Leave balance',left+' <small>of '+L.yearly+' days</small>',left,{total:1,tip:'Left of the yearly allowance'})
+      +'</div>'
     +'</div>'
     +'</section>';
 }
