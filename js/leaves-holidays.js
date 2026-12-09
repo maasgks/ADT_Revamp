@@ -162,9 +162,12 @@ function lhTypeBal(who,type,typed,from){
   return {cls:'al-type-bal is-on is-cards',
     html:'<div class="listing-stats al-bal-stat">'+LH_BAL_TYPES.map(function(t){
       const r=rows.find(function(x){return t.match.indexOf(x.type)>=0;});
-      const left=r?r.yAvailable+r.cfBalance:null;
+      // Your own balance goes through aaLeft (apply-application.js): it knows a
+      // date in the next leave period starts afresh, and the No leaves left demo.
+      const own=who===LB_ME&&typeof aaLeft==='function'?aaLeft(t.label,from):null;
+      const left=own&&own.left!=null?own.left:r?r.yAvailable+r.cfBalance:null;
       // The year's entitlement, carried-forward days included - what "left" is out of.
-      const total=r?r.yearly+r.cfOpen:null;
+      const total=own&&own.total!=null?own.total:r?r.yearly+r.cfOpen:null;
       const tone=left==null?'':left<=0?' is-out':left<=2?' is-low':' is-ok';
       return '<div class="listing-stat'+tone+'" title="'+(r?lbFmt(left)+' of '+lbFmt(total)+' days left'
           :'Not in '+(typed?sbEsc(who)+'&rsquo;s':'your')+' leave policy')+'">'

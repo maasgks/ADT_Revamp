@@ -220,8 +220,98 @@ function aaSubmit(){
     showToast('Complete the required fields','error',bad.length+' field'+(bad.length===1?' needs':'s need')+' attention.');
     return;
   }
+  if(isLeave&&aaShortCheck())return;
   const what=isLeave?f.leaveType:f.type;
   const when=one?aaFmtDay(f.from)+(isLeave&&f.hours!=='Full Day'?' ('+f.hours+')':''):aaFmtDay(f.from)+' – '+aaFmtDay(f.to);
   closeApplyApplication();
   showToast('Application submitted','success',what+' · '+when+' · sent to '+f.mailTo[0]+(f.mailTo.length>1?' +'+(f.mailTo.length-1):''));
+}
+
+/* ── Not enough leave ────────────────────────────────────────────────────
+   Submit checks the balance OF THE LEAVE TYPE PICKED, not leave in general:
+   no Sick Leave left still lets Casual Leave through. Three cases:
+     · none left in that type                 → "No Sick Leave left"
+     · some left, fewer than asked (1 vs 2)   → "Not enough Casual Leave"
+     · a date in the NEXT leave period        → no popup: the period renews
+       on its own on 1 Jan, so the full entitlement is there again.
+   The popup says which, the numbers, and when the balance renews.
+
+   Demo switch "No leaves left" (profile menu, js/dash-preview.js) sets the
+   current period's balances to AA_NOLEAVE_LEFT so all of this can be shown:
+   Sick and Paid at 0, Casual at 1 (apply for 2 days to see the shortfall). */
+let aaNoLeave=false;
+const AA_NOLEAVE_LEFT={'Casual Leave':1,'Sick Leave':0,'Paid Leave':0};
+let aaShort=null;   // the open popup: {type,left,need}
+
+function aaRow(label,from){
+  const t=(typeof LH_BAL_TYPES!=='undefined'?LH_BAL_TYPES:[]).find(function(x){return x.label===label;});
+  if(!t||typeof lbRows!=='function')return null;
+  return lbRows(LB_ME,lhBalMonth(from)).find(function(x){return t.match.indexOf(x.type)>=0;})||null;
+}
+function aaNewPeriod(from){return !!from&&+from.slice(0,4)>LB_YEAR;}
+/* Your balance in one type on the date asked for: {left,total}, nulls when
+   the usual figures stand (lhTypeBal falls back to them). */
+function aaLeft(label,from){
+  const r=aaRow(label,from);
+  if(!r)return {left:null,total:null};
+  if(aaNewPeriod(from))return {left:r.yearly,total:r.yearly};   // renewed: nothing used yet
+  if(aaNoLeave&&AA_NOLEAVE_LEFT[label]!=null)
+    return {left:Math.min(AA_NOLEAVE_LEFT[label],r.yAvailable+r.cfBalance),total:r.yearly+r.cfOpen};
+  return {left:null,total:null};
+}
+function aaLeftDays(label,from){
+  const own=aaLeft(label,from);if(own.left!=null)return own.left;
+  const r=aaRow(label,from);return r?r.yAvailable+r.cfBalance:null;
+}
+// Days the request takes off the balance.
+function aaNeedDays(){
+  const f=aaForm;
+  if(f.days==='one')return aaClosedDay(f.from)?0:(AA_HOURS_DAYS[f.hours]||1);
+  return aaWorkingDays(f.from,f.to);
+}
+// True when the popup opened (and Submit stops).
+function aaShortCheck(){
+  const f=aaForm,need=aaNeedDays();
+  // A type your policy does not have (the tile reads "—") has nothing to take from.
+  const missing=!aaRow(f.leaveType,f.from),left=missing?0:aaLeftDays(f.leaveType,f.from);
+  if(left==null||need<=0||need<=left)return false;
+  aaShort={type:f.leaveType,left:left,need:need,missing:missing};
+  aaShortPaint();
+  return true;
+}
+function aaShortPaint(){
+  let host=document.getElementById('aa-short-modal');
+  if(!aaShort){if(host)host.remove();return;}
+  if(!host){host=document.createElement('div');host.id='aa-short-modal';document.body.appendChild(host);}
+  const s=aaShort,none=s.left<=0,d=function(n){return lbFmt(n)+' day'+(n===1?'':'s');};
+  const x='<button class="ct-modal-close" onclick="aaShortClose()" title="Close"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
+  const field=function(k,v,cls){return '<div class="ct-modal-field"><div class="ct-modal-flabel">'+k+'</div><div class="ct-modal-fval'+(cls?' '+cls:'')+'">'+v+'</div></div>';};
+  host.innerHTML='<div class="ct-modal-overlay" onclick="aaShortClose()">'
+    +'<div class="ct-modal aa-short" role="dialog" aria-modal="true" aria-labelledby="aa-short-t" onclick="event.stopPropagation()">'
+      +'<div class="ct-modal-hdr"><span class="ct-modal-title" id="aa-short-t">'+(s.missing?'No '+s.type+' in your policy':none?'No '+s.type+' left':'Not enough '+s.type)+'</span>'+x+'</div>'
+      +'<p class="ct-modal-sub">'+(s.missing
+        ?s.type+' isn&rsquo;t part of your leave policy, so there is no balance to take this request from.'
+        :none
+        ?'You have used all your '+s.type+' for this leave period, so this request can&rsquo;t be submitted as '+s.type+'.'
+        :'You have '+d(s.left)+' of '+s.type+' left, but this request is for '+d(s.need)+'.')+'</p>'
+      +'<div class="ct-modal-grid">'
+        +field('Leave Type',s.type)
+        +field('Leave Period','1 Jan &ndash; 31 Dec '+LB_YEAR)
+        +field('Days Left',s.missing?'Not in policy':d(s.left),'aa-short-bad')
+        +field('Days Requested',d(s.need))
+      +'</div>'
+      +'<p class="aa-short-note">'+(s.missing?'Pick a leave type from your policy, or ask HR about '+s.type+'.':'Your leave balance renews automatically on <b>1 Jan '+(LB_YEAR+1)+'</b>, when the next leave period starts.'
+        +(none?' Until then, pick another leave type or other dates.':' Shorten the request to '+d(s.left)+', or pick another leave type.'))+'</p>'
+      +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
+        +'<button class="btn-outline" onclick="aaShortClose();closeApplyApplication()">Cancel Application</button>'
+        +'<button class="btn-primary" onclick="aaShortChange()">Change Request</button>'
+      +'</div></div>'
+    +'</div></div>';
+}
+function aaShortClose(){aaShort=null;aaShortPaint();}
+// Back to the form, at the field most likely to change.
+function aaShortChange(){
+  const none=aaShort&&aaShort.left<=0;aaShortClose();
+  const g=document.getElementById(none?'aaf-leaveType':(aaForm.days==='one'?'aaf-hours':'aaf-to'));
+  if(g)g.scrollIntoView({behavior:'smooth',block:'center'});
 }
