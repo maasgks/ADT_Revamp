@@ -220,7 +220,8 @@ function aaSubmit(){
     showToast('Complete the required fields','error',bad.length+' field'+(bad.length===1?' needs':'s need')+' attention.');
     return;
   }
-  if(isLeave&&aaShortCheck())return;
+  if(isLeave&&!aaShortOk&&aaShortCheck())return;
+  aaShortOk=false;
   const what=isLeave?f.leaveType:f.type;
   const when=one?aaFmtDay(f.from)+(isLeave&&f.hours!=='Full Day'?' ('+f.hours+')':''):aaFmtDay(f.from)+' – '+aaFmtDay(f.to);
   closeApplyApplication();
@@ -234,7 +235,8 @@ function aaSubmit(){
      · some left, fewer than asked (1 vs 2)   → "Not enough Casual Leave"
      · a date in the NEXT leave period        → no popup: the period renews
        on its own on 1 Jan, so the full entitlement is there again.
-   The popup says which, the numbers, and when the balance renews.
+   The popup ("Leave Balance Exceeded") warns but does not block: Continue
+   submits the request anyway, to be handled by the leave policy and approver.
 
    Demo switch "No leaves left" (profile menu, js/dash-preview.js) sets the
    current period's balances to AA_NOLEAVE_LEFT so all of this can be shown:
@@ -242,6 +244,7 @@ function aaSubmit(){
 let aaNoLeave=false;
 const AA_NOLEAVE_LEFT={'Casual Leave':1,'Sick Leave':0,'Paid Leave':0};
 let aaShort=null;   // the open popup: {type,left,need}
+let aaShortOk=false;   // Continue pressed: submit without asking again
 
 function aaRow(label,from){
   const t=(typeof LH_BAL_TYPES!=='undefined'?LH_BAL_TYPES:[]).find(function(x){return x.label===label;});
@@ -283,32 +286,28 @@ function aaShortPaint(){
   let host=document.getElementById('aa-short-modal');
   if(!aaShort){if(host)host.remove();return;}
   if(!host){host=document.createElement('div');host.id='aa-short-modal';document.body.appendChild(host);}
-  const s=aaShort,none=s.left<=0,d=function(n){return lbFmt(n)+' day'+(n===1?'':'s');};
+  const s=aaShort,d=function(n){return lbFmt(n)+' day'+(n===1?'':'s');};
   const x='<button class="ct-modal-close" onclick="aaShortClose()" title="Close"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
   const field=function(k,v,cls){return '<div class="ct-modal-field"><div class="ct-modal-flabel">'+k+'</div><div class="ct-modal-fval'+(cls?' '+cls:'')+'">'+v+'</div></div>';};
   host.innerHTML='<div class="ct-modal-overlay" onclick="aaShortClose()">'
     +'<div class="ct-modal aa-short" role="dialog" aria-modal="true" aria-labelledby="aa-short-t" onclick="event.stopPropagation()">'
-      +'<div class="ct-modal-hdr"><span class="ct-modal-title" id="aa-short-t">'+(s.missing?'No '+s.type+' in your policy':none?'No '+s.type+' left':'Not enough '+s.type)+'</span>'+x+'</div>'
-      +'<p class="ct-modal-sub">'+(s.missing
-        ?s.type+' isn&rsquo;t part of your leave policy, so there is no balance to take this request from.'
-        :none
-        ?'You have used all your '+s.type+' for this leave period, so this request can&rsquo;t be submitted as '+s.type+'.'
-        :'You have '+d(s.left)+' of '+s.type+' left, but this request is for '+d(s.need)+'.')+'</p>'
+      +'<div class="ct-modal-hdr"><span class="ct-modal-title" id="aa-short-t">Leave Balance Exceeded</span>'+x+'</div>'
+      +'<p class="ct-modal-sub">Your available '+s.type+' balance is not sufficient for the selected dates. You can still continue with this leave request.</p>'
       +'<div class="ct-modal-grid">'
         +field('Leave Type',s.type)
-        +field('Leave Period','1 Jan &ndash; 31 Dec '+LB_YEAR)
         +field('Days Left',s.missing?'Not in policy':d(s.left),'aa-short-bad')
         +field('Days Requested',d(s.need))
       +'</div>'
-      +'<p class="aa-short-note">'+(s.missing?'Pick a leave type from your policy, or ask HR about '+s.type+'.':'Your leave balance renews automatically on <b>1 Jan '+(LB_YEAR+1)+'</b>, when the next leave period starts.'
-        +(none?' Until then, pick another leave type or other dates.':' Shorten the request to '+d(s.left)+', or pick another leave type.'))+'</p>'
+      +'<div class="aa-short-note"><b>Note:</b><span>The request will still be submitted and will be handled as per the applicable leave policy and approval process.</span></div>'
       +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
-        +'<button class="btn-outline" onclick="aaShortClose();closeApplyApplication()">Cancel Application</button>'
-        +'<button class="btn-primary" onclick="aaShortChange()">Change Request</button>'
+        +'<button class="btn-outline" onclick="aaShortChange()">Change Request</button>'
+        +'<button class="btn-primary" onclick="aaShortContinue()">Continue</button>'
       +'</div></div>'
     +'</div></div>';
 }
 function aaShortClose(){aaShort=null;aaShortPaint();}
+// The request goes ahead anyway; the leave policy and approver decide.
+function aaShortContinue(){aaShortClose();aaShortOk=true;aaSubmit();}
 // Back to the form, at the field most likely to change.
 function aaShortChange(){
   const none=aaShort&&aaShort.left<=0;aaShortClose();
