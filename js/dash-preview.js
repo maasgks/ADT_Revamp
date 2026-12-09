@@ -36,6 +36,15 @@ const DP_ITEMS={
     get:function(){return rdShow;},
     set:function(v){rdShow=v;rdLater=false;},
     apply:function(){if(page==='dashboard')rdRender();}
+  },
+  /* noleave      on  Apply Application: Sick and Paid Leave at 0 left, Casual
+                      at 1, so Submit shows the "not enough leave" popup
+                      (js/apply-application.js, AA_NOLEAVE_LEFT)
+                  off the real balances */
+  noleave:{
+    get:function(){return aaNoLeave;},
+    set:function(v){aaNoLeave=v;},
+    apply:function(){if(page==='apply-application')aaRefreshBal();}
   }
 };
 
