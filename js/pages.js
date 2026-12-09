@@ -8278,7 +8278,7 @@ function renderCsSidebar(){
     const fields=fc(iEnt,'Entity ID',row[2]||dash)+fc(iCity,'Entity Name',name)
       +fc(iFlash,'Entity Type',row[3]||dash)+fc(iGlobe,'Country',row[4]||dash)
       +fcW(iMap,'Address','Flat No: 41204, Olive Block Indu Fortune Fields, Railway Station, Gardenia, near HITECH city, Phase 13, Kukatpally Housing Board Colony, Kukatpally, Hyderabad, Telangana 500085, India')
-      +fc(iCity,'City','Hyderabad')+fc(iPerson,'Owner',row[5]||dash)
+      +fc(iCity,'City','Hyderabad')+fc(iDollar,'Base Currency','INR - Indian Rupee (₹)')+fc(iPerson,'Owner',row[5]||dash)
       +fc(iCal,'Created Time','12 Apr 2026 | 08:53 PM')+fc(iPerson,'Created By','Shaun Test1')
       +fc(iCal,'Last Updated',row[6]||dash)+fc(iId,'Employee ID Pre fix','OPD')
       +fc(iImg,'Entity Logo',dash)+fc(iDoc,'Header',dash)+fc(iDoc,'Footer',dash);
