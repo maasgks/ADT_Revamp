@@ -465,3 +465,42 @@ button.sc-month-lbl[aria-expanded="true"]{background:#f1f3f5}
   .sc-page .sc-bar,.sc-page .sc-reject{padding:12px 16px}
   .sc-page .sc-kvs{column-gap:16px}
 }
+
+/* ══ SALARY DETAILS AS A LEDGER (2026-12-09) ═══════════════════════════════
+   Same reading as the attendance card above it: no table box inside the card,
+   no shaded header or section bands. Column labels are small grey caps over a
+   hairline; Earnings and Deductions are real headings; each section closes on
+   a total under an ink rule, and Net Salary on a heavier one. Amount fields
+   keep their boxes (they must look editable), so the box is the only frame. */
+.sc-page #atsal-details .atsal-ledger-wrap{border:0;border-radius:0;overflow:visible;background:none}
+.sc-page #atsal-details .atsal-ledger th{
+  padding:0 14px 8px;background:none;border-bottom:1px solid #eef0f3;
+  font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--gray)}
+.sc-page #atsal-details .atsal-ledger th:first-child,
+.sc-page #atsal-details .atsal-ledger td:first-child{padding-left:0}
+.sc-page #atsal-details .atsal-ledger th:last-child,
+.sc-page #atsal-details .atsal-ledger td:last-child{padding-right:0}
+.sc-page #atsal-details .atsal-ledger td{padding-top:10px;padding-bottom:10px}
+/* Section headings: sentence case, ink, a step up from the rows, with air above. */
+.sc-page #atsal-details .atsal-l-sec td{
+  padding:22px 0 8px;background:none;border-top:0;border-bottom:1px solid #eef0f3;
+  font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--navy)}
+.sc-page #atsal-details .atsal-l-sign{display:none}
+.sc-page #atsal-details .atsal-l-count{margin-left:6px;padding:0;background:none;font-size:12px;font-weight:500;color:var(--gray)}
+/* Totals: under an ink rule, no band. */
+.sc-page #atsal-details .atsal-l-total td{
+  padding-top:12px;padding-bottom:4px;background:none;border-top:1px solid var(--navy);border-bottom:0;
+  font-size:14px;font-weight:700}
+/* Every figure in This Month ends where the boxed digits do (1px border + 10px padding). */
+.sc-page #atsal-details .atsal-ledger.is-editable th:last-child,
+.sc-page #atsal-details .atsal-ledger.is-editable .atsal-l-total td:last-child{padding-right:11px}
+/* Net salary: the last total, on a heavier rule, not a dark box. */
+.sc-page #atsal-details .atsal-net{
+  margin-top:20px;padding:14px 0 0;border-radius:0;background:none;color:var(--navy);border-top:2px solid var(--navy)}
+.sc-page #atsal-details .atsal-net>div>span{font-size:15px;font-weight:700;text-transform:none;letter-spacing:0;opacity:1}
+.sc-page #atsal-details .atsal-net small{font-size:12px;color:var(--gray);opacity:1}
+.sc-page #atsal-details .atsal-net b{font-size:18px}
+.sc-page #atsal-details .atsal-ledger-wrap:has(.is-editable)+.atsal-net{padding-right:11px}
+/* In a collapsed table the row above's hairline wins over the total's rule. */
+.sc-page #atsal-details .atsal-ledger tr:has(+.atsal-l-total) td{border-bottom:0}
+.sc-page #atsal-details .atsal-l-hint{margin-bottom:20px}
