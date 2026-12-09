@@ -748,7 +748,9 @@ function atSalDetailsCardHTML(emp,pay,rec,c){
   const row=function(r,side){
     const v=r.earned!=null?r.earned:r.amount;
     const edited=rec.amt[r.key]!=null&&rec.amt[r.key]!=='';
-    const cell=r.fixed||locked
+    // Earnings follow the pay structure and attendance: read-only here, changed
+    // on the pay structure. Only a deduction can be adjusted for the month.
+    const cell=r.fixed||locked||side==='e'
       ?'<span class="atsal-amt-ro" id="atsal-v-'+r.key+'">'+atMoney0(v)+'</span>'
       :'<input class="atsal-amt'+(edited?' is-edited':'')+'" id="atsal-v-'+r.key+'" type="text" inputmode="decimal" value="'+atMoney0(v)+'" onblur="atSalAmtBlur(this)"'
         +' oninput="atSalAmt(\''+r.key+'\',this)"'+' aria-label="'+attrSafe(r.name)+' this month"'
@@ -771,7 +773,7 @@ function atSalDetailsCardHTML(emp,pay,rec,c){
     // No summary row here: paid days and LOP are on the attendance line above, gross and
     // deductions are the ledger totals, and net is in the bar below and the action bar.
     +(c.skipped.length?'<div class="atsal-skip">Skipped — inactive on Payheads: '+c.skipped.join(', ')+'</div>':'')
-    +(locked?'':'<p class="atsal-hint atsal-l-hint">Amounts in a box can be edited. Changes apply to this month only.</p>')
+    +(locked?'':'<p class="atsal-hint atsal-l-hint">Earnings come from the pay structure. Deductions in a box can be edited for this month only.</p>')
     +'<div class="atsal-ledger-wrap"><table class="atsal-ledger'+(locked?'':' is-editable')+'">'
       +'<colgroup><col class="atsal-l-colname"><col class="atsal-l-colcalc"><col class="atsal-l-colfull"><col class="atsal-l-colcur"></colgroup>'
       +'<thead><tr><th>Component</th><th class="atsal-l-calc">Calculation</th><th class="atsal-num">Full Month</th><th class="atsal-num">This Month</th></tr></thead>'
