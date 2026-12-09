@@ -314,11 +314,29 @@ function openSalaryCalc(empId,mon,from){
   page='salary-calc';renderADTPage();
   window.scrollTo(0,0);
 }
-// "Get Salary" on an employee's timesheet: that employee, the month on screen.
+/* GET SALARY opens a month that still needs a payslip. The month asked for
+   (the one on screen) if it has none; once it is paid, the month after the
+   latest payslip, so HR lands on the next run instead of an approved month.
+   A month counts as paid with a payslip on file or an approved record. Every
+   month paid: the month asked for, read-only. */
+function atSalMonthPaid(empId,mon){
+  const r=atSalState[empId+'|'+mon];
+  return atSalHasSlip(empId,mon)||!!(r&&r.status==='approved');
+}
+function atSalOpenMonth(empId,mon){
+  if(AT_MONTHS.indexOf(mon)<0)mon=atSalMonth();
+  if(!atSalMonthPaid(empId,mon))return mon;
+  let last=-1;
+  AT_MONTHS.forEach(function(m,i){if(atSalMonthPaid(empId,m))last=i;});
+  return last>=0&&last<AT_MONTHS.length-1?AT_MONTHS[last+1]:mon;
+}
+function atGetSalary(empId,mon,from){openSalaryCalc(empId,atSalOpenMonth(empId,mon),from);}
+// "Get Salary" on an employee's timesheet: that employee, the month on screen
+// unless it is already paid.
 function tsGetSalary(){
   if(!atViewedEmp||!atViewedEmp.empId)return;
   const mon=tsMonth.year===AT_YEAR?AT_MONTHS[tsMonth.month]:atMonth;
-  openSalaryCalc(atViewedEmp.empId,mon,'timesheet');
+  atGetSalary(atViewedEmp.empId,mon,'timesheet');
 }
 const SC_BACK={'timesheet':'Back to Timesheet','all-timesheet':'Back to All Timesheet','payslips':'Back to Payslips','employees':'Back to Employees'};
 function scBack(){

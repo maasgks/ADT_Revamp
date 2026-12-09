@@ -8082,7 +8082,7 @@ function buildAllTimesheetHTML(){
       +'<td class="at-td">'+salBadge(emp)+'</td>'
       +'<td class="at-td" onclick="event.stopPropagation()"><div class="at-actions">'
       +'<button class="at-act-btn" title="View Calendar" onclick="atViewCalendar(\''+emp.empId+'\',\''+emp.name+'\',\''+emp.initials+'\',\''+emp.role+'\')">'+calIco+'</button>'
-      +'<button class="at-act-btn" title="Get Salary" onclick="openSalaryCalc(\''+emp.empId+'\',atMonth,\'all-timesheet\')">'+salIco+'</button>'
+      +'<button class="at-act-btn" title="Get Salary" onclick="atGetSalary(\''+emp.empId+'\',atMonth,\'all-timesheet\')">'+salIco+'</button>'
       +'<button class="at-act-btn" title="View Details" onclick="openAtSidebar(\''+emp.empId+'\')">'+listIco+(atReqDotHTML(emp.empId,'at-req-dot at-act-dot')||atSalDotHTML(emp.empId,'at-req-dot at-act-dot'))+'</button>'
       +'</div></td>'
       +'</tr>';
