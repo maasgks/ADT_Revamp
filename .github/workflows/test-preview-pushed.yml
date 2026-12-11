@@ -1,0 +1,13 @@
+# A push to test-preview only signals; "Deploy Pages" on main then republishes
+# the site with this branch under /test-preview/.
+name: Test preview pushed
+
+on:
+  push:
+    branches: [test-preview]
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "test-preview updated - Deploy Pages will publish it"
