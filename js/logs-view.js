@@ -307,7 +307,7 @@ function lplOpen(root,value,label,back){
   comp.querySelector('.lpl-c-to').textContent=label;
   const sub=comp.querySelector('.lpl-c-submit');
   sub.textContent=label;
-  sub.classList.toggle('is-danger',/^reject/i.test(value));
+  sub.classList.toggle('is-danger',/^(reject|delet)/i.test(value));
   comp.setAttribute('data-v',value);
   comp.removeAttribute('data-ai-off');
   lplAiRender(comp);

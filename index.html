@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/leaves.css?v=20261209a">
 <link rel="stylesheet" href="css/dashboard-multiview.css?v=20261106f">
 <!-- Loaded last: the button system is authoritative over every legacy button rule. -->
-<link rel="stylesheet" href="css/buttons.css?v=20261117a">
+<link rel="stylesheet" href="css/buttons.css?v=20261211a">
 <!-- After buttons.css on purpose. These two add motion and inline row actions
      on top of the finished component set; neither redefines a colour or a
      size, so order only matters for the transitions they layer on. -->
@@ -59,7 +59,7 @@
 <!-- Employee lifecycle: log blocks, document picker, Asset / IT sections,
      the dashboard tracker and Requested Docs. After leaves.css, whose shared
      row-menu rules it extends. -->
-<link rel="stylesheet" href="css/employee-lifecycle.css?v=20261106f">
+<link rel="stylesheet" href="css/employee-lifecycle.css?v=20261211a">
 <link rel="stylesheet" href="css/announcements.css?v=20261106f">
 <link rel="stylesheet" href="css/announcement-admin.css?v=20261106f">
 <link rel="stylesheet" href="css/dash-preview.css?v=20261106f">
@@ -69,7 +69,7 @@
 <link rel="stylesheet" href="css/form-page.css?v=20261106f">
 <link rel="stylesheet" href="css/apply-application.css?v=20261106f">
 <link rel="stylesheet" href="css/at-salary.css?v=20261106f">
-<link rel="stylesheet" href="css/at-requests.css?v=20261106f">
+<link rel="stylesheet" href="css/at-requests.css?v=20261211a">
 <!-- Timesheet month grid, "soft tiles" redesign. Remove this line to restore
      the original grid design (main.css / day-status.css are unchanged). -->
 <link rel="stylesheet" href="css/timesheet-calendar.css?v=20261106f">
@@ -2275,14 +2275,14 @@
 <!-- Ding toasts (MIT). Loads before core.js, whose showToast() drives it. -->
 <script src="vendor/ding/ding.js?v=0.0.7"></script>
 <script src="js/core.js?v=20261208a"></script>
-<script src="js/logs-view.js?v=20261106f"></script>
+<script src="js/logs-view.js?v=20261211a"></script>
 <script src="js/form-page.js?v=20261106f"></script>
 <script src="js/workflow-plan.js?v=20261106f"></script>
 <script src="js/contract-events.js?v=20261106f"></script>
 <!-- After core.js: it registers its log tones into SB_STATUS_TONE and settles
      every employee onto its log at parse time. Before pages.js, which renders
      both employee Logs tabs through renderEmpLogsTab(). -->
-<script src="js/employee-lifecycle.js?v=20261106f"></script>
+<script src="js/employee-lifecycle.js?v=20261211a"></script>
 <script src="js/announcements.js?v=20261106f"></script>
 <!-- Governance → Announcements: the admin module that writes what the dashboard
      panel above reads. Before history.js, which wraps its save. -->
@@ -2322,7 +2322,7 @@
 <script src="js/at-requests.js?v=20261117a"></script>
 <!-- Timesheet submit / approve / invoice (Sales Order Timesheets + Receivable
      tabs). After at-salary.js: the invoice reuses its AT_COMPANY and .psl look. -->
-<script src="js/ts-billing.js?v=20261106f"></script>
+<script src="js/ts-billing.js?v=20261211a"></script>
 <script src="js/apply-application.js?v=20261209a"></script>
 <!-- After pages.js (it calls apCD, showToast and aiGenCommercial) and before
      renderer.js, which dispatches contract-immigration and contract-contractor

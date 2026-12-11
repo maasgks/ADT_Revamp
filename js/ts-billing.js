@@ -451,7 +451,7 @@ function tsbPaint(){
       +'<textarea class="lp-logs-form-textarea" id="tsb-reject-note" placeholder="e.g. 16 Jun shows 9.25h but the client log has 7h - please correct the clock-out"></textarea>'
       +'<div class="tsb-err" id="tsb-reject-err" hidden>A reason is required to reject '+(all?'a timesheet':'a week')+'.</div>'
       +'<div class="ct-modal-foot"><div class="ct-modal-btns"><button class="btn-outline" onclick="tsbClose()">Cancel</button>'
-        +'<button class="btn-primary" onclick="tsbConfirmReject()">'+(all?'Reject timesheet':'Reject week')+'</button></div></div>'
+        +'<button class="btn-primary is-danger" onclick="tsbConfirmReject()">'+(all?'Reject timesheet':'Reject week')+'</button></div></div>'
       +'</div>';
   }else{
     const f=tsbFindDraft(m.orderId,m.period);
