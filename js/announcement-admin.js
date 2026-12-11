@@ -69,7 +69,8 @@ function anmAudBlank(){const o={};ANM_DIMS.forEach(function(d){o[d.k]=[];});retu
 // The signed-in employee as the dashboard sees them — what the audience test reads.
 const ANM_ME={dept:'Engineering',branch:'Hyderabad',desc:'Full time employee',jobTitle:'Software Engineer'};
 const ANM_TITLE_MAX=120,ANM_MSG_MAX=1000;
-const ANM_STATE_TONE={Live:'ok',Scheduled:'wait',Expired:'idle',Inactive:'idle'};
+// State colours come from SB_STATUS_TONE (core.js): Live ok, Scheduled info,
+// Expired bad, Inactive bad.
 
 // ── The store ──
 let anmSeq=13;
@@ -175,7 +176,7 @@ function anmReach(a){
 }
 function anmStateBadge(a){
   const st=anmState(a);
-  return '<span class="lp-status-badge tone-'+ANM_STATE_TONE[st]+'">'+st+'</span>';
+  return '<span class="lp-status-badge tone-'+statusTone(st)+'">'+st+'</span>';
 }
 
 /* ── What the employee dashboard reads ──
@@ -539,7 +540,7 @@ function anmFormSync(){
   else if(to&&to<=from){tone='bad';txt='Valid To must be after Valid From.';}
   else{
     const st=anmState(f);
-    tone=ANM_STATE_TONE[st]==='idle'&&st==='Inactive'?'idle':ANM_STATE_TONE[st];
+    tone=statusTone(st);
     txt=st==='Inactive'?'Saved as Inactive — nobody will see it until it is made Active.'
       :st==='Expired'?'This window has already ended — employees would never see it.'
       :(st==='Scheduled'?'Goes live on '+anmFmt(f.validFrom):anmEditId?'Live now':'Goes live as soon as you publish')

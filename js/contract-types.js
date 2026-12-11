@@ -16,13 +16,10 @@
 const CT_TYPE_ALL='ALL';
 
 /* ── Stage flows ───────────────────────────────────────────────────────────
-   Eight stages each, deliberately. --st-p1..p8 in main.css is an eight-step
-   colour ladder where the shade IS the data (how far along a deal is), and it
-   is documented there as clearing dE 12 pairwise. Eight stages per type means
-   every type reads on that same ladder, so a half-finished Immigration case is
-   the same colour as a half-finished EOR placement. A ninth stage would need a
-   ninth colour that provably differs from the other eight, and there isn't one
-   going spare.
+   Eight stages each. A stage's badge colour is its status group from
+   SB_STATUS_TONE in core.js (ok / wait / bad / info / idle), the same as every
+   other module; how far along a contract is reads in the row's Action menu,
+   which lists every stage.
 
    EOR and PEO share a flow. The PRD writes them as "EOR/PEO" throughout and
    never gives PEO a distinct status, event or gate - so PEO is a peer type in

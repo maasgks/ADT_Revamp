@@ -79,7 +79,7 @@
 :is(.sb-item,.sb-parent):is(:hover,:focus-visible) :is([data-ico="holidays"],[data-ico="cs-holiday-types"],[data-ico="cs-fiscal-calendar"]) svg{animation:none}
 :is(.sb-item,.sb-parent):is(:hover,:focus-visible) :is([data-ico="holidays"],[data-ico="cs-holiday-types"],[data-ico="cs-fiscal-calendar"]) svg>:last-child{animation:sbi-spin .6s var(--e-spring)}
 
-/* Payroll - the coin flips. */
+/* Payroll - the banknote (group) and the pay-run calendar (Payroll) flip. */
 @keyframes sbi-coin{from{transform:perspective(60px) rotateY(0)}to{transform:perspective(60px) rotateY(360deg)}}
 :is(.sb-item,.sb-parent):is(:hover,:focus-visible) :is([data-ico="grp-payroll-management"],[data-ico="payroll"],[data-ico="ord-factoring"],[data-ico="fin-pay"],[data-ico="grp-currencies"],[data-ico="cs-group-currencies"]) svg{animation:sbi-coin .7s var(--e-in-out)}
 

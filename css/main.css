@@ -53,14 +53,7 @@
    Every one of them now resolves to the --st-ok-* triple. Contract pipeline
    stage 6 does too: its bg and bd were already identical to ok's and only its
    fg differed, by a hair - a near-match reads as a mistake where a clear
-   difference reads as meaning.
-
-   WHAT IS DELIBERATELY NOT ONE GREEN: --st-p4 (lime) and --st-p8 (deep green)
-   in the ladder below. There the SHADE IS THE DATA - it says how far along a
-   contract is - and the set is documented as clearing dE 12 pairwise. Fold
-   those into one green and the ladder stops carrying information. Teal
-   (#0d9488, the AI-recommend badge) is a different hue and a different
-   meaning, and is left alone. */
+   difference reads as meaning. */
   --st-wait-bg:#fef3c7; --st-wait-fg:#92400e; --st-wait-bd:#fde68a;
   /* Red is a muted brick (#b83a3a), not the stock #dc2626 / #ef4444: as a
      filled button (Cancel Onboarding) those were the brightest thing on the
@@ -70,21 +63,6 @@
   --st-bad-bg:#fee2e2;  --st-bad-fg:#b83a3a;  --st-bad-bd:#fca5a5;
   --st-info-bg:#eff6ff; --st-info-fg:#2563eb; --st-info-bd:#93c5fd;
   --st-idle-bg:#f1f5f9; --st-idle-fg:#64748b; --st-idle-bd:#cbd5e1;
-  /* Contract pipeline. The 5 tones above answer "is this good or bad"; a deal
-     also has to answer "how far along is it". Two families carry that:
-       SENT / waiting  -> blues,  deepening   (cyan -> blue -> violet)
-       APPROVED        -> greens, deepening   (teal -> olive -> green)
-     then amber while onboarding, deep green when ready. Every pair in this
-     set clears ΔE 12 against each other AND against red Inactive, which shows
-     in the same table; all eight pass AA contrast. */
-  --st-p1-bg:#cffafe; --st-p1-fg:#0e7490; --st-p1-bd:#67e8f9;  /* 1 Submitted          sent */
-  --st-p2-bg:#ccfbf1; --st-p2-fg:#0f766e; --st-p2-bd:#5eead4;  /* 2 Quotation Approved approved */
-  --st-p3-bg:#dbeafe; --st-p3-fg:#1d4ed8; --st-p3-bd:#93c5fd;  /* 3 Proposal Sent      sent */
-  --st-p4-bg:#d9f99d; --st-p4-fg:#3f6212; --st-p4-bd:#bef264;  /* 4 Proposal Approved  approved */
-  --st-p5-bg:#ede9fe; --st-p5-fg:#6d28d9; --st-p5-bd:#c4b5fd;  /* 5 Contract Sent      sent */
-  --st-p6-bg:var(--st-ok-bg); --st-p6-fg:var(--st-ok-fg); --st-p6-bd:var(--st-ok-bd);  /* 6 Contract Approved  approved */
-  --st-p7-bg:#fef3c7; --st-p7-fg:#92400e; --st-p7-bd:#fde68a;  /* 7 Onboarding         in progress */
-  --st-p8-bg:#bbf7d0; --st-p8-fg:#14532d; --st-p8-bd:#4ade80;  /* 8 Ready for Payroll  done */
 }
 /* Line-item selection — ONE feedback for every clickable row/cell in the app:
    table rows (listings, leaves, policies, payroll, tickets…), timesheet day
@@ -364,7 +342,15 @@ body{font-family:'Inter',sans-serif;background:var(--light);color:var(--navy);ov
 .np-item{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid #f1f3f5;align-items:flex-start}
 .np-item:last-child{border-bottom:0}
 .np-item:hover{background:#fafbfc}
-.np-avatar{width:32px;height:32px;border-radius:50%;background:#dbeafe;color:#3b82f6;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.np-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+/* Person avatars - one muted tint per name (avatarTone, js/core.js): soft
+   background, deeper ink. Shared by notifications and announcements. */
+.av-tone-0{background:#e8eef9;color:#3b5b9a}
+.av-tone-1{background:#e6f3ee;color:#2f6f57}
+.av-tone-2{background:#f6eee3;color:#8a5a22}
+.av-tone-3{background:#f6e9ee;color:#984462}
+.av-tone-4{background:#eeebf8;color:#5b4b9a}
+.av-tone-5{background:#e5f2f4;color:#2c6b78}
 .np-body{flex:1;min-width:0}
 .np-row1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
 .np-text{font-size:13px;font-weight:600;color:var(--navy)}
@@ -1313,48 +1299,15 @@ body{font-family:'Inter',sans-serif;background:var(--light);color:var(--navy);ov
 .lp-dash{color:#9ca3af}
 .lp-status-badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:3px 12px;border-radius:var(--r-status);font-size:11px;font-weight:600;border:1.5px solid transparent;white-space:nowrap;min-width:68px}
 /* ══ STATUS COLOURS ═══════════════════════════════════════════════════
-   Generated from SB_STATUS_TONE + CT_PIPELINE_STEP in core.js. A status gets
-   its pipeline colour if it is a contract stage, otherwise its tone colour.
-   Add a status to those maps, not a rule here.
+   Generated from SB_STATUS_TONE in core.js. Every status gets its tone colour.
+   Add a status to that map, not a rule here.
      ok green | wait amber | bad red | info blue | idle grey
-     p1..p8   contract pipeline, cool -> warm in stage order
    ═════════════════════════════════════════════════════════════════════ */
-.lp-status-badge.active,.ct-sb-badge.active,.lp-status-badge.approved,.ct-sb-badge.approved,.lp-status-badge.complete,.ct-sb-badge.complete,.lp-status-badge.completed,.ct-sb-badge.completed,.lp-status-badge.connected,.ct-sb-badge.connected,.lp-status-badge.paid,.ct-sb-badge.paid,.lp-status-badge.present,.ct-sb-badge.present,.lp-status-badge.resolved,.ct-sb-badge.resolved,.lp-status-badge.signed,.ct-sb-badge.signed,.lp-status-badge.success,.ct-sb-badge.success,.lp-status-badge.verified,.ct-sb-badge.verified{background:var(--st-ok-bg);color:var(--st-ok-fg);border-color:var(--st-ok-bd)}
-.lp-status-badge.follow-up,.ct-sb-badge.follow-up,.lp-status-badge.in-progress,.ct-sb-badge.in-progress,.lp-status-badge.inprog,.ct-sb-badge.inprog,.lp-status-badge.on-hold,.ct-sb-badge.on-hold,.lp-status-badge.pending,.ct-sb-badge.pending,.lp-status-badge.pending-onboarding,.ct-sb-badge.pending-onboarding,.lp-status-badge.under-review,.ct-sb-badge.under-review,.lp-status-badge.unfilled,.ct-sb-badge.unfilled,.lp-status-badge.waiting-client,.ct-sb-badge.waiting-client,.lp-status-badge.waiting-csm,.ct-sb-badge.waiting-csm,.lp-status-badge.waiting-for-approval,.ct-sb-badge.waiting-for-approval{background:var(--st-wait-bg);color:var(--st-wait-fg);border-color:var(--st-wait-bd)}
-.lp-status-badge.absent,.ct-sb-badge.absent,.lp-status-badge.unpaid,.ct-sb-badge.unpaid,.lp-status-badge.blocked,.ct-sb-badge.blocked,.lp-status-badge.canceled,.ct-sb-badge.canceled,.lp-status-badge.cancelled,.ct-sb-badge.cancelled,.lp-status-badge.disconnected,.ct-sb-badge.disconnected,.lp-status-badge.exception,.ct-sb-badge.exception,.lp-status-badge.failed,.ct-sb-badge.failed,.lp-status-badge.inactive,.ct-sb-badge.inactive,.lp-status-badge.overdue,.ct-sb-badge.overdue,.lp-status-badge.rejected,.ct-sb-badge.rejected,.lp-status-badge.terminated,.ct-sb-badge.terminated,.lp-status-badge.unapproved,.ct-sb-badge.unapproved{background:var(--st-bad-bg);color:var(--st-bad-fg);border-color:var(--st-bad-bd)}
-.lp-status-badge.created,.ct-sb-badge.created,.lp-status-badge.new,.ct-sb-badge.new,.lp-status-badge.open,.ct-sb-badge.open,.lp-status-badge.scheduled,.ct-sb-badge.scheduled,.lp-status-badge.updated,.ct-sb-badge.updated{background:var(--st-info-bg);color:var(--st-info-fg);border-color:var(--st-info-bd)}
-.lp-status-badge.archived,.ct-sb-badge.archived,.lp-status-badge.closed,.ct-sb-badge.closed,.lp-status-badge.draft,.ct-sb-badge.draft,.lp-status-badge.expired,.ct-sb-badge.expired{background:var(--st-idle-bg);color:var(--st-idle-fg);border-color:var(--st-idle-bd)}
-/* contract pipeline, in stage order */
-.lp-status-badge.submitted,.ct-sb-badge.submitted{background:var(--st-p1-bg);color:var(--st-p1-fg);border-color:var(--st-p1-bd)}  /* p1 Submitted */
-.lp-status-badge.quotation-approved,.ct-sb-badge.quotation-approved{background:var(--st-p2-bg);color:var(--st-p2-fg);border-color:var(--st-p2-bd)}  /* p2 Quotation Approved */
-.lp-status-badge.proposal-sent,.ct-sb-badge.proposal-sent{background:var(--st-p3-bg);color:var(--st-p3-fg);border-color:var(--st-p3-bd)}  /* p3 Proposal Sent */
-.lp-status-badge.proposal-approved,.ct-sb-badge.proposal-approved{background:var(--st-p4-bg);color:var(--st-p4-fg);border-color:var(--st-p4-bd)}  /* p4 Proposal Approved */
-.lp-status-badge.contract-sent,.ct-sb-badge.contract-sent{background:var(--st-p5-bg);color:var(--st-p5-fg);border-color:var(--st-p5-bd)}  /* p5 Contract Sent */
-.lp-status-badge.contract-approved,.ct-sb-badge.contract-approved{background:var(--st-p6-bg);color:var(--st-p6-fg);border-color:var(--st-p6-bd)}  /* p6 Contract Approved */
-.lp-status-badge.onboarding,.ct-sb-badge.onboarding{background:var(--st-p7-bg);color:var(--st-p7-fg);border-color:var(--st-p7-bd)}  /* p7 Onboarding */
-.lp-status-badge.ready-for-payroll,.ct-sb-badge.ready-for-payroll{background:var(--st-p8-bg);color:var(--st-p8-fg);border-color:var(--st-p8-bd)}  /* p8 Ready for Payroll */
-/* Immigration and Contractor stages on the same p1..p8 ladder.
-   The ladder is eight MUTUALLY DISTINCT hues (cyan, teal, blue, lime, violet,
-   green, amber, deep green), documented above as clearing dE 12 pairwise - it
-   is not a gradient, so a stage's colour has to be distinct from its
-   neighbours', not numerically ordered against them. Each of the two new flows
-   below therefore uses eight different rungs, and no flow repeats one.
-
-   p2 (teal) is free in both new flows - neither has "Quotation Approved",
-   because the PRD keeps "Proposal" for Immigration and Contractor and
-   standardises on "Quote" for EOR/PEO only - so the pre-delivery "Pending"
-   stage takes it. Without this, Pending Onboarding would inherit the generic
-   --st-wait amber and sit next to Onboarding's p7 amber: two ADJACENT
-   Contractor stages in the same colour, which is the one thing the ladder
-   exists to prevent.
-
-   These override the generic tone rules above, and are deliberately scoped to
-   .ct-sb-badge (contracts only) rather than .lp-status-badge. "Active" and
-   "Pending Onboarding" mean other things on People, Teams and Payments, and
-   those screens keep the tone colours they already have. */
-.ct-sb-badge.pending-kickoff,.ct-sb-badge.pending-onboarding{background:var(--st-p2-bg);color:var(--st-p2-fg);border-color:var(--st-p2-bd)}  /* pre-delivery */
-.ct-sb-badge.ready-for-filing{background:var(--st-p7-bg);color:var(--st-p7-fg);border-color:var(--st-p7-bd)}  /* p7, as Onboarding */
-.ct-sb-badge.filed,.ct-sb-badge.active{background:var(--st-p8-bg);color:var(--st-p8-fg);border-color:var(--st-p8-bd)}  /* p8 terminal */
+.lp-status-badge.active,.ct-sb-badge.active,.lp-status-badge.approved,.ct-sb-badge.approved,.lp-status-badge.complete,.ct-sb-badge.complete,.lp-status-badge.completed,.ct-sb-badge.completed,.lp-status-badge.connected,.ct-sb-badge.connected,.lp-status-badge.paid,.ct-sb-badge.paid,.lp-status-badge.present,.ct-sb-badge.present,.lp-status-badge.resolved,.ct-sb-badge.resolved,.lp-status-badge.signed,.ct-sb-badge.signed,.lp-status-badge.success,.ct-sb-badge.success,.lp-status-badge.verified,.ct-sb-badge.verified,.lp-status-badge.quotation-approved,.ct-sb-badge.quotation-approved,.lp-status-badge.proposal-approved,.ct-sb-badge.proposal-approved,.lp-status-badge.contract-approved,.ct-sb-badge.contract-approved,.lp-status-badge.ready-for-payroll,.ct-sb-badge.ready-for-payroll,.lp-status-badge.filed,.ct-sb-badge.filed,.lp-status-badge.ready-to-activate,.ct-sb-badge.ready-to-activate,.lp-status-badge.work-verified,.ct-sb-badge.work-verified,.lp-status-badge.generated,.ct-sb-badge.generated,.lp-status-badge.live,.ct-sb-badge.live{background:var(--st-ok-bg);color:var(--st-ok-fg);border-color:var(--st-ok-bd)}
+.lp-status-badge.follow-up,.ct-sb-badge.follow-up,.lp-status-badge.draft,.ct-sb-badge.draft,.lp-status-badge.in-progress,.ct-sb-badge.in-progress,.lp-status-badge.inprog,.ct-sb-badge.inprog,.lp-status-badge.on-hold,.ct-sb-badge.on-hold,.lp-status-badge.pending,.ct-sb-badge.pending,.lp-status-badge.pending-onboarding,.ct-sb-badge.pending-onboarding,.lp-status-badge.under-review,.ct-sb-badge.under-review,.lp-status-badge.unfilled,.ct-sb-badge.unfilled,.lp-status-badge.unpaid,.ct-sb-badge.unpaid,.lp-status-badge.waiting-client,.ct-sb-badge.waiting-client,.lp-status-badge.waiting-csm,.ct-sb-badge.waiting-csm,.lp-status-badge.waiting-for-approval,.ct-sb-badge.waiting-for-approval,.lp-status-badge.submitted,.ct-sb-badge.submitted,.lp-status-badge.proposal-sent,.ct-sb-badge.proposal-sent,.lp-status-badge.contract-sent,.ct-sb-badge.contract-sent,.lp-status-badge.onboarding,.ct-sb-badge.onboarding,.lp-status-badge.pending-kickoff,.ct-sb-badge.pending-kickoff,.lp-status-badge.ready-for-filing,.ct-sb-badge.ready-for-filing,.lp-status-badge.request-changes,.ct-sb-badge.request-changes,.lp-status-badge.partially-paid,.ct-sb-badge.partially-paid,.lp-status-badge.pending-verification,.ct-sb-badge.pending-verification,.lp-status-badge.draft-generated,.ct-sb-badge.draft-generated{background:var(--st-wait-bg);color:var(--st-wait-fg);border-color:var(--st-wait-bd)}
+.lp-status-badge.absent,.ct-sb-badge.absent,.lp-status-badge.blocked,.ct-sb-badge.blocked,.lp-status-badge.canceled,.ct-sb-badge.canceled,.lp-status-badge.cancelled,.ct-sb-badge.cancelled,.lp-status-badge.disconnected,.ct-sb-badge.disconnected,.lp-status-badge.exception,.ct-sb-badge.exception,.lp-status-badge.expired,.ct-sb-badge.expired,.lp-status-badge.failed,.ct-sb-badge.failed,.lp-status-badge.inactive,.ct-sb-badge.inactive,.lp-status-badge.overdue,.ct-sb-badge.overdue,.lp-status-badge.rejected,.ct-sb-badge.rejected,.lp-status-badge.terminated,.ct-sb-badge.terminated,.lp-status-badge.unapproved,.ct-sb-badge.unapproved,.lp-status-badge.declined,.ct-sb-badge.declined,.lp-status-badge.payment-failed,.ct-sb-badge.payment-failed{background:var(--st-bad-bg);color:var(--st-bad-fg);border-color:var(--st-bad-bd)}
+.lp-status-badge.created,.ct-sb-badge.created,.lp-status-badge.new,.ct-sb-badge.new,.lp-status-badge.open,.ct-sb-badge.open,.lp-status-badge.scheduled,.ct-sb-badge.scheduled,.lp-status-badge.updated,.ct-sb-badge.updated,.lp-status-badge.viewed,.ct-sb-badge.viewed,.lp-status-badge.invited,.ct-sb-badge.invited{background:var(--st-info-bg);color:var(--st-info-fg);border-color:var(--st-info-bd)}
+.lp-status-badge.archived,.ct-sb-badge.archived,.lp-status-badge.closed,.ct-sb-badge.closed{background:var(--st-idle-bg);color:var(--st-idle-fg);border-color:var(--st-idle-bd)}
 .lp-status-badge.tone-ok,.ct-sb-badge.tone-ok{background:var(--st-ok-bg);color:var(--st-ok-fg);border-color:var(--st-ok-bd)}
 .lp-status-badge.tone-wait,.ct-sb-badge.tone-wait{background:var(--st-wait-bg);color:var(--st-wait-fg);border-color:var(--st-wait-bd)}
 .lp-status-badge.tone-bad,.ct-sb-badge.tone-bad{background:var(--st-bad-bg);color:var(--st-bad-fg);border-color:var(--st-bad-bd)}
@@ -2275,6 +2228,49 @@ tr.lp-row-new>td{animation:lp-row-new-in 1.9s ease-out both}
 .skel-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0}
 .skel-line{height:12px}
 @keyframes skeleton-sweep{0%{background-position:100% 50%}100%{background-position:0 50%}}
+/* FR-03 skeleton: the shimmer lines sit where the real controls will. */
+.lp-skeleton .lp-filter-bar-row{flex-wrap:nowrap}
+.lp-skeleton .lp-table td,.lp-skeleton .lp-table th{vertical-align:middle}
+/* FR-03 empty and error states */
+.lp-empty-row td{padding:0!important}
+.lp-empty-row:hover td{background:transparent!important}
+.lp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px;text-align:center;color:var(--gray)}
+.lp-empty-ico{width:44px;height:44px;border-radius:50%;background:#f3f4f6;color:#6b7280;display:inline-flex;align-items:center;justify-content:center}
+.lp-empty-title{font-size:14px;font-weight:600;color:var(--navy)}
+.lp-error{display:flex;align-items:center;gap:12px;margin:14px 0;padding:14px 16px;background:var(--st-wait-bg);border:1px solid var(--st-wait-bd);border-radius:10px;color:var(--st-wait-fg)}
+.lp-error-ico{position:relative;width:22px;height:22px;border-radius:50%;background:var(--st-wait-fg);flex-shrink:0}
+.lp-error-stem{position:absolute;left:50%;top:5px;width:2px;height:7px;margin-left:-1px;border-radius:1px;background:#fff}
+.lp-error-dot{position:absolute;left:50%;top:14px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:#fff}
+.lp-error-txt{flex:1;font-size:13.5px;font-weight:600}
+/* FR-05.3 type-ahead under a listing search box */
+.lp-suggest-wrap{position:relative;display:inline-flex}
+.lp-suggest{position:absolute;top:calc(100% + 6px);left:0;min-width:100%;width:300px;max-height:320px;overflow-y:auto;z-index:60;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.12);padding:4px 0}
+.lp-suggest-item{padding:8px 12px;cursor:pointer}
+.lp-suggest-item:hover,.lp-suggest-item.is-hi{background:#f3f4f6}
+.lp-suggest-name{font-size:13px;color:var(--navy);font-weight:400}
+.lp-suggest-name b{font-weight:700}
+.lp-suggest-sub{font-size:11.5px;color:var(--gray);margin-top:2px}
+.lp-suggest-empty{padding:12px;font-size:13px;color:var(--gray);text-align:center}
+/* FR-12.2 Holiday Type popup */
+.hdt-form{display:flex;flex-direction:column;gap:16px;padding:4px 0 6px}
+.hdt-field{display:flex;flex-direction:column;gap:6px}
+.hdt-label{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--gray)}
+.hdt-err{font-size:12px;color:var(--st-bad-fg)}
+.hdt-cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hdt-cat-card{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:#fff}
+.hdt-cat-card input{margin:2px 0 0;accent-color:var(--navy)}
+.hdt-cat-card.is-on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy) inset}
+.hdt-cat-name{display:block;font-size:13px;font-weight:600;color:var(--navy)}
+.hdt-cat-sub{display:block;font-size:11.5px;color:var(--gray);margin-top:2px}
+.hdt-chips{display:flex;flex-wrap:wrap;gap:6px}
+.hdt-chip{height:28px;padding:0 11px;border:1px solid var(--border);border-radius:14px;background:#fff;font:inherit;font-size:12px;color:var(--navy);cursor:pointer}
+.hdt-chip.is-on{background:var(--navy);border-color:var(--navy);color:#fff}
+.hdt-desc{min-height:72px}
+/* Top-bar Add with a label (Holiday Types: "+ Holiday Type") */
+.tb-page-add.has-label{width:auto;border-radius:11px;padding:0 10px 0 8px;gap:4px;font-size:11.5px;font-weight:600;white-space:nowrap}
+/* FR-09.2 / FR-12: plain text link in a panel header */
+.lp-text-link{background:none;border:none;padding:0;font:inherit;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer}
+.lp-text-link:hover{text-decoration:underline}
 .aicj-bar{display:flex;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px 24px 16px;margin-bottom:22px}
 .aicj-step{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
 .aicj-dot-wrap{position:relative;width:20px;height:20px;flex-shrink:0}

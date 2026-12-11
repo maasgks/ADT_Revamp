@@ -213,6 +213,9 @@ function applyDeFilters(){
   deSelectedId=null;renderADTPage();
 }
 function resetDeFilters(){deSalFilter='';deDeptFilter='';deBranchFilter='';deStatusFilter='';deSearchQuery='';deSelectedId=null;renderADTPage();}
+/* Type-ahead pick (FR-05.3): filter to the person and open their panel. */
+function dePickSuggest(e){deSearchQuery=e.name;deSelectedId=null;renderADTPage();openDeSidebar(e.id);}
+function gePickSuggest(e){geSearchQuery=e.name;geSelectedId=null;renderADTPage();openGeSidebar(e.id);}
 function renderDeSidebar(){
   const editBtn='<button class="lp-sb-view-edit-btn" onclick="startDeEdit()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button>';
   const emp=directEmpData.find(e=>e.id===deSelectedId);if(!emp)return '';
@@ -362,14 +365,16 @@ function buildDirectListingHTML(){
     +'<td>'+(e.branch||d)+'</td>'
     +'<td>'+empLifeBadge(e.status)+'</td>'
     +'<td onclick="event.stopPropagation()">'+empActionCellHTML('de',e)+'</td>'
-    +'</tr>'),'<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">No employees match this filter.</td></tr>');
+    +'</tr>'),(deDeptFilter||deBranchFilter||deStatusFilter||deSearchQuery)
+      ?lpEmpty('filtered',{cols:7,clearCall:'resetDeFilters()'})
+      :lpEmpty('none',{cols:7,thing:'employees',actionLabel:'Add Employee',actionCall:'addListingItem(\'direct\')'}));
   const sbInner=deSelectedId?renderDeSidebar():'';
   return '<div class="lp-page">'
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
-    +lpSearchField('de-f-q',deSearchQuery,'Search name, ID','applyDeFilters()')
+    +lpSearchField('de-f-q',deSearchQuery,'Search name, ID','applyDeFilters()',null,{rows:'deListRows',pick:'dePickSuggest'})
     +apCS('de-f-dept',empOpts(directEmpData,'dept'),deDeptFilter,'Department')
     +apCS('de-f-branch',empOpts(directEmpData,'branch'),deBranchFilter,'Branch')
     /* All eight rungs, not just the two that mean "employed" - filtering on
@@ -384,14 +389,16 @@ function buildDirectListingHTML(){
     +'</div></div>'
     +empStatTilesHTML(directEmpData,deStatusFilter,'deToggleStatFilter')
     +'</div>'
-    +'<div class="lp-split-wrap" style="margin-top:14px"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
+    /* ?demo=error (FR-03): the table is replaced by the error state. */
+    +(lpDemoError()?lpError('renderADTPage()')+'</div>':
+    '<div class="lp-split-wrap" style="margin-top:14px"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
     +'<table class="lp-table"><thead><tr>'
     +'<th>SR. NO</th><th>NAME / EMPLOYEE ID</th><th>JOB TITLE</th><th>DEPARTMENT</th><th>BRANCH</th><th>STATUS</th><th>ACTION</th>'
     +'</tr></thead><tbody>'+pgn.rows+'</tbody></table>'
     +pgn.pager
     +'</div></div>'
     +'<div class="lp-split-sb'+(deSelectedId?' open':'')+'" id="de-split-sb"><div class="lp-isb" id="de-isb-inner">'+sbInner+'</div></div>'
-    +'</div></div>'
+    +'</div></div>')
     +buildEmpStatusModalHTML('de')
     +buildAddEmployeeModalHTML('de')
     +buildAddTeamModalHTML();
@@ -483,14 +490,16 @@ function buildGlobalListingHTML(){
     +'<td>'+(e.workerType||d)+'</td>'
     +'<td>'+empLifeBadge(e.status)+'</td>'
     +'<td onclick="event.stopPropagation()">'+empActionCellHTML('ge',e)+'</td>'
-    +'</tr>'),'<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">No employees match this filter.</td></tr>');
+    +'</tr>'),(geStatusFilter||geSearchQuery)
+      ?lpEmpty('filtered',{cols:7,clearCall:'resetGeFilters()'})
+      :lpEmpty('none',{cols:7,thing:'employees',actionLabel:'Add Employee',actionCall:'addListingItem(\'global\')'}));
   const sbInner=geSelectedId?renderGeSidebar():'';
   return '<div class="lp-page">'
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
-    +lpSearchField('ge-f-q',geSearchQuery,'Search name, ID','applyGeFilters()')
+    +lpSearchField('ge-f-q',geSearchQuery,'Search name, ID','applyGeFilters()',null,{rows:'geListRows',pick:'gePickSuggest'})
     +apCS('ge-f-country',['Germany','France','Italy','United Kingdom','Netherlands'],'','Country')
     +apCS('ge-f-type',['EOR','Contractor','PEO'],'','Worker Type')
     +apCS('ge-f-status',EMP_STATUSES,empStatIsGroup(geStatusFilter)?'':geStatusFilter,'Status')
@@ -654,6 +663,7 @@ function buildTeamsListingHTML(){
     +'</tr>'),'<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">No teams match this filter.</td></tr>');
   const sbInner=tmSelectedId?renderTmSidebar():'';
   return '<div class="lp-page">'
+    +dashboardBackHTML()
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
@@ -1269,13 +1279,15 @@ function buildAllLeavesHTML(){
     +'<td>'+l.leaveFrom+'</td>'
     +'<td>'+l.leaveTo+'</td>'
     +'<td><span class="lp-status-badge '+(stClass[l.status]||'pending')+'">'+l.status+'</span></td>'    +'<td onclick="event.stopPropagation()">'+rowLogCell('all-leaves',l.id)+'</td>'
-    +'</tr>'),'<tr><td colspan="8" style="padding:24px;text-align:center;color:var(--gray)">No leave requests match this filter.</td></tr>');
+    +'</tr>'),(alStatusFilter||alSearchQuery)
+      ?lpEmpty('filtered',{cols:8,clearCall:'resetAlFilters()'})
+      :lpEmpty('none',{cols:8,thing:'leave requests',actionLabel:'Apply Leave',actionCall:'addListingItem(\'all-leaves\')'}));
   const approvedCount=allLeavesData.filter(l=>l.status==='Approved').length;
   const unapprovedCount=allLeavesData.filter(l=>l.status==='Unapproved').length;
   const pendingCount=allLeavesData.filter(l=>l.status==='Pending').length;
   const sbInner=alSelectedId?renderAlSidebar():'';
   return '<div class="lp-page">'
-    +dashboardBackHTML()
+    +dashboardBackHTML(true)
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0"><div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
@@ -1678,7 +1690,7 @@ function buildPaymentsHTML(){
 }
 function closePmMenus(){document.querySelectorAll('.ct-action-menu').forEach(m=>m.classList.remove('open'));}
 function ctSlug(s){return(s||'').toLowerCase().replace(/\s+/g,'-');}
-function ctStatusBadge(s){return'<span class="ct-sb-badge '+ctSlug(s)+'">'+s+'</span>';}
+function ctStatusBadge(s){return '<span class="ct-sb-badge '+ctSlug(s)+' tone-'+statusTone(s)+'">'+s+'</span>';}
 function ctNextStep(status){const i=ctFlow.indexOf(status);return i>=0&&i<ctFlow.length-1?ctFlow[i+1]:null;}
 function toggleCtAction(id,e){
   if(e)e.stopPropagation();
@@ -4601,10 +4613,12 @@ function buildCreateTemplateModalHTML(){
     +'<div class="ct-modal ct-modal--form" onclick="event.stopPropagation()">'
     +'<div class="ct-modal-hdr"><span class="ct-modal-title">Create Template</span><button class="ct-modal-close" onclick="closeCtpModal()">'+xSvg+'</button></div>'
     +'<div class="ep-form-grid">'
-    +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Template Name '+req+'</label><input type="text" class="ep-form-input" id="ctp-new-name" placeholder="e.g. NL EOR Proposal"></div>'
+    /* Like next to like: the two boxed fields share a row, and the two
+       segmented pickers share the next, so each row is one control height. */
+    +'<div class="ep-form-group"><label class="ep-form-label">Template Name '+req+'</label><input type="text" class="ep-form-input" id="ctp-new-name" placeholder="e.g. NL EOR Proposal"></div>'
+    +'<div class="ep-form-group"><label class="ep-form-label">Country '+req+'</label>'+customSelect('ctp-new-country','',['Netherlands','India','Germany','Belgium','Spain'],'Select Country')+'</div>'
     +'<div class="ep-form-group"><label class="ep-form-label">Employment Type '+req+'</label>'
       +ciRadio('ctp-new-emptype-seg',['EOR','PEO','Direct'],'EOR')+'</div>'
-    +'<div class="ep-form-group"><label class="ep-form-label">Country '+req+'</label>'+customSelect('ctp-new-country','',['Netherlands','India','Germany','Belgium','Spain'],'Select Country')+'</div>'
     +'<div class="ep-form-group"><label class="ep-form-label">Category '+req+'</label>'
       +ciRadio('ctp-new-category-seg',['Proposal','Contract','Onboarding'],'Proposal')+'</div>'
     +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Template File (PDF only)</label>'
@@ -4732,7 +4746,7 @@ function buildContractStepCards(includeStep,prefill){
       +'</div></div>'
 
       // Employee Information card
-      +'<div class="ep-form-card" style="padding:0;overflow:visible">'
+      +'<div class="ep-form-card" style="margin-bottom:16px;padding:0;overflow:visible">'
       +'<div class="ep-form-title" style="padding:18px 24px;margin:0;background:#fafbfc;border-bottom:1px solid var(--border);border-radius:12px 12px 0 0">Employee Information</div>'
       +'<div style="padding:24px">'
       +'<div class="ep-form-grid" style="margin-bottom:16px">'
@@ -4768,7 +4782,7 @@ function buildContractStepCards(includeStep,prefill){
     };
     const today=new Date().toISOString().split('T')[0];
     content+=
-      '<div class="ep-form-card" style="padding:24px">'
+      '<div class="ep-form-card" style="margin-bottom:16px;padding:24px">'
       +'<div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:20px">Job Details</div>'
 
       // Job Title + Primary Skill
@@ -4940,7 +4954,7 @@ function buildContractFormHTML(type,step,splitMode){
   const steps=['Basic Details','Job Details','Other Details'];
 
   // Stepper bar
-  const stepper=isAssistedReview?'':'<div style="display:flex;align-items:center;gap:0;margin-bottom:28px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;padding:20px 30px">'
+  const stepper=isAssistedReview?'':'<div style="display:flex;align-items:center;gap:0;margin-bottom:22px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;padding:20px 30px">'
     +steps.map(function(s,i){
       const active=i===step;
       const done=i<step;
@@ -4965,7 +4979,7 @@ function buildContractFormHTML(type,step,splitMode){
   const goBack='ctFormBack()';
   const goNext='ctFormNext()';
   const finalAction=aiAssistedFlow?'aiSubmitAssistedContract(\''+type+'\')':'ctFormSubmit()';
-  const footer='<div style="display:flex;align-items:center;justify-content:space-between;margin-top:24px">'
+  const footer='<div style="display:flex;align-items:center;justify-content:space-between;margin-top:22px">'
     +'<button class="ep-cancel-btn" style="border-radius:99px;display:inline-flex;align-items:center;gap:6px" onclick="'+goBack+'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Back</button>'
     +'<button class="ep-save-btn" style="padding:9px 28px;border-radius:99px" onclick="'+(isLast?finalAction:goNext)+'">'+( isLast?(aiAssistedFlow?'Create Proposal':'Submit Contract'):'Next')+'</button>'
     +'</div>';
@@ -4984,7 +4998,7 @@ function buildContractFormHTML(type,step,splitMode){
     +'<button class="ep-back" onclick="'+goBack+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> '+(step===0?ctIntakeExitLabel(type):'Back')+'</button>'
     +'<span style="font-size:12px;font-weight:700;color:#64748b;background:#f1f5f9;border:1px solid var(--border);padding:4px 12px;border-radius:999px;letter-spacing:.5px">'+type+'</span>'
     +'</div>'
-    +'<div class="ep-header" style="margin-bottom:20px">'
+    +'<div class="ep-header" style="margin-bottom:22px">'
     +'<div class="ep-title-wrap"><span class="ep-title">Create a Contract</span></div>'
     +'</div>'
     +stepper
@@ -5029,29 +5043,38 @@ function ctStartIntake(key,from){
   if(key==='CONTRACTOR'){cnrOpenIntake();return;}
 }
 function buildContractTypeSelectHTML(){
+  /* The whole card is the button, in the same card style the old Contracts
+     landing used (.ct-land-*): icon and existing-contract count on top, the
+     type name with an arrow on hover, one line on what it is. Clicking opens
+     that type's intake. A disabled type shows no number, only a chip. */
   const card=function(key){
     const cfg=CT_TYPES[key];
     const on=ctTypeEnabled(key);
-    return '<div class="ct-choose-card'+(on?'':' is-disabled')+'"'
-      +(on?'':' title="'+cfg.label+' is not enabled for this account. Talk to your account manager to add it."')+'>'
-      +'<div class="ct-choose-ico">'+sbIco[cfg.icon]+'</div>'
-      +'<div class="ct-choose-body">'
-      +'<div class="ct-choose-title">'+cfg.cardTitle+'</div>'
-      +'<div class="ct-choose-desc">'+cfg.desc+'</div>'
-      +'</div>'
-      +'<div class="ct-choose-foot">'
-      +(on
-        ? '<button type="button" class="ct-choose-btn" onclick="ctStartIntake(\''+key+'\')">Create '+cfg.label+' contract</button>'
-        : '<span class="ct-choose-off">Not enabled for this account</span>')
-      +'</div></div>';
+    const n=on?ctFilteredRows(key,'').length:0;
+    const metric=on
+      ? '<span class="ct-land-metric"><span class="ct-land-count">'+n+'</span>'
+        +'<span class="ct-land-unit">existing</span></span>'
+      : '<span class="ct-land-chip">Not enabled</span>';
+    return '<button type="button" class="ct-land-card'+(on?'':' is-disabled')+'"'
+      +(on?' onclick="ctStartIntake(\''+key+'\')"'
+          :' aria-disabled="true" title="'+cfg.label+' is not enabled for this account. Talk to your account manager to add it."')+'>'
+      +'<span class="ct-land-top">'
+      +'<span class="ct-land-ico">'+sbIco[cfg.icon]+'</span>'
+      +metric
+      +'</span>'
+      +'<span class="ct-land-label">'+cfg.label
+      +(on?'<span class="ct-land-go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>':'')
+      +'</span>'
+      +'<span class="ct-land-desc">'+(on?cfg.blurb:'Not enabled for this account.')+'</span>'
+      +'</button>';
   };
-  return '<div class="ep-page" style="max-width:880px;margin:0 auto">'
+  return '<div class="ep-page" style="max-width:none">'
     +'<div><button class="ep-back" onclick="page=\'contracts\';renderADTPage()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to Contracts</button></div>'
     +'<div class="ep-header">'
     +'<div class="ep-title-wrap"><span class="ep-title">Create Contract</span></div>'
     +'</div>'
     +'<div class="ct-choose-sub">Pick the type of engagement. Each one has its own intake, its own statuses and its own compliance checks.</div>'
-    +'<div class="ct-choose-grid">'+CT_TYPE_ORDER.map(card).join('')+'</div>'
+    +'<div class="ct-land-grid">'+CT_TYPE_ORDER.map(card).join('')+'</div>'
     +'</div>';
 }
 /* Where the open intake was started from, so step one's Back returns there.
@@ -5352,9 +5375,6 @@ function buildContractsListingHTML(){
   const typeHdr=isAll?'Type':cfg.typeCol;
   return '<div class="lp-page">'
     +dashboardBackHTML()
-    /* Having entered through the type cards, the gate needs a visible door
-       back or that first screen becomes unreachable. */
-    +'<button class="ep-back" style="margin:0 0 14px" onclick="ctBackToTypes()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Contract types</button>'
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
@@ -5991,13 +6011,17 @@ function submitAddPayhead(){
    for the same piece of work. So the popup takes a LIST: one row per holiday,
    each with its own name, added and removed in place, saved as a batch. */
 
-const HD_TYPE_TONE={'Public Holiday':'ok','Optional Holiday':'info','Company Holiday':'idle'};
+/* Filled from HD_TYPE_MASTER by hdTypesSync (core.js): tone follows category. */
+const HD_TYPE_TONE={};
+hdTypesSync();
+function hdTypeOf(name){return HD_TYPE_MASTER.find(function(t){return t.name===name;})||null;}
+function hdIsOptionalType(name){const t=hdTypeOf(name);return !!t&&t.category==='Optional';}
 /* The column is called Type inside a table whose subject is already holidays,
    so the pill says "Public", not "Public Holiday" — the second word is the
    table's own heading repeated on every row. The panel spells it out in full,
    where there is room and nothing to repeat. */
 function hdTypeBadge(t){
-  return '<span class="lp-status-badge tone-'+(HD_TYPE_TONE[t]||'idle')+'" style="min-width:0">'
+  return '<span class="lp-status-badge tone-'+(hdIsOptionalType(t)?'info':'idle')+'" style="min-width:0">'
     +String(t||'—').replace(/ Holiday$/,'')+'</span>';
 }
 /* "26 Jan 2026" answers WHEN; it does not answer HOW SOON, which is the thing
@@ -6284,7 +6308,8 @@ function buildHolidaysPageHTML(){
       return '<tr class="hd-row'+(hdSelectedId===h.id?' lp-row-selected':'')+'" id="hd-row-'+h.id+'" style="cursor:pointer" onclick="openHdSidebar('+h.id+')">'
         +'<td class="lp-c-n">'+(i+1)+'</td>'
         +'<td><span style="color:var(--orange);font-weight:500">'+h.name+'</span>'
-          +(h.id===nextId?'<span class="hd-next-chip" title="The next holiday coming up">Next</span>':'')+'</td>'
+          +(h.id===nextId?'<span class="hd-next-chip" title="The next holiday coming up">Next</span>':'')
+          +(hdIsOptionalType(h.type)?'<span class="hd-next-chip hd-optional-chip" title="Employees choose whether to take it">Optional</span>':'')+'</td>'
         /* Date and its weekday in one cell; Repeats is on the panel. */
         +'<td style="white-space:nowrap"><div class="lp-c-plain">'+hdDateLabel(h.date)+'</div><div class="lp-c-sub">'+(hdDayName(h.date)||'—')
           +(hdIsWeekend(h.date)?'<span class="hd-weekend-chip" title="Falls on a weekend — no working day is lost">Weekend</span>':'')+'</div></td>'
@@ -6297,7 +6322,7 @@ function buildHolidaysPageHTML(){
         +'</tr>';
     }),'<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">No holidays match this filter.</td></tr>');
   return '<div class="lp-page">'
-    +dashboardBackHTML()
+    +dashboardBackHTML(true)
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
@@ -6322,6 +6347,194 @@ function buildHolidaysPageHTML(){
     +'<div class="lp-split-sb'+(hdSelectedId?' open':'')+'" id="hd-split-sb"><div class="lp-isb" id="hd-isb-inner">'+(hdSelectedId?sbRender(renderHdSidebar,'hd'):'')+'</div></div>'
     +'</div></div>'
     +(hdModalOpen?buildAddHolidaysModalHTML():'');
+}
+
+/* ── Holiday Types (FR-12.1, FR-12.2) ─────────────────────────────────────
+   The master behind every Type picker on Holidays. Regular types are days
+   everyone gets; Optional ones are chosen by the employee. A type in use by a
+   holiday can be deactivated (it leaves the pickers) but not deleted. */
+const HDT_COUNTRIES=['India','United Kingdom','Germany','France','Italy','Netherlands','United States'];
+let hdtQ='',hdtCat='',hdtTile='',hdtModal=null,hdtConfirm=null,hdtNextId=4;
+function openHolidayTypes(){hdtQ='';hdtCat='';hdtTile='';hdtModal=null;hdtConfirm=null;navigatePage('holiday-types');}
+function hdtUseCount(name,yearOnly){
+  const yr=String(new Date().getFullYear());
+  return holidaysData.filter(function(h){return h.type===name&&(!yearOnly||hdYearOf(h.date)===yr);}).length;
+}
+function hdtRows(){
+  return HD_TYPE_MASTER.filter(function(t){
+    if(hdtCat&&t.category!==hdtCat)return false;
+    if(hdtTile==='Inactive'&&t.status!=='Inactive')return false;
+    if((hdtTile==='Regular'||hdtTile==='Optional')&&(t.category!==hdtTile||t.status!=='Active'))return false;
+    if(hdtQ&&!lpSearchMatch(hdtQ,{name:t.name,category:t.category,countries:t.countries,desc:t.desc||''}))return false;
+    return true;
+  });
+}
+function hdtApply(){const c=getCSValue('hdt-f-cat');hdtCat=c&&c!=='All Categories'?c:'';hdtQ=lpSearchValue('hdt-f-q');renderADTPage();}
+function hdtReset(){hdtQ='';hdtCat='';hdtTile='';renderADTPage();}
+function hdtToggleTile(v){hdtTile=hdtTile===v?'':v;renderADTPage();}
+function hdtToggleMenu(id,e){
+  if(e)e.stopPropagation();
+  const mid='hdtm-'+id;
+  document.querySelectorAll('.ct-action-menu').forEach(function(m){if(m.id!==mid)m.classList.remove('open');});
+  const m=document.getElementById(mid);if(!m)return;
+  const willOpen=!m.classList.contains('open');
+  m.classList.toggle('open');
+  if(willOpen&&e){const wrap=e.target.closest('.ct-action-wrap');if(wrap&&typeof placeActionMenu==='function')placeActionMenu(m,wrap);}
+}
+function hdtCloseMenus(){document.querySelectorAll('.ct-action-menu.open').forEach(function(m){m.classList.remove('open');});}
+function hdtSetStatus(id){
+  hdtCloseMenus();
+  const t=HD_TYPE_MASTER.find(function(x){return x.id===id;});if(!t)return;
+  t.status=t.status==='Active'?'Inactive':'Active';
+  hdTypesSync();
+  showToast('Holiday type '+(t.status==='Active'?'activated':'deactivated'),'success','"'+t.name+'"'+(t.status==='Active'?' is back in the Type lists.':' no longer appears in the Type lists.'));
+  renderADTPage();
+}
+function hdtAskDelete(id){hdtCloseMenus();hdtConfirm={id:id};renderADTPage();}
+function hdtDelete(){
+  const i=HD_TYPE_MASTER.findIndex(function(x){return hdtConfirm&&x.id===hdtConfirm.id;});
+  hdtConfirm=null;
+  if(i<0||hdtUseCount(HD_TYPE_MASTER[i].name)){renderADTPage();return;}
+  const name=HD_TYPE_MASTER[i].name;
+  HD_TYPE_MASTER.splice(i,1);hdTypesSync();
+  showToast('Holiday type deleted','success','"'+name+'" has been removed.');
+  renderADTPage();
+}
+function hdtOpen(id){
+  hdtCloseMenus();
+  const t=id?HD_TYPE_MASTER.find(function(x){return x.id===id;}):null;
+  hdtModal={id:t?t.id:null,name:t?t.name:'',category:t?t.category:'Regular',
+    countries:t&&t.countries!=='All'?String(t.countries).split(', '):[],desc:t?(t.desc||''):'',err:''};
+  renderADTPage();
+  setTimeout(function(){const el=document.getElementById('hdt-name');if(el)el.focus();},0);
+}
+function hdtClose(){hdtModal=null;renderADTPage();}
+// What has been typed is read back before any repaint, so a click never wipes it.
+function hdtSync(){
+  if(!hdtModal)return;
+  const n=document.getElementById('hdt-name'),d=document.getElementById('hdt-desc');
+  if(n)hdtModal.name=n.value;if(d)hdtModal.desc=d.value;
+}
+function hdtSetCat(c){hdtSync();hdtModal.category=c;renderADTPage();}
+function hdtToggleCountry(c){
+  hdtSync();
+  if(c==='All'){hdtModal.countries=[];}
+  else{
+    const i=hdtModal.countries.indexOf(c);
+    if(i>=0)hdtModal.countries.splice(i,1);else hdtModal.countries.push(c);
+    if(hdtModal.countries.length===HDT_COUNTRIES.length)hdtModal.countries=[];
+  }
+  renderADTPage();
+}
+function hdtSave(){
+  hdtSync();
+  const m=hdtModal,name=m.name.trim();
+  if(!name){m.err='Enter a name for the holiday type.';renderADTPage();return;}
+  if(HD_TYPE_MASTER.some(function(x){return x.id!==m.id&&x.name.toLowerCase()===name.toLowerCase();})){
+    m.err='A holiday type called "'+name+'" already exists.';renderADTPage();return;
+  }
+  const countries=m.countries.length?HDT_COUNTRIES.filter(function(c){return m.countries.indexOf(c)>=0;}).join(', '):'All';
+  if(m.id){
+    const t=HD_TYPE_MASTER.find(function(x){return x.id===m.id;});
+    const old=t.name;
+    t.name=name;t.category=m.category;t.countries=countries;t.desc=m.desc.trim();
+    // Holidays filed under the old name follow the rename.
+    if(old!==name)holidaysData.forEach(function(h){if(h.type===old)h.type=name;});
+    showToast('Holiday type updated','success','"'+name+'" has been saved.');
+  }else{
+    HD_TYPE_MASTER.push({id:hdtNextId++,name:name,category:m.category,countries:countries,status:'Active',desc:m.desc.trim()});
+    showToast('Holiday type added','success','"'+name+'" is now in the Holidays Type lists.');
+  }
+  hdTypesSync();
+  hdtModal=null;renderADTPage();
+}
+function buildHolidayTypeModalHTML(){
+  const m=hdtModal;if(!m)return '';
+  const card=function(c,sub){
+    return '<label class="hdt-cat-card'+(m.category===c?' is-on':'')+'" onclick="hdtSetCat(\''+c+'\')">'
+      +'<input type="radio" name="hdt-cat"'+(m.category===c?' checked':'')+'>'
+      +'<span><span class="hdt-cat-name">'+c+'</span><span class="hdt-cat-sub">'+sub+'</span></span></label>';
+  };
+  const chip=function(c,on){return '<button type="button" class="hdt-chip'+(on?' is-on':'')+'" onclick="hdtToggleCountry(\''+c+'\')">'+(c==='All'?'All Countries':c)+'</button>';};
+  return '<div class="ct-modal-overlay" onclick="hdtClose()">'
+    +'<div class="ct-modal ct-modal--form" style="max-width:520px" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+(m.id?'Edit Holiday Type':'Add Holiday Type')+'</span>'
+      +'<button class="ct-modal-close" onclick="hdtClose()" title="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
+    +'<div class="hdt-form">'
+      +'<div class="hdt-field"><label class="hdt-label" for="hdt-name">Name <span class="lp-logs-form-req">*</span></label>'
+        +'<input class="ep-form-input" id="hdt-name" type="text" maxlength="60" placeholder="e.g. Festival Holiday" value="'+attrSafe(m.name)+'" onkeydown="if(event.key===\'Enter\')hdtSave()">'
+        +(m.err?'<div class="hdt-err">'+sbEsc(m.err)+'</div>':'')+'</div>'
+      +'<div class="hdt-field"><div class="hdt-label">Category <span class="lp-logs-form-req">*</span></div>'
+        +'<div class="hdt-cats">'+card('Regular','Everyone gets the day off')+card('Optional','Employees choose to take it')+'</div></div>'
+      +'<div class="hdt-field"><div class="hdt-label">Countries</div>'
+        +'<div class="hdt-chips">'+chip('All',!m.countries.length)+HDT_COUNTRIES.map(function(c){return chip(c,m.countries.indexOf(c)>=0);}).join('')+'</div></div>'
+      +'<div class="hdt-field"><label class="hdt-label" for="hdt-desc">Description</label>'
+        +'<textarea class="lp-logs-form-textarea hdt-desc" id="hdt-desc" rows="3" placeholder="What this type is used for">'+sbEsc(m.desc)+'</textarea></div>'
+    +'</div>'
+    +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
+      +'<button class="ep-cancel-btn" onclick="hdtClose()">Cancel</button>'
+      +'<button class="ep-save-btn" onclick="hdtSave()">'+(m.id?'Save Changes':'Add Holiday Type')+'</button>'
+    +'</div></div></div></div>';
+}
+function buildHdtConfirmHTML(){
+  if(!hdtConfirm)return '';
+  const t=HD_TYPE_MASTER.find(function(x){return x.id===hdtConfirm.id;});if(!t)return '';
+  return '<div class="ct-modal-overlay" onclick="hdtConfirm=null;renderADTPage()">'
+    +'<div class="ct-modal" style="max-width:420px" role="alertdialog" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">Delete holiday type?</span></div>'
+    +'<p class="ct-modal-sub">"'+sbEsc(t.name)+'" is not used by any holiday. Deleting it removes it from every Type list. This cannot be undone.</p>'
+    +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
+      +'<button class="ep-cancel-btn" onclick="hdtConfirm=null;renderADTPage()">Cancel</button>'
+      +'<button class="ep-save-btn is-danger" onclick="hdtDelete()">Delete</button>'
+    +'</div></div></div></div>';
+}
+function buildHolidayTypesHTML(){
+  const all=HD_TYPE_MASTER;
+  const nReg=all.filter(function(t){return t.status==='Active'&&t.category==='Regular';}).length;
+  const nOpt=all.filter(function(t){return t.status==='Active'&&t.category==='Optional';}).length;
+  const nIn=all.filter(function(t){return t.status==='Inactive';}).length;
+  const rows=hdtRows();
+  const filtered=!!(hdtQ||hdtCat||hdtTile);
+  const pgn=listPage('holiday-types',[hdtQ,hdtCat,hdtTile].join('|'),rows.map(function(t,i){
+    const n=hdtUseCount(t.name,true),used=hdtUseCount(t.name)>0;
+    return '<tr id="hdt-row-'+t.id+'">'
+      +'<td class="lp-c-n">'+(i+1)+'</td>'
+      +'<td><div class="lp-c-main">'+sbEsc(t.name)+'</div><div class="lp-c-sub">'+n+' holiday'+(n===1?'':'s')+' this year</div></td>'
+      +'<td><span class="lp-status-badge tone-'+(t.category==='Optional'?'info':'idle')+'" style="min-width:0">'+t.category+'</span></td>'
+      +'<td>'+(t.countries==='All'?'All Countries':sbEsc(t.countries))+'</td>'
+      +'<td><span class="lp-status-badge tone-'+statusTone(t.status)+'">'+t.status+'</span></td>'
+      +'<td onclick="event.stopPropagation()"><div class="ct-action-wrap">'
+        +'<button class="ct-action-btn" onclick="hdtToggleMenu('+t.id+',event)"><span>Action</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></button>'
+        +'<div class="ct-action-menu" id="hdtm-'+t.id+'">'
+          +'<div class="ct-act-item" onclick="hdtOpen('+t.id+')">Edit</div>'
+          +'<div class="ct-act-item" onclick="hdtSetStatus('+t.id+')">'+(t.status==='Active'?'Deactivate':'Activate')+'</div>'
+          +(used?'':'<div class="ct-act-item" style="color:var(--st-bad-fg)" onclick="hdtAskDelete('+t.id+')">Delete</div>')
+        +'</div></div></td>'
+      +'</tr>';
+  }),filtered?lpEmpty('filtered',{cols:6,clearCall:'hdtReset()'})
+    :lpEmpty('none',{cols:6,thing:'holiday types',actionLabel:'+ Holiday Type',actionCall:'hdtOpen(null)'}));
+  const tile=function(v,n,tone){
+    return '<div class="listing-stat'+(hdtTile===v?' stat-selected':'')+'" onclick="hdtToggleTile(\''+v+'\')"><div class="listing-stat-count" style="color:var(--st-'+tone+'-fg)">'+n+'</div><div class="listing-stat-label">'+v+'</div></div>';
+  };
+  return '<div class="lp-page">'
+    +'<button class="ep-back" onclick="navigatePage(\'holidays\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to Holidays</button>'
+    +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
+    +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
+    +'<div class="lp-filter-bar-label">Select Filter</div>'
+    +'<div class="lp-filter-bar-row">'
+    +lpSearchField('hdt-f-q',hdtQ,'Search holiday type','hdtApply()')
+    +apCS('hdt-f-cat',['Regular','Optional'],hdtCat,'All Categories')
+    +clearFiltersBtn([hdtQ,hdtCat,hdtTile],'hdtReset()')
+    +'<button class="lp-pill-search" onclick="hdtApply()">Search</button>'
+    +'</div></div>'
+    +'<div class="listing-stats">'+tile('Regular',nReg,'idle')+tile('Optional',nOpt,'info')+tile('Inactive',nIn,'bad')+'</div>'
+    +'</div>'
+    +'<div class="lp-table-card" style="margin-top:14px">'
+    +'<table class="lp-table"><thead><tr><th>S. No</th><th>Holiday Type</th><th>Category</th><th>Countries</th><th>Status</th><th>Action</th></tr></thead>'
+    +'<tbody>'+pgn.rows+'</tbody></table>'
+    +pgn.pager
+    +'</div></div>'
+    +buildHolidayTypeModalHTML()+buildHdtConfirmHTML();
 }
 
 /* ── Create popup: a LIST of holidays, not one ─────────────────────────────
@@ -6766,6 +6979,7 @@ function buildLeavePoliciesHTML(){
     +'</tr>'),'<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">No leave policies match this filter.</td></tr>');
   const sbInner=lpSidebarPolicyId?sbRender(renderLPSidebar,'leave-policy'):'';
   return '<div class="lp-page">'
+    +dashboardBackHTML()
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
@@ -8559,7 +8773,7 @@ function buildMyProfileHTML(){
       <button class="ep-save-btn prof-edit-btn">${iEdit} Edit Profile</button>
     </div>`;
 
-  return `<div class="ep-page prof-page">${heroCard}${tabBar}<div class="prof-tab-body">${buildProfTabContent()}</div></div>`;
+  return `<div class="ep-page prof-page">${dashboardBackHTML(true)}${heroCard}${tabBar}<div class="prof-tab-body">${buildProfTabContent()}</div></div>`;
 }
 
 /* The body of the selected tab, and nothing around it. Kept separate from

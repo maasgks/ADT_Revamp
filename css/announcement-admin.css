@@ -25,6 +25,7 @@
 .anm-window.tone-ok,.anm-when.tone-ok{background:var(--st-ok-bg);border-color:var(--st-ok-bd);color:#166534}
 .anm-window.tone-wait,.anm-when.tone-wait{background:var(--st-wait-bg);border-color:var(--st-wait-bd);color:var(--st-wait-fg)}
 .anm-when.tone-bad{background:var(--st-bad-bg);border-color:var(--st-bad-bd);color:var(--st-bad-fg)}
+.anm-window.tone-info,.anm-when.tone-info{background:var(--st-info-bg);border-color:var(--st-info-bd);color:var(--st-info-fg)}
 
 /* ── Form ── */
 /* Flat sections split by a rule: the page already puts the form in a card,

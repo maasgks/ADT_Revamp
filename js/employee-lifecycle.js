@@ -1441,7 +1441,76 @@ function empActionCellHTML(kind,emp){
        panel, and its Logs tab, already). */
     +'<div class="ct-action-menu emp-act-menu" id="empm-'+kind+'-'+emp.id+'">'
       +items
+      +empPwdMenuItem(kind,emp)
     +'</div></div>';
+}
+
+/* ── Set / Change Password (FR-05.4) ──────────────────────────────────────
+   Super Admin and HR only. "Set" for someone who has never had a password
+   (hasPassword:false), "Change" for everyone else. The popup reuses My
+   Profile's Change Password pieces (.cp-*, js/pages.js). */
+function empPwdCan(){return currentRole==='Super Admin'||currentRole==='HR';}
+function empPwdMenuItem(kind,emp){
+  if(!empPwdCan())return '';
+  var label=emp.hasPassword===false?'Set Password':'Change Password';
+  return '<div style="height:1px;background:var(--border);margin:4px 0"></div>'
+    +'<div class="ct-act-item emp-act-item" onclick="empOpenPwd(\''+kind+'\','+emp.id+')"><span class="emp-act-label">'+label+'</span></div>';
+}
+let empPwdModal=null;
+function empOpenPwd(kind,id){
+  document.querySelectorAll('.ct-action-menu').forEach(function(m){m.classList.remove('open');});
+  if(!empPwdCan())return;
+  var emp=empFind(kind,id);if(!emp)return;
+  empPwdModal={kind:kind,id:id,set:emp.hasPassword===false};
+  var act=empPwdModal.set?'Set':'Change';
+  var x='<button class="ct-modal-close" onclick="empPwdClose()" title="Close"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
+  var inp=function(id,label,ph){
+    return '<div class="ep-form-group"><label class="ep-form-label" for="'+id+'">'+label+' <span class="req">*</span></label>'
+      +'<div class="cp-input-wrap"><input class="ep-form-input" id="'+id+'" type="password" placeholder="'+ph+'" autocomplete="new-password" oninput="empPwdCheck()">'
+      +'<button type="button" class="cp-eye" title="Show password" aria-label="Show password" onclick="cpEye(\''+id+'\',this)">'+CP_EYE+'</button></div></div>';
+  };
+  var tick='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  var rule=function(k,l){return '<li class="cp-rule" data-ep="'+k+'"><span class="cp-rule-dot">'+tick+'</span>'+l+'</li>';};
+  var host=document.getElementById('emp-pwd-modal');
+  if(!host){host=document.createElement('div');host.id='emp-pwd-modal';document.body.appendChild(host);}
+  host.innerHTML='<div class="ct-modal-overlay" onclick="empPwdClose()"><div class="ct-modal" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+act+' password - '+empLifeHtml(emp.name)+'</span>'+x+'</div>'
+    +'<div class="cp-form">'
+      +inp('emp-pwd-new','New password','Enter new password')
+      +inp('emp-pwd-confirm','Confirm password','Re-enter new password')
+      +'<div class="cp-rules"><ul>'
+        +rule('len','At least 8 characters')+rule('num','One number')+rule('up','One uppercase letter')+rule('match','Matches confirm password')
+      +'</ul></div>'
+      +'<div class="cs-toggle-row"><span class="cs-toggle-label">Ask to change at next login</span>'
+        +'<label class="cs-toggle"><input type="checkbox" id="emp-pwd-force" checked><span class="cs-toggle-slider"></span></label></div>'
+    +'</div>'
+    +'<div class="ct-modal-foot"><div class="ct-modal-btns"><button class="btn-outline" onclick="empPwdClose()">Cancel</button>'
+      +'<button class="btn-primary" id="emp-pwd-save" disabled onclick="empPwdSave()">'+act+' Password</button></div></div>'
+    +'</div></div>';
+  var f=document.getElementById('emp-pwd-new');if(f)f.focus();
+}
+function empPwdRules(){
+  var nw=cpVal('emp-pwd-new'),cf=cpVal('emp-pwd-confirm');
+  return {len:nw.length>=8,num:/\d/.test(nw),up:/[A-Z]/.test(nw),match:!!nw&&nw===cf};
+}
+function empPwdCheck(){
+  var r=empPwdRules();
+  document.querySelectorAll('#emp-pwd-modal .cp-rule').forEach(function(li){li.classList.toggle('is-ok',!!r[li.dataset.ep]);});
+  var b=document.getElementById('emp-pwd-save');
+  if(b)b.disabled=!(r.len&&r.num&&r.up&&r.match);
+}
+function empPwdClose(){
+  empPwdModal=null;
+  var host=document.getElementById('emp-pwd-modal');if(host)host.remove();
+}
+function empPwdSave(){
+  var m=empPwdModal;if(!m)return;
+  var r=empPwdRules();if(!(r.len&&r.num&&r.up&&r.match))return;
+  var emp=empFind(m.kind,m.id);if(!emp)return;
+  emp.hasPassword=true;
+  empPwdClose();
+  showToast('Password updated','success',emp.name);
+  renderADTPage();   // the row menu now reads "Change Password"
 }
 function toggleEmpAction(kind,id,e){
   if(e)e.stopPropagation();
@@ -1901,6 +1970,10 @@ const EMP_LIFE_SEED={
       L('verified','18 Nov 2021','02:00:00 PM','Documents verified on the first pass.'),
       L('doc-request','15 Nov 2021','10:00:00 AM','Documents already on file.',{extra:{noDocs:true}}),
       L('onboarding','15 Nov 2021','09:30:00 AM','Date of Joining set to 21 Nov 2021.')
+    ],
+    11:[   // FR-05.3 sample (Jena Vincent)
+      L('active','02 Jun 2025','09:00:00 AM','',{extra:{details:[D('Performed By','System'),D('Onboarding','Completed')]}}),
+      L('onboarding','26 May 2025','10:30:00 AM','Offer accepted. Date of Joining set to 02 Jun 2025.')
     ]
   },
   ge:{

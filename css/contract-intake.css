@@ -225,3 +225,10 @@
 .ct-form-page .cd-trigger{border-width:1px}
 .ct-form-page .cd-trigger.cd-open{border-color:var(--orange)}
 .ct-form-page .ci-dd-trigger{font-size:13px}
+/* Same vertical rhythm as .ci-page above. .ep-page is a flex column with an
+   18px gap, which ADDED to the wizard's own margins (stepper 28+18, cards
+   16+18). As a block, spacing comes from the margins alone and the last card's
+   margin collapses into the footer's, as on the Immigration / Contractor forms:
+   18 under the top row, 22 under the title and the stepper, 16 between cards,
+   22 above the footer. */
+.ep-page.ct-form-page{display:block}

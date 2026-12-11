@@ -73,6 +73,10 @@ const sbIco={
   calStar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M12 12.6l1.15 2.35 2.6.38-1.88 1.83.44 2.59L12 18.53l-2.31 1.22.44-2.59-1.88-1.83 2.6-.38z"/></svg>',
   dollar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
   gauge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+  // FR-13.1: payroll without a currency symbol - a banknote for the group, a
+  // calendar with a tick (a pay run on its date) for the Payroll page.
+  banknote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg>',
+  calCheck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg>',
   receipt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1V2l-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13" y2="15"/></svg>',
   wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7V5.5A1.5 1.5 0 0 0 18.5 4H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M16.5 14h.01"/></svg>',
   card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M6 15h2"/><path d="M12 15h4"/></svg>',
@@ -104,7 +108,7 @@ const sidebarItems=[
     {id:'teams',label:'Teams',color:'blue',icon:sbIco.users}
   ]},
   {dropdown:'Contracts',color:'teal',icon:sbIco.fileCheck,children:[
-    {id:'contracts',label:'Overview',color:'teal',icon:sbIco.fileCheck},
+    {id:'contracts',label:'All Contracts',color:'teal',icon:sbIco.fileCheck},
     {id:'contract-templates',label:'Templates',color:'teal',icon:sbIco.fileText}
   ]},
   {id:'hr-docs',label:'HR Docs',color:'blue',icon:sbIco.folderDoc},
@@ -131,8 +135,8 @@ const sidebarItems=[
     {id:'leave-policies',label:'Leave Policies',color:'teal',icon:sbIco.fileText},
     {id:'holidays',label:'Holidays',color:'teal',icon:sbIco.calStar}
   ]},
-  {dropdown:'Payroll Management',color:'green',icon:sbIco.dollar,children:[
-    {id:'payroll',label:'Payroll',color:'green',icon:sbIco.dollar},
+  {dropdown:'Payroll Management',color:'green',icon:sbIco.banknote,children:[
+    {id:'payroll',label:'Payroll',color:'green',icon:sbIco.calCheck},
     // The rules. Who gets which payhead lives on Employees → Salary Details.
     {id:'payheads',label:'Payheads',color:'green',icon:sbIco.receipt}
   ]},
@@ -682,7 +686,7 @@ function logPush(rec,fixture,status,comment,user){
   seedLogs(rec,fixture).unshift({date:s.date,time:s.time,user:user||CURRENT_USER,status:status,action:comment});
 }
 
-function getPageMeta(pg){if(pg==='cfg-overview')return{title:'Overview',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-systems')return{title:'Systems',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-system-detail'){const s=cfgSystems.find(x=>x.id===selectedCfgSystemId);return{title:s?s.name:'System',context:'Configure',filters:[],columns:[],rows:[]};}if(pg==='cfg-system-add')return{title:'Add Custom System',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-data-foundation')return{title:'Data Foundation',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-model-detail'){const m=cfgModels.find(x=>x.id===selectedCfgModelId);return{title:m?m.name:'Model',context:'Configure',filters:[],columns:[],rows:[]};}if(pg==='cfg-model-add')return{title:'New Model',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-context-journey')return{title:'Context & Journey',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-journey-detail'){const j=cfgJourneys.find(x=>x.id===selectedCfgJourneyId);return{title:j?j.name:'Journey',context:'Configure',filters:[],columns:[],rows:[]};}if(pg==='cfg-agents')return{title:'Agents',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='ai-executive')return{title:'AI Executive',context:'AI Executive',filters:[],columns:[],rows:[]};if(pg==='ai-journey-detail'){const j=aiJourneys.find(x=>x.id===selectedAIJourneyId);return{title:j?j.name:'Journey Detail',context:'AI Executive',filters:[],columns:[],rows:[]};}if(pg==='ai-automate-form'){const j=aiJourneys.find(x=>x.id===selectedAIJourneyId);return{title:'Automate Journey',context:j?j.name:'AI Executive',filters:[],columns:[],rows:[]};}if(pg==='ai-contract-assistant')return{title:'AI Contract Assistant',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-proposal-created')return{title:'Proposal Created',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-proposal-waiting-approval')return{title:'Waiting for Approval',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='contract-eor'||pg==='contract-peo'||pg==='contract-type-select')return{title:'Create a Contract',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='contract-immigration')return{title:'New Immigration Request',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='contract-contractor')return{title:'New Contractor Request',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-employee-created')return{title:'Employee Created',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-contract-document')return{title:'Contract Document',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-contract-waiting-approval')return{title:'Waiting for Approval',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-onboarding-run')return{title:'Onboarding',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-journey-complete')return{title:'Journey Complete',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-active-automation'){const j=aiJourneys.find(x=>x.id===selectedAIJourneyId);return{title:j?j.name+' Automation':'Active Automation',context:'AI Executive',filters:[],columns:[],rows:[]};}if(pg==='ai-run-detail')return{title:'Run '+selectedAIRunId,context:'AI Executive',filters:[],columns:[],rows:[]};if(pg==='ai-journey-run'){const flow=aiRunFlows[aiRunFlowJourneyId];return{title:flow?flow.entryLabel:'AI Executive',context:'AI Executive',filters:[],columns:[],rows:[]};}if(pg==='cost-calculator')return{title:'Cost Calculator',context:'Cost Calculator',filters:[],columns:[],rows:[]};if(pg==='holidays')return{title:'Holidays',context:'Holidays',filters:[],columns:[],rows:[]};if(pg==='leave-balance')return{title:'Leave Balance',context:'Leave Balance',filters:[],columns:[],rows:[]};if(pg==='leave-policies')return{title:'Leave Policies',context:'Leave Policies',filters:[],columns:[],rows:[]};if(pg==='leave-policy-edit')return{title:'Edit Leave Policy',context:'Leave Policy',filters:[],columns:[],rows:[]};if(pg==='team-add')return{title:'Create New Team',context:'Teams',filters:[],columns:[],rows:[]};if(pg==='employee-add')return{title:'Create New Employee',context:'Employees',filters:[],columns:[],rows:[]};if(pg==='employees')return{title:'Employees',context:'Employees',filters:[],columns:[],rows:[]};if(pg==='direct')return{title:'Direct Employee',context:'Direct Employee',filters:[],columns:[],rows:[]};if(pg==='global')return{title:'Global Employee',context:'Global Employee',filters:[],columns:[],rows:[]};if(pg==='timesheet')return{title:'Timesheets',context:'Timesheet',filters:[],columns:[],rows:[]};if(pg==='my-timesheet')return{title:'My Timesheet',context:'My Timesheet',filters:[],columns:[],rows:[]};if(pg==='all-timesheet')return{title:'All Timesheet',context:'All Timesheet',filters:[],columns:[],rows:[]};if(pg==='at-timesheet-view')return{title:(atViewedEmp?atViewedEmp.name+' — Timesheet':'Timesheet'),context:'All Timesheet',filters:[],columns:[],rows:[]};if(pg==='my-profile')return{title:'My Profile',context:'My Profile',filters:[],columns:[],rows:[]};if(pg==='support-tickets')return{title:'Tickets',context:'Tickets',filters:[],columns:[],rows:[]};if(pg==='chats')return{title:'Chats',context:'Chats',filters:[],columns:[],rows:[]};if(pg==='switch-entity')return{title:'Switch Entity',context:'Switch Entity',filters:[],columns:[],rows:[]};if(pg==='compliance')return{title:'Compliance Item',context:'Compliance Item',filters:[],columns:[],rows:[]};if(pg==='rates-rules')return{title:'Rates & Rules',context:'Rates & Rules',filters:[],columns:[],rows:[]};if(pg==='payheads')return{title:'Payheads',context:'Payheads',filters:[],columns:[],rows:[]};if(pg==='contract-templates')return{title:'Contract Templates',context:'Contract Templates',filters:[],columns:[],rows:[]};return supportPageMeta[pg]||supportPageMeta.dashboard;}
+function getPageMeta(pg){if(pg==='cfg-overview')return{title:'Overview',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-systems')return{title:'Systems',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-system-detail'){const s=cfgSystems.find(x=>x.id===selectedCfgSystemId);return{title:s?s.name:'System',context:'Configure',filters:[],columns:[],rows:[]};}if(pg==='cfg-system-add')return{title:'Add Custom System',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-data-foundation')return{title:'Data Foundation',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-model-detail'){const m=cfgModels.find(x=>x.id===selectedCfgModelId);return{title:m?m.name:'Model',context:'Configure',filters:[],columns:[],rows:[]};}if(pg==='cfg-model-add')return{title:'New Model',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-context-journey')return{title:'Context & Journey',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='cfg-journey-detail'){const j=cfgJourneys.find(x=>x.id===selectedCfgJourneyId);return{title:j?j.name:'Journey',context:'Configure',filters:[],columns:[],rows:[]};}if(pg==='cfg-agents')return{title:'Agents',context:'Configure',filters:[],columns:[],rows:[]};if(pg==='ai-executive')return{title:'AI Executive',context:'AI Executive',filters:[],columns:[],rows:[]};if(pg==='ai-journey-detail'){const j=aiJourneys.find(x=>x.id===selectedAIJourneyId);return{title:j?j.name:'Journey Detail',context:'AI Executive',filters:[],columns:[],rows:[]};}if(pg==='ai-automate-form'){const j=aiJourneys.find(x=>x.id===selectedAIJourneyId);return{title:'Automate Journey',context:j?j.name:'AI Executive',filters:[],columns:[],rows:[]};}if(pg==='ai-contract-assistant')return{title:'AI Contract Assistant',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-proposal-created')return{title:'Proposal Created',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-proposal-waiting-approval')return{title:'Waiting for Approval',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='contract-eor'||pg==='contract-peo'||pg==='contract-type-select')return{title:'Create a Contract',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='contract-immigration')return{title:'New Immigration Request',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='contract-contractor')return{title:'New Contractor Request',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-employee-created')return{title:'Employee Created',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-contract-document')return{title:'Contract Document',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-contract-waiting-approval')return{title:'Waiting for Approval',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-onboarding-run')return{title:'Onboarding',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-journey-complete')return{title:'Journey Complete',context:'Contracts',filters:[],columns:[],rows:[]};if(pg==='ai-active-automation'){const j=aiJourneys.find(x=>x.id===selectedAIJourneyId);return{title:j?j.name+' Automation':'Active Automation',context:'AI Executive',filters:[],columns:[],rows:[]};}if(pg==='ai-run-detail')return{title:'Run '+selectedAIRunId,context:'AI Executive',filters:[],columns:[],rows:[]};if(pg==='ai-journey-run'){const flow=aiRunFlows[aiRunFlowJourneyId];return{title:flow?flow.entryLabel:'AI Executive',context:'AI Executive',filters:[],columns:[],rows:[]};}if(pg==='cost-calculator')return{title:'Cost Calculator',context:'Cost Calculator',filters:[],columns:[],rows:[]};if(pg==='holidays')return{title:'Holidays',context:'Holidays',filters:[],columns:[],rows:[]};if(pg==='holiday-types')return{title:'Holiday Types',context:'Holidays',filters:[],columns:[],rows:[]};if(pg==='hr-docs-all')return{title:'HR Docs',context:'HR Docs',filters:[],columns:[],rows:[]};if(pg==='leave-balance')return{title:'Leave Balance',context:'Leave Balance',filters:[],columns:[],rows:[]};if(pg==='leave-policies')return{title:'Leave Policies',context:'Leave Policies',filters:[],columns:[],rows:[]};if(pg==='leave-policy-edit')return{title:'Edit Leave Policy',context:'Leave Policy',filters:[],columns:[],rows:[]};if(pg==='team-add')return{title:'Create New Team',context:'Teams',filters:[],columns:[],rows:[]};if(pg==='employee-add')return{title:'Create New Employee',context:'Employees',filters:[],columns:[],rows:[]};if(pg==='employees')return{title:'Employees',context:'Employees',filters:[],columns:[],rows:[]};if(pg==='direct')return{title:'Direct Employee',context:'Direct Employee',filters:[],columns:[],rows:[]};if(pg==='global')return{title:'Global Employee',context:'Global Employee',filters:[],columns:[],rows:[]};if(pg==='timesheet')return{title:'Timesheets',context:'Timesheet',filters:[],columns:[],rows:[]};if(pg==='my-timesheet')return{title:'My Timesheet',context:'My Timesheet',filters:[],columns:[],rows:[]};if(pg==='all-timesheet')return{title:'All Timesheet',context:'All Timesheet',filters:[],columns:[],rows:[]};if(pg==='at-timesheet-view')return{title:(atViewedEmp?atViewedEmp.name+' — Timesheet':'Timesheet'),context:'All Timesheet',filters:[],columns:[],rows:[]};if(pg==='my-profile')return{title:'My Profile',context:'My Profile',filters:[],columns:[],rows:[]};if(pg==='support-tickets')return{title:'Tickets',context:'Tickets',filters:[],columns:[],rows:[]};if(pg==='chats')return{title:'Chats',context:'Chats',filters:[],columns:[],rows:[]};if(pg==='switch-entity')return{title:'Switch Entity',context:'Switch Entity',filters:[],columns:[],rows:[]};if(pg==='compliance')return{title:'Compliance Item',context:'Compliance Item',filters:[],columns:[],rows:[]};if(pg==='rates-rules')return{title:'Rates & Rules',context:'Rates & Rules',filters:[],columns:[],rows:[]};if(pg==='payheads')return{title:'Payheads',context:'Payheads',filters:[],columns:[],rows:[]};if(pg==='contract-templates')return{title:'Contract Templates',context:'Contract Templates',filters:[],columns:[],rows:[]};return supportPageMeta[pg]||supportPageMeta.dashboard;}
 function getPageTitle(pg){
   /* Inside one type's listing the header names that type, so "Contracts"
      only ever means the mixed list or the type cards. */
@@ -718,16 +722,25 @@ const SB_STATUS_TONE={
   // asset's working state (like Active); Available is stock on the shelf.
   assigned:'ok',available:'info','in-repair':'wait',returned:'idle',revoked:'bad',
   good:'ok',fair:'wait',poor:'bad',damaged:'bad',
-  lost:'bad',retired:'idle',disposed:'idle','under-repair':'wait',scrap:'bad'
+  lost:'bad',retired:'idle',disposed:'idle','under-repair':'wait',scrap:'bad',
+  // FR-07.4: statuses that used to fall through to grey. 'live' is the
+  // Announcements state (Live / Scheduled / Expired / Inactive).
+  declined:'bad','payment-failed':'bad',
+  'request-changes':'wait','partially-paid':'wait','pending-verification':'wait','draft-generated':'wait',
+  viewed:'info',invited:'info',
+  'ready-to-activate':'ok','work-verified':'ok',generated:'ok',live:'ok',
+  issued:'ok'   // FR-09.2: an HR document that has been sent to the employee
 };
-// Contract pipeline stages get their own ordered palette so a deal's
-// position is readable at a glance. Anything not listed here falls back to
-// its SB_STATUS_TONE colour, so other modules are unaffected.
-const CT_PIPELINE_STEP={
-  submitted:1,'quotation-approved':2,'proposal-sent':3,'proposal-approved':4,
-  'contract-sent':5,'contract-approved':6,onboarding:7,'ready-for-payroll':8
-};
-function statusTone(v){return SB_STATUS_TONE[statusClass(v)]||'idle';}
+/* Anything not in the map still reads grey, but says so once in the console,
+   so a status that slipped through is found rather than quietly greyed out. */
+const SB_TONE_WARNED=new Set();
+function statusTone(v){
+  const k=statusClass(v);
+  const t=SB_STATUS_TONE[k];
+  if(t)return t;
+  if(!SB_TONE_WARNED.has(k)){SB_TONE_WARNED.add(k);console.warn('[status] unmapped: '+k);}
+  return 'idle';
+}
 // `label` is for stores that key a status ('waiting_client') apart from how it
 // reads ('Waiting for Client'); the tone is always taken from the raw value.
 function sbStatus(v,label){
@@ -761,7 +774,7 @@ function sbHero(o){
     +'</div>';
 }
 function titleForAdd(pg){return pg==='dashboard'?'Dashboard':getPageTitle(pg);}
-function getSidebarActivePage(pg){if(pg==='cfg-journey-detail')return 'cfg-context-journey';if(pg==='cfg-system-detail'||pg==='cfg-system-add')return 'cfg-systems';if(pg==='cfg-model-detail'||pg==='cfg-model-add')return 'cfg-data-foundation';if(pg==='team-add')return 'teams';if(pg==='employee-add')return 'employees';if(pg==='direct'||pg==='global')return 'employees';if(pg==='at-timesheet-view'||pg==='my-timesheet'||pg==='all-timesheet')return 'timesheet';if(pg==='leave-policy-edit')return 'leave-policies';if(pg==='ai-journey-detail'||pg==='ai-automate-form'||pg==='ai-active-automation'||pg==='ai-run-detail'||pg==='ai-journey-run')return 'ai-executive';if(pg==='ai-contract-assistant'||pg==='ai-proposal-created'||pg==='ai-proposal-waiting-approval'||pg==='contract-type-select'||pg==='contract-eor'||pg==='contract-peo'||pg==='contract-immigration'||pg==='contract-contractor'||pg==='ai-employee-created'||pg==='ai-contract-document'||pg==='ai-contract-waiting-approval'||pg==='ai-onboarding-run'||pg==='ai-journey-complete')return 'contracts';return pg;}
+function getSidebarActivePage(pg){if(pg==='cfg-journey-detail')return 'cfg-context-journey';if(pg==='cfg-system-detail'||pg==='cfg-system-add')return 'cfg-systems';if(pg==='cfg-model-detail'||pg==='cfg-model-add')return 'cfg-data-foundation';if(pg==='team-add')return 'teams';if(pg==='employee-add')return 'employees';if(pg==='direct'||pg==='global')return 'employees';if(pg==='at-timesheet-view'||pg==='my-timesheet'||pg==='all-timesheet')return 'timesheet';if(pg==='leave-policy-edit')return 'leave-policies';if(pg==='hr-docs-all')return 'hr-docs';if(pg==='holiday-types')return 'holidays';if(pg==='ai-journey-detail'||pg==='ai-automate-form'||pg==='ai-active-automation'||pg==='ai-run-detail'||pg==='ai-journey-run')return 'ai-executive';if(pg==='ai-contract-assistant'||pg==='ai-proposal-created'||pg==='ai-proposal-waiting-approval'||pg==='contract-type-select'||pg==='contract-eor'||pg==='contract-peo'||pg==='contract-immigration'||pg==='contract-contractor'||pg==='ai-employee-created'||pg==='ai-contract-document'||pg==='ai-contract-waiting-approval'||pg==='ai-onboarding-run'||pg==='ai-journey-complete')return 'contracts';return pg;}
 
 function attrSafe(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');}
 function customSelect(id,selected,options,placeholder,variant){
@@ -1059,6 +1072,7 @@ function showAgentModule(pg){
   moduleEl.style.display='block';
   moduleEl.innerHTML=pg==='dashboard'?dashboardContentHTML:buildListingHTML(pg);
   if(pg==='dashboard'&&window.activeDashboardTab&&typeof switchDashboard==='function')switchDashboard(window.activeDashboardTab);
+  if(pg==='dashboard'&&typeof applyDashViews==='function')applyDashViews();
   // The dashboard snapshot is the idle attendance card; the shift it is hiding
   // may still be open. Same restore the ADT view does.
   if(pg==='dashboard'&&typeof _attRestore==='function')_attRestore();
@@ -1671,7 +1685,7 @@ function buildEmployeesHTML(){
     {id:'global',label:'Global Employee',icon:modTabIco.globe}
   ];
   const body=empSubTab==='global'?buildGlobalListingHTML():buildDirectListingHTML();
-  return '<div class="mod-page">'+buildModuleTabsHTML(tabs,empSubTab,'setEmpSubTab')+body+'</div>';
+  return '<div class="mod-page">'+dashboardBackHTML()+buildModuleTabsHTML(tabs,empSubTab,'setEmpSubTab')+body+'</div>';
 }
 function buildTimesheetHTML(){
   const tabs=[
@@ -1679,7 +1693,7 @@ function buildTimesheetHTML(){
     {id:'all',label:'All Timesheet',icon:modTabIco.list}
   ];
   const body=tsSubTab==='all'?buildAllTimesheetHTML():buildMyTimesheetHTML();
-  return '<div class="mod-page">'+buildModuleTabsHTML(tabs,tsSubTab,'setTsSubTab',true)+body+'</div>';
+  return '<div class="mod-page">'+dashboardBackHTML()+buildModuleTabsHTML(tabs,tsSubTab,'setTsSubTab',true)+body+'</div>';
 }
 
 // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ NOTIFICATION POPOVER ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
@@ -1809,12 +1823,26 @@ document.addEventListener('click',function(e){
   if(txt==='Submit for Approval'){showToast('Submitted for approval');return;}
 });
 
+/* A soft tint per person, worked out from the name - nobody assigns or keeps
+   track of colours. The same name always lands on the same tint, so a person
+   is recognisable at a glance on an announcement, in its drawer and in the
+   notifications panel. Six muted tints (.av-tone-0..5, css/main.css), all
+   light, so the avatars stay quiet next to the status colours. */
+const AVATAR_TONES=6;
+function avatarTone(name){
+  let h=0;String(name||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0;});
+  return h%AVATAR_TONES;
+}
+function avatarInitials(name){
+  return String(name||'').trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase();
+}
+const annTone=avatarTone,annInitials=avatarInitials;
 const notifData=[
-  {name:'Your Invoice is ready for review',cid:'234',time:'22 sec ago',pending:true},
-  {name:'Your contract is created',cid:'544',time:'1 min ago',pending:false},
-  {name:'Your Invoice is ready for review',cid:'467',time:'2 min ago',pending:true},
-  {name:'Your contract is created',cid:'321',time:'5 hrs ago',pending:false},
-  {name:'Your Invoice is ready for review',cid:'675',time:'1 day ago',pending:true}
+  {name:'Your Invoice is ready for review',cid:'234',time:'22 sec ago',pending:true,from:'Finance Team'},
+  {name:'Your contract is created',cid:'544',time:'1 min ago',pending:false,from:'Karan Mehta'},
+  {name:'Your Invoice is ready for review',cid:'467',time:'2 min ago',pending:true,from:'Finance Team'},
+  {name:'Your contract is created',cid:'321',time:'5 hrs ago',pending:false,from:'Priya Nair'},
+  {name:'Your Invoice is ready for review',cid:'675',time:'1 day ago',pending:true,from:'ADT System'}
 ];
 function toggleNotif(e){if(e)e.stopPropagation();closeAllHdrDD();notifOpen=!notifOpen;renderNotif();}
 // An entry with roles is only for those "Logged in as" roles (salary approvals).
@@ -1850,7 +1878,7 @@ function notifListHTML(){
     const detail=r?`<div class="np-req-who"><b>${r.who}</b> · ${r.kind}</div>`
       +`<div class="np-req-facts"><span class="np-req-fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${r.day}</span>`
       +`<span class="np-req-fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${r.to}</span></div>`:'';
-    return `<div class="np-item${n.pending?' is-unread':''}${go}${r?' is-req':''}" data-i="${i}"><div class="np-avatar">${n.ini||'N'}</div><div class="np-body"><div class="np-row1"><div class="np-text">${n.name}</div><div class="np-time">${n.time}</div></div>${detail}<div class="np-row2">${r?'':(n.sub||'Contract ID - '+n.cid)}${n.pending?'<span class="np-pending">Pending</span><button type="button" class="np-read" title="Mark as read" aria-label="Mark as read" onclick="event.stopPropagation();notifMarkRead('+i+',this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Mark as read</span></button>':''}</div></div></div>`;
+    return `<div class="np-item${n.pending?' is-unread':''}${go}${r?' is-req':''}" data-i="${i}">${(()=>{const src=n.from||(r&&r.who)||'ADT System';return '<div class="np-avatar av-tone-'+avatarTone(src)+'">'+avatarInitials(src)+'</div>';})()}<div class="np-body"><div class="np-row1"><div class="np-text">${n.name}</div><div class="np-time">${n.time}</div></div>${detail}<div class="np-row2">${r?'':(n.sub||'Contract ID - '+n.cid)}${n.pending?'<span class="np-pending">Pending</span><button type="button" class="np-read" title="Mark as read" aria-label="Mark as read" onclick="event.stopPropagation();notifMarkRead('+i+',this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Mark as read</span></button>':''}</div></div></div>`;
   }).join('')||'<div style="padding:24px;text-align:center;color:var(--gray);font-size:12px">No unread notifications</div>';
 }
 /* One notification read. With "Only Show Unread" on, the row slides out
@@ -1928,6 +1956,7 @@ function setAppRole(r){
     :r==='Client'?'You approve proposals and contracts, and see only client-facing log entries.'
     :r==='Ops'?'You record Onboarding and Ready for Payroll on contracts.'
     :'Only the steps '+r+' owns can be recorded. Contracts are view only.');
+  if(typeof applyDashViews==='function')applyDashViews();
 }
 function closeAllHdrDD(){
   document.querySelectorAll('.hdr-dd-panel.open').forEach(p=>{
@@ -2086,8 +2115,11 @@ function toggleSidebar(scope){
 function openAgent(){hideAgentWorkspaceButton();showView('agent-empty');mode='agent';buildTopbar('agent-topbar-empty','agent');buildInput('inp-empty');buildQuickActions();setTimeout(initAmThreeJS,80);}
 function closeAgent(){stopAmThreeJS();hideAgentWorkspaceButton();showView('adt');renderADTPage();}
 
-function dashboardBackHTML(){
-  return cameFromDashboard?'<button class="ep-back" style="margin:0 0 14px" onclick="navigatePage(\'dashboard\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to Dashboard</button>':'';
+/* `force` shows it even when the page was opened from the sidebar (My Profile,
+   Leave Requests, Holidays - FR-04.1). navigatePage('dashboard') lands back
+   on window.activeDashboardTab, which the dashboard render restores. */
+function dashboardBackHTML(force){
+  return (cameFromDashboard||force)?'<button class="ep-back" style="margin:0 0 14px;align-self:flex-start" onclick="navigatePage(\'dashboard\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to Dashboard</button>':'';
 }
 // Keep the sidebar accordion in sync when navigation happens from outside the
 // sidebar (dashboard cards, search, deep links) so the owning group is expanded.
@@ -2101,12 +2133,11 @@ function syncSidebarDropdown(pg){
 }
 function navigatePage(pg,fromDashboard){
   if(sbLeaveGuard(sbAnyDraft(),function(){navigatePage(pg,fromDashboard);}))return;
-  /* Entering Contracts from the sidebar starts at the type chooser. Arriving
-     from a dashboard tile does not: openDashCard has already applied a status
-     filter and cleared this flag, and re-raising the gate here would throw
-     that choice away - apply() runs before navigatePage(), so this guard is
-     what keeps the two in the right order. */
-  if(pg==='contracts'&&!fromDashboard)ctLandingOpen=true;
+  /* Entering Contracts from the sidebar lands on the all-types listing
+     (FR-07.1). Arriving from a dashboard tile keeps the type and status that
+     openDashCard has already applied - apply() runs before navigatePage(), so
+     this guard is what keeps the two in the right order. */
+  if(pg==='contracts'&&!fromDashboard){ctLandingOpen=false;ctTypeFilter=CT_TYPE_ALL;}
   /* HR Docs opens on its cards, not on whichever type was open last. */
   if(pg==='hr-docs'&&typeof hdocReset==='function')hdocReset();
   ctStatusModal=null;   // a half-made status move never follows you to another page
@@ -2119,10 +2150,13 @@ function navigatePage(pg,fromDashboard){
      return context; a plain navigation drops it. */
   if(typeof empNavHook==='function')empNavHook(pg);
   prCreateOpen=false;pmCreateOpen=false;
+  const prevPage=page;
   page=pg;
   syncSidebarDropdown(pg);
   if(typeof syncHeaderUser==='function')syncHeaderUser();
   cameFromDashboard=!!fromDashboard;
+  /* FR-03 demo loader: a change to a different page shows the skeleton ~0.4s. */
+  if(view==='adt'&&pg!==prevPage&&pg!=='dashboard'&&window.ADT_DEMO_LOADER!==false){lpStartLoader();return;}
   if(view==='adt'){renderADTPage();return;}
   if(view==='agent-active'){showAgentModule(pg);return;}
 }
@@ -2826,11 +2860,150 @@ function resetListingFilters(pg){
 /* liveCall, when given, is a global function NAME run with the typed text a
    moment after each keystroke, so results narrow as the user types. The page
    repaints in place (patchDom), so the box keeps its focus and caret. */
-function lpSearchField(id,value,placeholder,applyCall,liveCall){
+function lpSearchField(id,value,placeholder,applyCall,liveCall,suggest){
+  /* suggest = {rows:'fnName',pick:'fnName'}: type-ahead employee list under the
+     box (FR-05.3). Enter with nothing highlighted still runs applyCall. */
+  if(suggest){
+    return '<span class="lp-suggest-wrap"><input class="lp-search-input" id="'+id+'" type="text" placeholder="'+(placeholder||'Search')+'"'
+      +' value="'+attrSafe(value||'')+'" autocomplete="off"'
+      +' oninput="lpSuggestInput(this,\''+suggest.rows+'\',\''+suggest.pick+'\')"'
+      +' onkeydown="if(!lpSuggestKey(event,this)&&event.key===\'Enter\')'+applyCall+'"></span>';
+  }
   return '<input class="lp-search-input" id="'+id+'" type="text" placeholder="'+(placeholder||'Search')+'"'
     +' value="'+attrSafe(value||'')+'" onkeydown="if(event.key===\'Enter\')'+applyCall+'"'
     +(liveCall?' oninput="lpLiveSearch(this,\''+liveCall+'\')" autocomplete="off"':'')+'>';
 }
+/* ── Type-ahead (FR-05.3) ──
+   Matches WORD BY WORD: every typed word must appear somewhere in the name,
+   employee ID, department or email, so "jena vin" finds "Jena Vincent". */
+let lpSuggestTimer=null,lpSuggestState=null;
+function lpSuggestWords(q){return String(q||'').toLowerCase().split(/\s+/).filter(Boolean);}
+function lpSuggestHits(words,e){
+  const hay=[e.name,e.empId,e.dept,e.email].map(function(v){return String(v||'').toLowerCase();}).join(' ');
+  return words.every(function(w){return hay.indexOf(w)!==-1;});
+}
+function lpSuggestBold(text,words){
+  let s=attrSafe(String(text||''));
+  words.forEach(function(w){
+    const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+    s=s.replace(re,'\u0001$1\u0002');
+  });
+  return s.replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>');
+}
+function lpSuggestInput(el,rowsFn,pickFn){
+  clearTimeout(lpSuggestTimer);
+  lpSuggestTimer=setTimeout(function(){lpSuggestOpen(el,rowsFn,pickFn);},200);
+}
+function lpSuggestOpen(el,rowsFn,pickFn){
+  const q=el.value.trim();
+  if(q.length<2||typeof window[rowsFn]!=='function'){lpSuggestClose();return;}
+  const words=lpSuggestWords(q);
+  const list=window[rowsFn]().filter(function(e){return lpSuggestHits(words,e);}).slice(0,8);
+  lpSuggestState={el:el,pick:pickFn,list:list,hi:-1};
+  let panel=document.getElementById('lp-suggest');
+  if(!panel){
+    panel=document.createElement('div');panel.id='lp-suggest';panel.className='lp-suggest';
+    panel.setAttribute('role','listbox');
+  }
+  if(panel.parentNode!==el.parentNode)el.parentNode.appendChild(panel);
+  panel.innerHTML=list.length?list.map(function(e,i){
+    return '<div class="lp-suggest-item" role="option" data-i="'+i+'" onmousedown="event.preventDefault();lpSuggestPick('+i+')">'
+      +'<div class="lp-suggest-name">'+lpSuggestBold(e.name,words)+'</div>'
+      +'<div class="lp-suggest-sub">'+attrSafe(e.empId||'—')+' · '+attrSafe(e.dept||e.country||'—')+'</div></div>';
+  }).join(''):'<div class="lp-suggest-empty">No matching employees</div>';
+}
+function lpSuggestClose(){
+  clearTimeout(lpSuggestTimer);
+  const p=document.getElementById('lp-suggest');if(p)p.remove();
+  lpSuggestState=null;
+}
+function lpSuggestMark(){
+  const p=document.getElementById('lp-suggest');if(!p||!lpSuggestState)return;
+  p.querySelectorAll('.lp-suggest-item').forEach(function(r,i){
+    r.classList.toggle('is-hi',i===lpSuggestState.hi);
+    if(i===lpSuggestState.hi)r.scrollIntoView({block:'nearest'});
+  });
+}
+/* Returns true when the key was used by the list (so Enter does not also filter). */
+function lpSuggestKey(ev,el){
+  const st=lpSuggestState;
+  if(!st||st.el!==el||!document.getElementById('lp-suggest')){
+    if(ev.key==='Enter')clearTimeout(lpSuggestTimer);
+    return false;
+  }
+  const n=st.list.length;
+  if(ev.key==='ArrowDown'){ev.preventDefault();if(n){st.hi=(st.hi+1)%n;lpSuggestMark();}return true;}
+  if(ev.key==='ArrowUp'){ev.preventDefault();if(n){st.hi=st.hi<=0?n-1:st.hi-1;lpSuggestMark();}return true;}
+  if(ev.key==='Escape'){ev.preventDefault();lpSuggestClose();return true;}
+  if(ev.key==='Enter'){
+    if(st.hi>=0){ev.preventDefault();lpSuggestPick(st.hi);return true;}
+    lpSuggestClose();return false;
+  }
+  return false;
+}
+function lpSuggestPick(i){
+  const st=lpSuggestState;if(!st||!st.list[i])return;
+  const e=st.list[i],fn=st.pick;
+  st.el.value=e.name;
+  lpSuggestClose();
+  if(typeof window[fn]==='function')window[fn](e);
+}
+document.addEventListener('mousedown',function(ev){
+  if(!lpSuggestState)return;
+  if(ev.target===lpSuggestState.el||ev.target.closest('#lp-suggest'))return;
+  lpSuggestClose();
+});
+
+/* ── Page loader, empty and error states (FR-03) ── */
+function lpSkeleton(){
+  const line=function(w,h){return '<div class="skel-line" style="width:'+w+';'+(h?'height:'+h+'px':'')+'"></div>';};
+  const tile='<div class="listing-stat" style="cursor:default">'+line('28px','20')+'<div style="height:8px"></div>'+line('56px','10')+'</div>';
+  let rows='';
+  for(let i=0;i<6;i++){
+    rows+='<tr><td>'+line('18px')+'</td><td>'+line('70%')+'<div style="height:6px"></div>'+line('40%','10')+'</td>'
+      +'<td>'+line('60%')+'</td><td>'+line('50%')+'</td><td>'+line('64px','20')+'</td><td>'+line('24px')+'</td></tr>';
+  }
+  return '<div class="lp-page lp-skeleton" aria-busy="true" aria-label="Loading">'
+    +'<div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:4px">'
+      +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
+        +'<div class="lp-filter-bar-label">Select Filter</div>'
+        +'<div class="lp-filter-bar-row">'+line('220px','34')+line('140px','34')+line('140px','34')+line('80px','34')+'</div></div>'
+      +'<div class="listing-stats">'+tile+tile+tile+'</div></div>'
+    +'<div class="lp-table-card" style="margin-top:14px"><table class="lp-table"><thead><tr>'
+      +'<th>S. No</th><th>'+line('80px','10')+'</th><th>'+line('60px','10')+'</th><th>'+line('60px','10')+'</th><th>Status</th><th>Action</th>'
+    +'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+}
+/* kind 'none': nothing exists yet. kind 'filtered': filters hide everything.
+   opts: {thing, actionLabel, actionCall, clearCall, cols}. Returns a table row
+   when opts.cols is given, otherwise a block. */
+function lpEmpty(kind,opts){
+  opts=opts||{};
+  const ico='<span class="lp-empty-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+    +(kind==='filtered'?'<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'
+      :'<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/>')+'</svg></span>';
+  const body=kind==='filtered'
+    ?ico+'<div class="lp-empty-title">No records match these filters</div>'
+      +(opts.clearCall?'<button class="ep-cancel-btn" onclick="'+opts.clearCall+'">Clear filters</button>':'')
+    :ico+'<div class="lp-empty-title">No '+(opts.thing||'records')+' yet</div>'
+      +(opts.actionLabel&&opts.actionCall?'<button class="ep-save-btn" onclick="'+opts.actionCall+'">'+opts.actionLabel+'</button>':'');
+  const block='<div class="lp-empty">'+body+'</div>';
+  return opts.cols?'<tr class="lp-empty-row"><td colspan="'+opts.cols+'">'+block+'</td></tr>':block;
+}
+function lpError(retryCall){
+  return '<div class="lp-error" role="alert">'
+    +'<span class="lp-error-ico" aria-hidden="true"><span class="lp-error-stem"></span><span class="lp-error-dot"></span></span>'
+    +'<span class="lp-error-txt">Couldn&rsquo;t load this page.</span>'
+    +'<button class="ep-cancel-btn" onclick="'+retryCall+'">Retry</button>'
+    +'</div>';
+}
+if(typeof window.ADT_DEMO_LOADER==='undefined')window.ADT_DEMO_LOADER=true;
+let lpLoaderTimer=null,lpSkeletonOnce=false;
+function lpStartLoader(){
+  lpSkeletonOnce=true;
+  renderADTPage();                       // paints title, sidebar, top bar + skeleton
+  lpLoaderTimer=setTimeout(function(){lpLoaderTimer=null;renderADTPage();},400);
+}
+function lpDemoError(){return /[?&]demo=error\b/.test(location.search);}
 let lpLiveTimer=null;
 function lpLiveSearch(el,fn){
   clearTimeout(lpLiveTimer);
@@ -2943,14 +3116,11 @@ let ctQuickStatusFilter='',atTsQuickFilter='',tkQuickStatusFilter='',chatQuickSt
    not one this type can be in. Country and Search survive a type change; both
    apply to all four types. */
 let ctTypeFilter=CT_TYPE_ALL,ctCountryFilter='',ctSearchQuery='';
-/* Contracts opens on a four-card type chooser rather than straight into the
-   table, and returns to it every time the section is entered afresh. The type
-   band still sits above the list once you are inside, All included, so
-   cross-type work stays reachable and switching type does not cost a trip back
-   out to the cards. Anything that arrives with a type or a status already
-   decided - a dashboard tile, a search result, a deep link - sets this false
-   and lands on the rows, because that choice has already been made. */
-let ctLandingOpen=true;
+/* Contracts opens straight on the all-types listing (FR-07.1, FR-07.2); the
+   four-card type choice lives on Add Contract. The old landing cards are kept
+   (buildContractsLandingHTML, ctOpenType, ctBackToTypes) so this can be rolled
+   back by setting this to true again. */
+let ctLandingOpen=false;
 /* One Tickets module, two filters: the status quick-filter above and the
    channel it came in on. Channel is what used to split this into two pages;
    it is a filter now, not a separate module. */
@@ -3409,9 +3579,9 @@ const directEmpData=[
   {id:2,name:'Pallavi Parate',empId:'EMP002',dept:'HR',branch:'Hyderabad',jobTitle:'HR Manager',joinDate:'20 Mar 2024',desc:'Full time employee',contact:'+91 8888888888',email:'pallavi@testemp.com',status:'Active'},
   {id:3,name:'Anika Shah',empId:'EMP003',dept:'Engineering',branch:'Mumbai',jobTitle:'Developer',joinDate:'05 Jun 2024',desc:'Contract employee',contact:'+91 7777777777',email:'anika@testemp.com',status:'Active'},
   {id:4,name:'Rahul Mehta',empId:'EMP004',dept:'Product',branch:'Delhi',jobTitle:'Product Manager',joinDate:'01 Feb 2024',desc:'--',contact:'--',email:'rahul@testemp.com',status:'Inactive'},
-  {id:5,name:'Dev Kulkarni',empId:'EMP005',dept:'Engineering',branch:'Bangalore',jobTitle:'QA Engineer',joinDate:'10 Sep 2026',desc:'Full time employee',contact:'+91 9812345670',email:'dev@testemp.com',status:'Onboarding'},
+  {id:5,name:'Dev Kulkarni',empId:'EMP005',dept:'Engineering',branch:'Bangalore',jobTitle:'QA Engineer',joinDate:'10 Sep 2026',desc:'Full time employee',contact:'+91 9812345670',email:'dev@testemp.com',status:'Onboarding',hasPassword:false},
   {id:6,name:'Meera Iyer',empId:'EMP006',dept:'Design',branch:'Hyderabad',jobTitle:'UX Designer',joinDate:'15 Sep 2026',desc:'Full time employee',contact:'+91 9812345671',email:'meera@testemp.com',status:'Onboarding'},
-  {id:7,name:'Karan Verma',empId:'EMP007',dept:'Engineering',branch:'Bangalore',jobTitle:'Software Engineer',joinDate:'--',desc:'Full time employee',contact:'+91 9812345672',email:'karan@testemp.com',status:'Pending'},
+  {id:7,name:'Karan Verma',empId:'EMP007',dept:'Engineering',branch:'Bangalore',jobTitle:'Software Engineer',joinDate:'--',desc:'Full time employee',contact:'+91 9812345672',email:'karan@testemp.com',status:'Pending',hasPassword:false},
   /* The three people on the timesheet (allTsData). Their Employee ID is the
      timesheet's code, so the timesheet, leave (CLOCLO + code), attendance
      requests and salary (AT_PAY) all join this record on one id. Department,
@@ -3419,6 +3589,7 @@ const directEmpData=[
   {id:8,name:'Antar Testemp',empId:'11803',dept:'IT',branch:'Hyderabad',jobTitle:'Change Management Expert',joinDate:'17 Jan 2022',desc:'Full time employee',contact:'+91 9812345673',email:'antar.testemp@testemp.com',status:'Active'},
   {id:9,name:'Shaun J',empId:'11755',dept:'Operations',branch:'Mumbai',jobTitle:'Payroll Associate',joinDate:'03 Apr 2023',desc:'Full time employee',contact:'+91 9812345674',email:'shaun.varghese1805@gmail.com',status:'Active'},
   {id:10,name:'Shaun Test1',empId:'11754',dept:'Administration',branch:'Punjab',jobTitle:'Entity Administrator',joinDate:'21 Nov 2021',desc:'Full time employee',contact:'+91 9812345675',email:'shaun.test1@testemp.com',status:'Active'},
+  {id:11,name:'Jena Vincent',empId:'EMP008',dept:'Sales',branch:'Mumbai',jobTitle:'Account Executive',joinDate:'02 Jun 2025',desc:'Full time employee',contact:'+91 9812345676',email:'jena@testemp.com',status:'Active'},
 ];
 const deWorkflowData={
   1:[
@@ -3452,8 +3623,8 @@ const globalEmpData=[
   /* Same reason as EMP005/EMP006 above: Marco is blocked on a missing
      document, Ana cleared verification with the optional re-submission item
      never needed. */
-  {id:5,name:'Marco Rossi',empId:'GEP005',dept:'Engineering',country:'Italy',jobTitle:'Backend Developer',workerType:'EOR',joinDate:'21 Sep 2026',desc:'Full time employee',contact:'+39 347 000 0002',email:'marco@testemp.com',status:'Onboarding'},
-  {id:6,name:'Ana Silva',empId:'GEP006',dept:'Support',country:'Portugal',jobTitle:'Support Specialist',workerType:'EOR',joinDate:'14 Sep 2026',desc:'Full time employee',contact:'+351 91 000 0001',email:'ana@testemp.com',status:'Onboarding'},
+  {id:5,name:'Marco Rossi',empId:'GEP005',dept:'Engineering',country:'Italy',jobTitle:'Backend Developer',workerType:'EOR',joinDate:'21 Sep 2026',desc:'Full time employee',contact:'+39 347 000 0002',email:'marco@testemp.com',status:'Onboarding',hasPassword:false},
+  {id:6,name:'Ana Silva',empId:'GEP006',dept:'Support',country:'Portugal',jobTitle:'Support Specialist',workerType:'EOR',joinDate:'14 Sep 2026',desc:'Full time employee',contact:'+351 91 000 0001',email:'ana@testemp.com',status:'Onboarding',hasPassword:false},
 ];
 let geStatusFilter='';
 const geWorkflowData={
@@ -4510,7 +4681,26 @@ function phRows(){
    there is no entity column and no entity filter: you are looking at one
    entity's calendar, and switching entity switches the calendar. The create
    popup states the same entity rather than asking for it. */
-const HD_TYPES=['Public Holiday','Optional Holiday','Company Holiday'];
+/* FR-12.1: holiday types are a managed master (Holidays → Manage Holiday
+   Types). HD_TYPES stays the list of ACTIVE names every picker reads; it is
+   refilled in place by hdTypesSync() so a new type shows up at once. */
+const HD_TYPE_MASTER=[
+  {id:1,name:'Public Holiday',category:'Regular',countries:'All',status:'Active'},
+  {id:2,name:'Company Holiday',category:'Regular',countries:'All',status:'Active'},
+  {id:3,name:'Optional Holiday',category:'Optional',countries:'All',status:'Active'}
+];
+const HD_TYPES=[];
+function hdTypesSync(){
+  HD_TYPES.length=0;
+  HD_TYPE_MASTER.forEach(function(t){if(t.status==='Active')HD_TYPES.push(t.name);});
+  /* HD_TYPE_TONE (pages.js) is read by the panel and the Optional Holidays
+     popup; it follows the category: Regular = idle, Optional = info. */
+  if(typeof HD_TYPE_TONE!=='undefined'){
+    Object.keys(HD_TYPE_TONE).forEach(function(k){delete HD_TYPE_TONE[k];});
+    HD_TYPE_MASTER.forEach(function(t){HD_TYPE_TONE[t.name]=t.category==='Optional'?'info':'idle';});
+  }
+}
+hdTypesSync();
 /* NOT EVERY HOLIDAY APPLIES TO EVERY OFFICE. A regional festival is observed
    where it is regional — Ugadi closes Hyderabad and nothing else — so a holiday
    carries the branch it belongs to. "All Branches" is the ordinary case and the

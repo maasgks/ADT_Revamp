@@ -62,6 +62,8 @@ function renderPageContent(target){
   if(page==='payheads'){el.innerHTML=buildPayheadsPageHTML();return;}
   if(page==='salary-calc'){el.innerHTML=buildSalaryCalcHTML();return;}
   if(page==='holidays'){el.innerHTML=buildHolidaysPageHTML();return;}
+  if(page==='holiday-types'){el.innerHTML=buildHolidayTypesHTML();return;}
+  if(page==='hr-docs-all'){el.innerHTML=buildHrDocsAllHTML();return;}
   if(page==='asset-allocation'){el.innerHTML=buildAssetAllocationHTML();return;}
   if(page==='it-access'){el.innerHTML=buildItAccessHTML();return;}
   if(page==='hr-docs'){el.innerHTML=buildHrDocsHTML();return;}
@@ -105,6 +107,7 @@ function renderPageContent(target){
     // So are the announcements under Key Metrics.
     if(typeof annRender==='function')annRender(el);    // The snapshot always has the first tab active — restore the one the user was on.
     if(window.activeDashboardTab&&typeof switchDashboard==='function')switchDashboard(window.activeDashboardTab);
+    if(typeof applyDashViews==='function')applyDashViews();   // only the views this role has
     _attRestore();   // ...and the snapshot is always the idle clock — see _attRestore
     // The Required documents popup, when its preview switch is on (js/req-docs-popup.js).
     if(typeof rdRender==='function')rdRender(el);
@@ -247,18 +250,31 @@ function patchPageContent(el){
 }
 
 function renderADTPage(){
+  /* Any render cancels a pending demo loader (FR-03); the page it was waiting
+     for is painted now instead. */
+  if(typeof lpLoaderTimer!=='undefined'&&lpLoaderTimer){clearTimeout(lpLoaderTimer);lpLoaderTimer=null;}
+  if(typeof lpSuggestClose==='function')lpSuggestClose();
   const title=document.getElementById('adt-page-title');
   if(title)title.textContent=getPageTitle(page);
   // Show/hide + button in topbar based on current page
   const addBtn=document.getElementById('tb-page-add-btn');
   if(addBtn){
-    const noAddPages=['crm-calls','cs-doc-numbers','cs-header-numbers','cs-item-numbers','cs-fin-workflow','fin-reports','fin-plan','dashboard','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','salary-calc','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
+    const noAddPages=['crm-calls','cs-doc-numbers','cs-header-numbers','cs-item-numbers','cs-fin-workflow','fin-reports','fin-plan','dashboard','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','hr-docs-all','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','salary-calc','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
     const show=!noAddPages.includes(page);
     addBtn.style.display=show?'':'none';
     if(show){
-      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'vendors':()=>startAddVn(),'logistic-bp':()=>startAddLbp(),'skills':()=>startAddSk(),'skill-sets':()=>startAddSs(),'skill-main-categories':()=>skTxStartAdd('main'),'skill-sub-categories':()=>skTxStartAdd('sub'),'skill-grand-categories':()=>skTxStartAdd('grand'),'rbac-templates':()=>startAddRb(),'rbac-workspaces':()=>startAddWs(),'events':()=>startAddEv(),'event-categories':()=>ecStartAdd('cat'),'email-templates':()=>startAddEt()};
+      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'vendors':()=>startAddVn(),'logistic-bp':()=>startAddLbp(),'skills':()=>startAddSk(),'skill-sets':()=>startAddSs(),'skill-main-categories':()=>skTxStartAdd('main'),'skill-sub-categories':()=>skTxStartAdd('sub'),'skill-grand-categories':()=>skTxStartAdd('grand'),'rbac-templates':()=>startAddRb(),'rbac-workspaces':()=>startAddWs(),'events':()=>startAddEv(),'event-categories':()=>ecStartAdd('cat'),'email-templates':()=>startAddEt(),'holiday-types':()=>hdtOpen(null)};
       const fin=typeof FIN_BY_PAGE!=='undefined'&&FIN_BY_PAGE[page];
       addBtn.onclick=specialHandlers[page]||(fin?()=>finStartAdd(fin.pre):null)||(()=>addListingItem(page));
+    }
+    /* Holiday Types names what Add creates: "+ Holiday Type" (FR-12.2). */
+    const hdtAdd=page==='holiday-types';
+    if(addBtn.classList.contains('has-label')!==hdtAdd){
+      addBtn.classList.toggle('has-label',hdtAdd);
+      const lbl=addBtn.querySelector('.tb-add-lbl');
+      if(hdtAdd&&!lbl)addBtn.insertAdjacentHTML('beforeend','<span class="tb-add-lbl">Holiday Type</span>');
+      if(!hdtAdd&&lbl)lbl.remove();
+      addBtn.title=hdtAdd?'+ Holiday Type':'Add new';
     }
   }
   /* The Cost Calculator prices an employment cost - gross to total employer
@@ -273,6 +289,8 @@ function renderADTPage(){
   if(ccBtn)ccBtn.style.display=ccOK?'':'none';
   const ohBtn=document.getElementById('tb-opt-hol-btn');
   if(ohBtn)ohBtn.style.display=page==='holidays'?'':'none';
+  const htBtn=document.getElementById('tb-hol-types-btn');
+  if(htBtn)htBtn.style.display=page==='holidays'?'':'none';
   const expBtn=document.getElementById('tb-exp-export-btn');
   if(expBtn)expBtn.style.display=page==='expenses'?'':'none';
   const vnImpBtn=document.getElementById('tb-vn-import-btn');
@@ -293,6 +311,9 @@ function renderADTPage(){
   const sidebar=document.getElementById('adt-sidebar');
   if(sidebar)sidebar.style.display=page==='cost-calculator'?'none':'';
   const content=document.getElementById('adt-content');
+  if(typeof lpSkeletonOnce!=='undefined'&&lpSkeletonOnce&&content){
+    lpSkeletonOnce=false;content.innerHTML=lpSkeleton();content.scrollTop=0;renderedPage=null;return;
+  }
   if(canPatchPage(page)&&content&&content.firstChild){
     patchPageContent(content);
   }else{

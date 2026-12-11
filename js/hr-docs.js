@@ -240,9 +240,24 @@ const hdocDocs=[
   {id:6,no:'',type:'warn-leave',templateId:10,status:'Draft',createdBy:'Shaun Test1',createdAt:'03 Oct 2026 | 10:05 AM',updatedAt:'03 Oct 2026 | 10:05 AM',
    values:{employee_name:'Dev Kulkarni',issue_date:'2026-10-03',absence_from:'2026-09-22',absence_to:'2026-09-24',absence_details:''}},
   {id:7,no:'',type:'offer',templateId:5,status:'Draft',createdBy:'Pallavi Parate',createdAt:'04 Oct 2026 | 05:25 PM',updatedAt:'04 Oct 2026 | 05:25 PM',
-   values:{candidate_name:'Karan Verma',salutation:'Mr.',offered_designation:'Software Engineer',annual_compensation:'1600000'}}
+   values:{candidate_name:'Karan Verma',salutation:'Mr.',offered_designation:'Software Engineer',annual_compensation:'1600000'}},
+  /* FR-09.2 samples: enough documents for the rails to need "View All". */
+  {id:8,no:'EXP-2026-0002',type:'experience',templateId:1,status:'Submitted',createdBy:'Pallavi Parate',createdAt:'12 Nov 2026 | 10:10 AM',updatedAt:'12 Nov 2026 | 10:25 AM',submittedAt:'12 Nov 2026 | 10:25 AM',
+   sentTo:'rahul@testemp.com',sentAt:'12 Nov 2026 | 10:30 AM',sentBy:'Pallavi Parate',
+   values:{employee_name:'Rahul Mehta',issue_date:'2026-11-12',last_working_day:'2026-11-10',signatory_name:'Pallavi Parate'}},
+  {id:9,no:'APT-2026-0002',type:'appointment',templateId:7,status:'Submitted',createdBy:'Pallavi Parate',createdAt:'02 Dec 2026 | 09:40 AM',updatedAt:'02 Dec 2026 | 09:55 AM',submittedAt:'02 Dec 2026 | 09:55 AM',
+   sentTo:'jena@testemp.com',sentAt:'02 Dec 2026 | 10:05 AM',sentBy:'Pallavi Parate',
+   values:{employee_name:'Jena Vincent',issue_date:'2026-12-02',appt_designation:'Account Executive',signatory_name:'Shaun Test1'}},
+  {id:10,no:'INC-2026-0002',type:'increment',templateId:8,status:'Submitted',createdBy:'Shaun Test1',createdAt:'05 Dec 2026 | 03:00 PM',updatedAt:'05 Dec 2026 | 03:20 PM',submittedAt:'05 Dec 2026 | 03:20 PM',
+   values:{employee_name:'Testemp Antar',issue_date:'2026-12-05',previous_ctc:'1200000',revised_ctc:'1320000',effective_date:'2026-12-01',signatory_name:'Shaun Test1'}},
+  {id:11,no:'',type:'confirmation',templateId:9,status:'Draft',createdBy:'Pallavi Parate',createdAt:'01 Dec 2026 | 11:00 AM',updatedAt:'01 Dec 2026 | 11:00 AM',
+   values:{employee_name:'Meera Iyer',issue_date:'2026-12-01',confirmation_date:''}},
+  {id:12,no:'',type:'experience',templateId:1,status:'Draft',createdBy:'Shaun Test1',createdAt:'08 Dec 2026 | 04:45 PM',updatedAt:'09 Dec 2026 | 10:15 AM',
+   values:{employee_name:'Pallavi Parate',issue_date:'2026-12-09'}},
+  {id:13,no:'',type:'appointment',templateId:7,status:'Draft',createdBy:'Pallavi Parate',createdAt:'10 Dec 2026 | 02:30 PM',updatedAt:'10 Dec 2026 | 02:30 PM',
+   values:{employee_name:'Jena Vincent',issue_date:'2026-12-10'}}
 ];
-let hdocDocNextId=8;
+let hdocDocNextId=14;
 function hdocStampNow(){const s=stampNow();return s.date+' | '+s.time.replace(/:\d\d (AM|PM)$/,' $1');}
 function hdocDrafts(type){
   return hdocDocs.filter(function(d){return d.status==='Draft'&&(!type||d.type===type);});
@@ -1061,19 +1076,132 @@ function hdocItemHTML(d,mode){
       :'<span class="hdoc-item-age">'+hdocAgo(d.updatedAt)+'</span>'+'<button type="button" class="hdoc-item-del" title="Delete draft" aria-label="Delete draft" onclick="hdocDeleteDraft('+d.id+',event)">'+HDOC_ICO.trash+'</button>')
     +'</div>';
 }
-function hdocPanel(title,count,body,tone){
+function hdocPanel(title,count,body,tone,link){
   return '<section class="hdoc-panel">'
     +'<div class="hdoc-panel-head"><span class="hdoc-panel-title">'+title+'</span>'
-      +(count!=null?'<span class="hdoc-pill'+(tone?' is-'+tone:'')+'">'+count+'</span>':'')+'</div>'
+      +(count!=null?'<span class="hdoc-pill'+(tone?' is-'+tone:'')+'">'+count+'</span>':'')
+      +(link?'<span style="margin-left:auto">'+link+'</span>':'')+'</div>'
     +body+'</section>';
 }
+/* FR-09.2: the rails show the newest few; the rest are one link away. */
+const HDOC_RAIL_LIMIT=5;
+function hdocNewest(list){return list.slice().sort(function(a,b){return b.id-a.id;});}
+function hdocViewAllLink(mode,n){
+  return n>HDOC_RAIL_LIMIT?'<button type="button" class="lp-text-link" onclick="hdocViewAll(\''+mode+'\')">View All ('+n+')</button>':'';
+}
 function hdocDraftsPanel(type){
-  const list=hdocDrafts(type);
-  if(!list.length)return '';      // no drafts: the panel is not shown at all
-  return hdocPanel('Saved Drafts',list.length,
+  const all=hdocDrafts(type);
+  if(!all.length)return '';      // no drafts: the panel is not shown at all
+  const list=hdocNewest(all).slice(0,HDOC_RAIL_LIMIT);
+  return hdocPanel('Saved Drafts',all.length,
     list.length?'<div class="hdoc-items">'+list.map(function(d){return hdocItemHTML(d,type?'type':'all');}).join('')+'</div>'
       :'<div class="hdoc-rail-empty">No drafts'+(type?' for this letter':'')+'. Use <b>Save as Draft</b> while creating a document to finish it later.</div>',
-    list.length?'wait':'');
+    list.length?'wait':'',hdocViewAllLink('drafts',all.length));
+}
+
+/* ── View All (FR-09.2): page 'hr-docs-all', mode 'drafts' or 'issued' ── */
+let hdocAllMode='drafts',hdocAllQ='',hdocAllType='',hdocAllRange='',hdocAllStatus='';
+const HDOC_RANGES=['This month','Last 3 months','This year'];
+function hdocViewAll(mode){
+  hdocAllMode=mode==='issued'?'issued':'drafts';
+  hdocAllQ='';hdocAllType='';hdocAllRange='';hdocAllStatus='';hdocModal=null;
+  navigatePage('hr-docs-all');
+}
+/* Draft, Submitted (filed, not yet sent) or Issued (sent to the person). */
+function hdocDocStatus(d){return d.status==='Draft'?'Draft':(d.sentTo?'Issued':'Submitted');}
+function hdocDocDate(d){return hdocAllMode==='issued'?(d.submittedAt||d.updatedAt):d.updatedAt;}
+function hdocParseDay(s){
+  const m=/^(\d{1,2}) (\w{3}) (\d{4})/.exec(String(s||''));if(!m)return null;
+  const mi=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[2]);
+  return mi<0?null:new Date(+m[3],mi,+m[1]);
+}
+function hdocInRange(s,range){
+  if(!range)return true;
+  const d=hdocParseDay(s);if(!d)return false;
+  const now=new Date();
+  if(range==='This month')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+  if(range==='This year')return d.getFullYear()===now.getFullYear();
+  const from=new Date(now.getFullYear(),now.getMonth()-2,1);
+  return d>=from&&d<=now;
+}
+function hdocAllRows(){
+  const typeKey=(HDOC_TYPES.find(function(t){return t.label===hdocAllType;})||{}).key;
+  return hdocNewest(hdocAllMode==='drafts'?hdocDrafts():hdocIssued()).filter(function(d){
+    if(typeKey&&d.type!==typeKey)return false;
+    if(hdocAllStatus&&hdocDocStatus(d)!==hdocAllStatus)return false;
+    if(!hdocInRange(hdocDocDate(d),hdocAllRange))return false;
+    if(hdocAllQ){
+      const q=hdocAllQ.toLowerCase();
+      if(String(hdocSubject(d)).toLowerCase().indexOf(q)<0&&String(d.no||'').toLowerCase().indexOf(q)<0)return false;
+    }
+    return true;
+  });
+}
+function hdocAllApply(){
+  const t=getCSValue('hdoc-all-type'),r=getCSValue('hdoc-all-range');
+  hdocAllType=t&&t!=='All Types'?t:'';
+  hdocAllRange=r&&HDOC_RANGES.indexOf(r.replace(/^(Updated|Issued) · /,''))>=0?r.replace(/^(Updated|Issued) · /,''):'';
+  hdocAllQ=lpSearchValue('hdoc-all-q');
+  renderADTPage();
+}
+function hdocAllReset(){hdocAllQ='';hdocAllType='';hdocAllRange='';hdocAllStatus='';renderADTPage();}
+/* The tiles cover every document: Draft opens the drafts list, Submitted and
+   Issued open the issued list narrowed to that status. Clicking again clears. */
+function hdocAllTile(st){
+  if(hdocAllStatus===st){hdocAllStatus='';}
+  else{hdocAllStatus=st;hdocAllMode=st==='Draft'?'drafts':'issued';}
+  renderADTPage();
+}
+function buildHrDocsAllHTML(){
+  const issued=hdocAllMode==='issued';
+  const dateLbl=issued?'Issued':'Updated';
+  const all=hdocDocs;
+  const cnt=function(st){return all.filter(function(d){return hdocDocStatus(d)===st;}).length;};
+  const rows=hdocAllRows();
+  const filtered=!!(hdocAllQ||hdocAllType||hdocAllRange||hdocAllStatus);
+  const pgn=listPage('hr-docs-all-'+hdocAllMode,[hdocAllQ,hdocAllType,hdocAllRange,hdocAllStatus].join('|'),rows.map(function(d,i){
+    const who=hdocSubject(d),st=hdocDocStatus(d);
+    const acts=d.status==='Draft'
+      ?'<button class="att-row-btn" title="Continue editing" onclick="hdocOpenDoc('+d.id+')">'+HDOC_ICO.edit+'</button>'
+        +'<button class="att-row-btn is-danger" title="Delete draft" onclick="hdocDeleteDraft('+d.id+',event)">'+HDOC_ICO.trash+'</button>'
+      :'<button class="att-row-btn" title="Open" onclick="hdocOpenDoc('+d.id+')">'+HDOC_ICO.eye+'</button>';
+    return '<tr class="hdoc-trow" style="cursor:pointer" onclick="hdocOpenDoc('+d.id+')">'
+      +'<td class="lp-c-n">'+(i+1)+'</td>'
+      +'<td><div class="lp-c-main">'+hdocTypeOf(d.type).label+'</div><div class="lp-c-sub">'+(d.no||'Not numbered yet')+'</div></td>'
+      +'<td>'+(who?hdocEsc(who):'<i style="color:var(--gray)">Not chosen yet</i>')+'</td>'
+      +'<td>'+hdocGroupOf(d.type).label+'</td>'
+      +'<td style="white-space:nowrap">'+String(hdocDocDate(d)).split(' | ')[0]+'</td>'
+      +'<td><span class="lp-status-badge tone-'+statusTone(st)+'">'+st+'</span></td>'
+      +'<td onclick="event.stopPropagation()" style="white-space:nowrap">'+acts+'</td>'
+      +'</tr>';
+  }),filtered?lpEmpty('filtered',{cols:7,clearCall:'hdocAllReset()'})
+    :lpEmpty('none',{cols:7,thing:issued?'issued documents':'saved drafts'}));
+  const tile=function(st,tone){
+    return '<div class="listing-stat'+(hdocAllStatus===st?' stat-selected':'')+'" onclick="hdocAllTile(\''+st+'\')">'
+      +'<div class="listing-stat-count" style="color:var(--st-'+tone+'-fg)">'+cnt(st)+'</div><div class="listing-stat-label">'+st+'</div></div>';
+  };
+  return '<div class="lp-page">'
+    +'<button class="ep-back" onclick="navigatePage(\'hr-docs\')">'+HDOC_ICO.back+' Back to HR Docs</button>'
+    +'<h1 class="hdoc-title" style="margin:6px 0 0">'+(issued?'Issued Documents':'Saved Drafts')+'</h1>'
+    +'<p class="hdoc-sub">'+(issued?'Every letter filed from HR Docs, newest first.':'Letters started and saved to finish later, newest first.')+'</p>'
+    +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
+    +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:14px 0 10px">'
+    +'<div class="lp-filter-bar-label">Select Filter</div>'
+    +'<div class="lp-filter-bar-row">'
+    +lpSearchField('hdoc-all-q',hdocAllQ,'Search name, doc no.','hdocAllApply()')
+    +apCS('hdoc-all-type',HDOC_TYPES.map(function(t){return t.label;}),hdocAllType,'All Types')
+    +apCS('hdoc-all-range',HDOC_RANGES.map(function(r){return dateLbl+' · '+r;}),hdocAllRange?dateLbl+' · '+hdocAllRange:'',dateLbl+' · Any time')
+    +clearFiltersBtn([hdocAllQ,hdocAllType,hdocAllRange,hdocAllStatus],'hdocAllReset()')
+    +'<button class="lp-pill-search" onclick="hdocAllApply()">Search</button>'
+    +'</div></div>'
+    +'<div class="listing-stats">'+tile('Draft','wait')+tile('Submitted','wait')+tile('Issued','ok')+'</div>'
+    +'</div>'
+    +'<div class="lp-table-card" style="margin-top:14px">'
+    +'<table class="lp-table"><thead><tr><th>S. No</th><th>Document</th><th>Employee</th><th>Type</th>'
+      +'<th>'+(issued?'Issued On':'Updated')+'</th><th>Status</th><th>Action</th></tr></thead><tbody>'+pgn.rows+'</tbody></table>'
+    +pgn.pager
+    +'</div></div>'
+    +hdocModalHTML()+hdocSendHTML();
 }
 
 function buildHrDocsHTML(){
@@ -1112,7 +1240,7 @@ function hdocCardsHTML(){
           +'<span class="hdoc-group-hint">'+g.hint+'</span></div>'
         +g.keys.map(function(k){return row(hdocTypeOf(k));}).join('')+'</div>';
     }).join('')+'</section>';
-  const recent=hdocIssued().slice().sort(function(a,b){return b.id-a.id;}).slice(0,5);
+  const recent=hdocNewest(hdocIssued()).slice(0,HDOC_RAIL_LIMIT);
   const totalIssued=hdocIssued().length,totalDrafts=hdocDrafts().length;
   return '<div class="lp-page hdoc-page">'
     +dashboardBackHTML()
@@ -1133,7 +1261,7 @@ function hdocCardsHTML(){
         +hdocDraftsPanel(null)
         +hdocPanel('Recently Issued',null,recent.length
           ?'<div class="hdoc-items">'+recent.map(function(d){return hdocItemHTML(d,'issued');}).join('')+'</div>'
-          :'<div class="hdoc-rail-empty">Nothing issued yet.</div>')
+          :'<div class="hdoc-rail-empty">Nothing issued yet.</div>','',hdocViewAllLink('issued',totalIssued))
       +'</aside>'
     +'</div></div>';
 }
