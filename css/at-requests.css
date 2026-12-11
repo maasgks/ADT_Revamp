@@ -70,8 +70,8 @@
 .at-req-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:7px;
   font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
   transition:background .15s ease,border-color .15s ease,color .15s ease}
-.at-req-btn.is-reject{background:#fff;color:var(--navy);border:1px solid var(--border)}
-.at-req-btn.is-reject:hover{background:var(--btn-ghost-bg);border-color:#cbd5e1}
+.at-req-btn.is-reject{background:#fff;color:var(--st-bad-fg);border:1px solid var(--st-bad-bd)}
+.at-req-btn.is-reject:hover{background:var(--st-bad-bg);border-color:var(--st-bad-fg)}
 .at-req-btn.is-approve{background:var(--navy);color:#fff;border:1px solid var(--navy)}
 .at-req-btn.is-approve:hover{filter:brightness(1.15)}
 

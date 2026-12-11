@@ -1498,7 +1498,7 @@ function empLogModalHTML(kind){
       :'<p class="emp-sm-hint">There is no step to record for '+empLifeHtml(emp.name)+' right now.</p>')
     +'<div class="ct-modal-foot">'
       +(empLogModal.from==='sb'?'<span></span>':'<button class="add-link" onclick="empModalToLog()">View full log</button>')
-      +(k&&empRoleCan(k)?'<div class="ct-modal-btns"><button class="ep-save-btn'+(EMP_LOG[k].cancel||k==='doc-rejected'?' is-danger':'')+'" onclick="empCommitLog(\''+pk+'\')">'+EMP_STEP[k].cta+'</button></div>'
+      +(k&&empRoleCan(k)?'<div class="ct-modal-btns"><button class="ep-save-btn'+(k==='cancel-onb'||k==='cancel-off'||k==='doc-rejected'?' is-danger':'')+'" onclick="empCommitLog(\''+pk+'\')">'+EMP_STEP[k].cta+'</button></div>'
         :k?'<span class="emp-next-wait">Recorded by '+empLifeHtml(EMP_LOG[k].owner)+'</span>':'')
     +'</div>'
     +'</div></div>';

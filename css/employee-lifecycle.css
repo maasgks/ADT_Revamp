@@ -377,8 +377,6 @@
 /* Cancel Onboarding / Offboarding and Reject Document: the one button is in
    the soft red of a status badge - pale fill, red text - rather than a solid
    red block; it deepens a step on hover. */
-.ep-save-btn.is-danger{background:var(--st-bad-bg);border:1px solid var(--st-bad-bd);color:var(--st-bad-fg)}
-.ep-save-btn.is-danger:hover{background:#fecaca;border-color:#fca5a5;color:#962f2f}
 /* An asset line that opens to its details: the whole line is the toggle, the
    arrow turns when open, and the details sit under a hairline. */
 .emp-res-toggle{width:100%;border:none;background:none;padding:0;margin:0;font:inherit;text-align:left;cursor:pointer;gap:10px}
@@ -395,5 +393,3 @@
 .emp-next-wait{display:inline-flex;align-items:center;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;
   background:var(--st-wait-bg);color:var(--st-wait-fg);border:1px solid var(--st-wait-bd)}
 .emp-sm .ct-modal-foot>.emp-next-wait{margin-left:auto}
-.lp-logs-save-btn.is-danger{background:var(--st-bad-bg);border:1px solid var(--st-bad-bd);color:var(--st-bad-fg)}
-.lp-logs-save-btn.is-danger:hover{background:#fecaca;border-color:#fca5a5;color:#962f2f}
