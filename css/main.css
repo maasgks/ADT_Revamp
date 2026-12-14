@@ -1962,7 +1962,7 @@ tr.lp-row-new>td{animation:lp-row-new-in 1.9s ease-out both}
 .cp-form{display:flex;flex-direction:column;gap:16px;min-width:0}
 .cp-form .ep-form-group{margin:0}
 .cp-input-wrap{position:relative}
-.cp-input-wrap .ep-form-input{padding-right:42px}
+.cp-input-wrap .ep-form-input{padding-right:42px;border-radius:var(--r-control)}   /* form fields: 8px, not the pill */
 .cp-input-wrap.is-err .ep-form-input{border-color:var(--st-bad-fg)}
 .cp-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:flex;align-items:center;justify-content:center;
   border:none;background:none;border-radius:6px;color:#94a3b8;cursor:pointer}

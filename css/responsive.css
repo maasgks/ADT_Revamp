@@ -20,6 +20,13 @@
    to a row of their own and the bar keeps the full width. Scoped to bars that
    have tiles after them, the only place the row exists. */
 .lp-filter-bar:has(~ .listing-stats){flex:1 1 440px!important}
+/* On a desktop the tiles keep their place at the end of the filter line; the
+   bar takes the room left beside them and its filters wrap onto a second row
+   (.lp-filter-bar-row wraps) instead of the tiles dropping under the bar. */
+@media (min-width:1025px){
+  .lp-filter-bar:has(~ .listing-stats){flex:1 1 0!important;min-width:280px!important}
+  .lp-filter-bar:has(~ .listing-stats)~.listing-stats{margin-left:auto}
+}
 /* Tiles that are wider than the room they get scroll sideways inside their own
    rounded box instead of running out of the page. */
 .listing-stats{max-width:100%;overflow-x:auto;scrollbar-width:none}
