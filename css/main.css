@@ -941,6 +941,11 @@ body{font-family:'Inter',sans-serif;background:var(--light);color:var(--navy);ov
 /* LISTING PAGES */
 .listing-page{min-height:100%;display:flex;flex-direction:column;gap:16px;min-width:0;width:100%}
 .listing-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0;width:100%}
+/* Every listing reads at one width: the Payheads / lp-page standard (1180px,
+   centred - leaves.css). The generic listing (Payroll, Company Settings...),
+   the tabbed module pages (Employees, Timesheet, Leave Balance) and Leave
+   Balance's own page no longer stretch to the whole screen. */
+.listing-page,.mod-page,.lb-page{max-width:1180px;margin-left:auto;margin-right:auto}
 .listing-filters{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;overflow:hidden}
 .filter-label{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:2px}
 .filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
