@@ -145,7 +145,9 @@ finReg({page:'crm-adt',pre:'adt',title:'ADT Deals',noun:'ADT Deal',plural:'deals
   keyOf:function(r){return String(r.key);},name:function(r){return r.title;},
   hay:function(r){const c=adtClient(r);return [r.title,r.skill,r.team,r.admin,r.lg,r.location,r.tags,c?c.company+' '+c.email:'',r.contact].join(' ');},
   searchPh:'Search deals',
-  start:'Draft',tiles:['New','Intake','Proposal','Contract','Rejected'],tileOf:adtMain,
+  /* Three quick tiles: everything before the contract is In Progress (New, Intake and Proposal are
+     still in the Deal Statuses filter and on each deal's hero). */
+  start:'Draft',tiles:['In Progress','Contract','Rejected'],tileOf:function(r){const m=adtMain(r);return m==='Contract'||m==='Rejected'?m:'In Progress';},
   moves:{'Draft':['Submitted'],'Submitted':['Skill Approved','Skill Unapproved'],'Skill Unapproved':['Submitted'],'Skill Approved':['Key Lead'],'Key Lead':['PA Team Assigned'],
     'PA Team Assigned':['Intake Sheet Shared'],'Intake Sheet Shared':['Intake Sheet Received'],'Intake Sheet Received':['Intake Sheet Review'],'Intake Sheet Review':['Simulation Template'],
     'Simulation Template':['Proposal Sent'],'Proposal Sent':['Proposal Approved'],'Proposal Approved':['Contract Approval'],'Contract Approval':['Contract Approved','Contract Change Request'],

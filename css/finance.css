@@ -12,6 +12,11 @@
 /* Dropdowns keep the standard 170px, but give way (to 120px) rather than push Search under the tiles. */
 .fin-top .lp-filter-bar-row .cs-wrap{flex-shrink:1;min-width:120px}
 .fin-top .lp-filter-bar-row>button{flex-shrink:0;white-space:nowrap}
+/* The row above never wraps, so the bar must never be narrower than it: otherwise the
+   filters run on under the status tiles (ADT Deals: Search sat on top of the first tile).
+   With this the tiles move down to a row of their own when the two do not fit side by side. */
+@media (min-width:1025px){.fin-top>.lp-filter-bar{min-width:max-content!important}}
+.fin-top{row-gap:14px}
 
 /* Money reads right-aligned, in tabular figures, never wrapped. */
 .fin-num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}

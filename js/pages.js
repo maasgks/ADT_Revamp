@@ -9166,6 +9166,7 @@ function renderCsSidebar(){
     {id:'company-structure',label:'Company Structure'},
     {id:'roles-access',label:'Roles & Access'},
     {id:'payroll',label:'Payroll'},
+    {id:'payments',label:'Payments'},   // js/advance-payment.js: payment term + Allow Advance Payment
     {id:'leaves',label:'Leaves'},
     {id:'attendance',label:'Attendance'},
     {id:'workflow',label:'Workflow'}
@@ -9273,6 +9274,9 @@ function renderCsSidebar(){
       +'<span style="font-size:13px;color:var(--navy)">Deduct Unpaid Leave Automatically</span>'
       +'<label class="cs-toggle"><input type="checkbox" checked><span class="cs-toggle-slider"></span></label></div>'
       +'</div>';
+  }
+  else if(csTab==='payments'){
+    body=typeof csPaymentsTabHTML==='function'?csPaymentsTabHTML():'';
   }
   else if(csTab==='leaves'){
     /* The four leave-year facts and the type table were written inline here
