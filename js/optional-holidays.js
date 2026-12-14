@@ -9,11 +9,11 @@
    second source of truth. The listing stays the administrator's view; this is
    the same year seen as a calendar you can act on.
 
-   TWO TABS, BECAUSE THE TWO KINDS BEHAVE DIFFERENTLY. Public and company
-   holidays are closed days — nothing to decide, so the Regular tab is purely
-   informational. Optional holidays are a budget: N per year, spend them where
-   you like, and every one you claim is one you cannot claim elsewhere. Only
-   that tab carries a balance, a status and an Apply.
+   ONE CALENDAR FOR BOTH KINDS. Public and company holidays are closed days -
+   nothing to decide, so they are purely informational. Optional holidays are
+   a budget: N per year, spend them where you like, and every one you claim is
+   one you cannot claim elsewhere. They sit on the same grid, coloured by type;
+   only they carry a balance, a status and an Apply.
 
    THE BALANCE IS DERIVED, NEVER STORED. It is the entitlement minus what has
    actually been applied for, computed at the moment it is drawn, so the number
@@ -40,25 +40,20 @@ const OH_DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
    sees before they act. */
 let ohApplied={};
 let ohOpen=false;
-let ohTab='optional';          // 'optional' | 'regular'
 let ohView={y:2026,m:0};       // the month on screen, 0-indexed
 let ohDetailId=null;           // the holiday whose detail is showing
 let ohMpOpen=false;            // the month picker popover
 
 // ── READING THE HOLIDAY CALENDAR ──
-// The same rows the listing shows, filtered to the tab's kind. Inactive
-// holidays are excluded here and not in hdEntityRows, because a withdrawn
-// holiday is still a record an administrator needs to see and not a day
-// anybody can take off.
+// The same rows the listing shows - regular and optional together on ONE
+// calendar, told apart by their colour and chip. Inactive holidays are
+// excluded here and not in hdEntityRows, because a withdrawn holiday is still
+// a record an administrator needs to see and not a day anybody can take off.
 function ohRows(){
   const all=(typeof hdEntityRows==='function')?hdEntityRows():[];
-  return all.filter(function(h){
-    if(h.status==='Inactive')return false;
-    return ohTab==='optional'
-      ? h.type==='Optional Holiday'
-      : h.type!=='Optional Holiday';
-  });
+  return all.filter(function(h){return h.status!=='Inactive';});
 }
+function ohIsOpt(h){return !!h&&h.type==='Optional Holiday';}
 function ohById(id){
   const all=(typeof hdEntityRows==='function')?hdEntityRows():[];
   return all.find(function(h){return h.id===id;})||null;
@@ -119,7 +114,7 @@ function ohSeedMonth(){
   ohView={y:d.getFullYear(),m:d.getMonth()};
 }
 function openOptionalHolidays(){
-  ohTab='optional';ohDetailId=null;ohMpOpen=false;
+  ohDetailId=null;ohMpOpen=false;
   ohSeedMonth();
   ohOpen=true;
   ohMount();
@@ -148,28 +143,12 @@ function ohMount(){
   }
   host.innerHTML=ohOverlayHTML();
 }
-/* Repaints the body alone. The header and its tabs do not change between
-   states, so replacing them would restart the panel's entrance animation on
-   every click inside it. */
+/* Repaints the body alone. The header does not change between states, so
+   replacing it would restart the panel's entrance animation on every click
+   inside it. */
 function ohPaint(){
   const b=document.getElementById('oh-body');
   if(b)b.innerHTML=ohBodyHTML();
-}
-function ohSetTab(t){
-  if(ohTab===t)return;
-  ohTab=t;ohDetailId=null;ohMpOpen=false;
-  /* The two kinds fall in different months, so holding the month across a tab
-     switch lands you on an empty grid about half the time — a dead end that
-     looks like a bug. The month is kept when it has something to show for the
-     new tab and re-seeded when it does not. */
-  if(!ohMonthRows().length)ohSeedMonth();
-  const host=document.getElementById('oh-host');
-  if(host)host.querySelectorAll('.mod-tab').forEach(function(el){
-    const on=el.dataset.ohtab===t;
-    el.classList.toggle('active',on);
-    el.setAttribute('aria-selected',on?'true':'false');
-  });
-  ohPaint();
 }
 function ohNavMonth(delta){
   const d=new Date(ohView.y,ohView.m+delta,1);
@@ -242,25 +221,16 @@ const OH_ICO={
 };
 function ohOverlayHTML(){
   const entity=(typeof hdCurrentEntityName==='function'?hdCurrentEntityName():'')||'This entity';
-  /* The same segmented control the Employees and Timesheet module tabs use -
-     .mod-tabs on a tinted track, and the sliding marker js/tab-slide.js plants
-     in any .mod-tabs it finds. Two views of one calendar is what that control
-     is for; the pair of chips this replaced read as two filters. */
-  const tab=function(id,label,ico){
-    return '<button type="button" role="tab" aria-selected="'+(ohTab===id)+'" '
-      +'class="mod-tab'+(ohTab===id?' active':'')+'" data-ohtab="'+id+'" '
-      +'onclick="ohSetTab(\''+id+'\')">'+ico+'<span>'+label+'</span></button>';
-  };
+  /* One calendar for both kinds - no Regular / Optional tabs. Each day is
+     coloured by its type (legend under the grid) and the list beside it says
+     which is which; only optional holidays carry a status and an Apply. */
   return '<div class="oh-overlay">'
     +'<div class="oh-panel" role="dialog" aria-modal="true" aria-labelledby="oh-title">'
       +'<div class="oh-head">'
-        +'<div><div class="oh-title" id="oh-title">Optional Holidays</div>'
-          +'<div class="oh-sub">'+tsxHtmlSafe(entity)+' &middot; Your calendar and balance for the year</div></div>'
+        +'<div><div class="oh-title" id="oh-title">Holiday Calendar</div>'
+          +'<div class="oh-sub">'+tsxHtmlSafe(entity)+' &middot; Regular and optional holidays, and your optional holiday balance</div></div>'
         +'<button class="oh-close" onclick="closeOptionalHolidays()" title="Close" aria-label="Close">&times;</button>'
       +'</div>'
-      +'<div class="oh-tabs"><div class="mod-tabs" role="tablist">'
-        +tab('regular','Regular Holidays',OH_ICO.cal)+tab('optional','Optional Holidays',OH_ICO.star)
-      +'</div></div>'
       +'<div class="oh-body" id="oh-body">'+ohBodyHTML()+'</div>'
     +'</div>'
   +'</div>';
@@ -329,16 +299,16 @@ function ohCalendarHTML(){
       if(isToday)cls+=' is-today';
       if(h){
         cls+=' is-holiday tone-'+ohTone(h);
-        if(ohTab==='optional'&&ohIsApplied(h))cls+=' is-applied';
+        if(ohIsOpt(h)&&ohIsApplied(h))cls+=' is-applied';
       }
-      const label=h?(dn+' — '+h.name+(ohTab==='optional'?' · '+ohStatus(h):'')):String(dn);
+      const label=h?(dn+' — '+hs.map(function(x){return x.name+' ('+(ohIsOpt(x)?ohStatus(x):x.type)+')';}).join(', ')):String(dn);
       cells+=(h
         ? '<button type="button" class="'+cls+'" title="'+tsxHtmlSafe(label)+'" onclick="ohShow('+h.id+')">'
         : '<div class="'+cls+'">')
         +'<span class="oh-day-n">'+dn+'</span>'
         +(h?'<span class="oh-day-dots">'
             +hs.slice(0,3).map(function(x){
-              const applied=ohTab==='optional'&&ohIsApplied(x);
+              const applied=ohIsOpt(x)&&ohIsApplied(x);
               return '<span class="oh-dot '+(applied?'is-applied':'tone-'+ohTone(x))+'"></span>';
             }).join('')
           +'</span>':'')
@@ -346,11 +316,15 @@ function ohCalendarHTML(){
     }
   }
 
-  const legend=ohTab==='optional'
-    ? '<span class="oh-leg"><span class="oh-dot tone-info"></span>Optional Holiday</span>'
-      +'<span class="oh-leg"><span class="oh-dot is-applied"></span>Applied (Pending)</span>'
-    : '<span class="oh-leg"><span class="oh-dot tone-ok"></span>Public Holiday</span>'
-      +'<span class="oh-leg"><span class="oh-dot tone-idle"></span>Company Holiday</span>';
+  /* Every type the entity's holidays use (Holiday Types can add more), one
+     dot each, then the applied state of an optional one. */
+  const types=[];
+  ohRows().forEach(function(x){if(types.indexOf(x.type)<0)types.push(x.type);});
+  types.sort(function(a,b){return (a==='Optional Holiday')-(b==='Optional Holiday')||(a<b?-1:a>b?1:0);});
+  const legend=types.map(function(t){
+      return '<span class="oh-leg"><span class="oh-dot tone-'+ohTone({type:t})+'"></span>'+tsxHtmlSafe(t)+'</span>';
+    }).join('')
+    +'<span class="oh-leg"><span class="oh-dot is-applied"></span>Optional · Applied (Pending)</span>';
 
   // The month nav lives in .oh-bar above both columns — see ohBodyHTML.
   return '<div class="oh-cal">'
@@ -388,15 +362,15 @@ function ohEventsHTML(){
         return '<button type="button" class="oh-ev'+(ohDetailId===h.id?' is-sel':'')+'" onclick="ohShow('+h.id+')">'
           +'<span class="oh-ev-date">'+ohDateLong(h.date).replace(/^(\d+) (\w{3})\w* /,'$1 $2 ')+'</span>'
           +'<span class="oh-ev-name">'+tsxHtmlSafe(h.name)+'</span>'
-          +(ohTab==='optional'
-            ? '<span class="oh-chip '+(applied?'is-applied':'is-none')+'">'
-              +(applied?'Applied (Pending)':'Not Applied')+'</span>'
+          /* Optional: whether it has been claimed. Regular: its type. */
+          +(ohIsOpt(h)
+            ? '<span class="oh-chip '+(applied?'is-applied':'tone-'+ohTone(h))+'">'
+              +(applied?'Optional · Applied':'Optional')+'</span>'
             : '<span class="oh-chip tone-'+ohTone(h)+'">'
-              +String(h.type).replace(/ Holiday$/,'')+'</span>')
+              +tsxHtmlSafe(String(h.type).replace(/ Holiday$/,''))+'</span>')
         +'</button>';
       }).join('')
-    : '<div class="oh-side-empty">No '+(ohTab==='optional'?'optional':'regular')
-      +' holidays in '+OH_MONTHS[ohView.m]+'.</div>';
+    : '<div class="oh-side-empty">No holidays in '+OH_MONTHS[ohView.m]+'.</div>';
   return '<div class="oh-side-head">This Month Events</div>'+list;
 }
 

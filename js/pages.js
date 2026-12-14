@@ -1135,7 +1135,14 @@ function submitAddLeave(isDraft){
    radios and the same submit read them, so setAlDurationType's live show/hide
    of the To Date and the Session picker works exactly as it did — only the
    shell around them is different. */
+/* Leave Requests → Add now opens the standard Apply Application page (the same
+   fields as the employee's own form). An admin role files on behalf of
+   someone, so Select Employee comes first; an Employee applies for themself. */
 function startAddLeave(){
+  if(typeof openApplyApplication==='function'){
+    openApplyApplication(typeof currentRole==='undefined'||currentRole!=='Employee');
+    return;
+  }
   alDurationType='multiple';alAddModalOpen=true;renderADTPage();
 }
 function cancelAddLeave(){alAddModalOpen=false;renderADTPage();}

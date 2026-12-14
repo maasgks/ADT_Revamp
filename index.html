@@ -568,7 +568,7 @@
                  as the Leave Requests page and the Ctrl+K palette. -->
             <div style="margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
               <span style="font-size:var(--ds-caption);color:var(--gray)">Planning time off? Request it here.</span>
-              <button type="button" class="btn-primary dash-cta" onclick="navigatePage('all-leaves',true);startAddLeave()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Apply Leave</button>
+              <button type="button" class="btn-primary dash-cta" onclick="openApplyApplication()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Apply Leave</button>
             </div>
           </div>
         </div>
@@ -2324,7 +2324,7 @@
      Order is immaterial: both are called at render time. -->
 <script src="js/attendance-settings.js?v=20261106f"></script>
 <!-- Reads holidaysData and hdEntityRows() from core.js at render time. -->
-<script src="js/optional-holidays.js?v=20261106f"></script>
+<script src="js/optional-holidays.js?v=20261214f"></script>
 <!-- Read by the timesheet grid and day panel at render time; governed by
      csAtt (attendance-settings.js) and the entity holiday calendar. -->
 <script src="js/attendance-request.js?v=20261106f"></script>
@@ -2334,10 +2334,10 @@
 <!-- Leaves & Holidays tab (Employees panel, My Profile), Company Settings →
      Leave Balance, and the balance shown while applying for leave. Reads
      lbRows() from leave-balance.js; styles in css/leave-balance.css. -->
-<script src="js/leaves-holidays.js?v=20261106f"></script>
+<script src="js/leaves-holidays.js?v=20261214f"></script>
 <!-- Reads csAtt (the shift and its grace) and the entity holiday calendar. -->
 <script src="js/day-status.js?v=20261208b"></script>
-<script src="js/pages.js?v=20261214c"></script>
+<script src="js/pages.js?v=20261214f"></script>
 <!-- All Timesheet Salary tab + payslip. Reads atPeriod/atEmp (pages.js, core.js)
      and payheadsData for the PF / PT slabs. -->
 <script src="js/at-salary.js?v=20261211h"></script>
@@ -2347,7 +2347,7 @@
 <!-- Timesheet submit / approve / invoice (Sales Order Timesheets + Receivable
      tabs). After at-salary.js: the invoice reuses its AT_COMPANY and .psl look. -->
 <script src="js/ts-billing.js?v=20261211a"></script>
-<script src="js/apply-application.js?v=20261209a"></script>
+<script src="js/apply-application.js?v=20261214f"></script>
 <!-- After pages.js (it calls apCD, showToast and aiGenCommercial) and before
      renderer.js, which dispatches contract-immigration and contract-contractor
      to the two builders in here. -->
@@ -2399,7 +2399,7 @@
 <script src="js/calls.js?v=20261201b"></script>
 <!-- Setup (old Custom menu): after every module whose option lists its masters feed. -->
 <script src="js/custom-setup.js?v=20261130b"></script>
-<script src="js/renderer.js?v=20261211i"></script>
+<script src="js/renderer.js?v=20261214f"></script>
 <!-- After renderer.js: it enhances what the renderer paints, and needs the
      page data arrays and open*Sidebar handlers to already exist. -->
 <script src="js/quick-actions.js?v=20261106f"></script>

@@ -876,7 +876,7 @@ var PALETTE_EXTRA=[
   /* Create actions - each one is a click that otherwise needs a page first. */
   {label:'Create a contract',group:'Create',keys:'new contract eor peo hire',run:function(){navigatePage('contracts');addListingItem('contracts');}},
   {label:'Add an employee',group:'Create',keys:'new employee people hire staff',run:function(){navigatePage('employees');addListingItem('employees');}},
-  {label:'Apply for leave',group:'Create',keys:'new leave request holiday time off',run:function(){navigatePage('all-leaves');startAddLeave();}},
+  {label:'Apply for leave',group:'Create',keys:'new leave request holiday time off',run:function(){openApplyApplication();}},
   {label:'Add a leave policy',group:'Create',keys:'new leave policy rule entitlement',run:function(){navigatePage('leave-policies');startAddLeavePolicy();}},
   {label:'Create an announcement',group:'Create',keys:'new announcement notice broadcast post news update employees',run:function(){anmStartCreate();}},
   {label:'Add holidays',group:'Create',keys:'new holiday holidays calendar public festival entity day off',run:function(){navigatePage('holidays');startAddHoliday();}},
