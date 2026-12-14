@@ -1,4 +1,4 @@
-﻿
+
 // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ STATE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
 let view='adt',mode='agent',page='dashboard',agent='contractor',adtSidebarCollapsed=false,agentSidebarCollapsed=true,notifOpen=false,notifShowUnread=true,agentMsgs=[{role:'bot',text:"Hi John! I'm your ADT Agent. What would you like to do today?"}],formStep=-1,returnToReview=false,cw=360,selectedAIJourneyId='contract-creation',aiEventDrawerIdx=-1,cameFromDashboard=false;
 let aiContractPrefill=null,aiAssistedFlow=false,aiCtNotFoundOpen=false,aiProposalDraft=null,aiCtChatMsgs=[],aiWizardFormData={},aiCreatedContractId=null;
@@ -1446,7 +1446,7 @@ function sbDecorateTabbars(){
          with it. No Edit on either tab. Bank Details has its own
          "+ Add Bank Detail" action, so it gets no pencil either. */
       const act=inner.querySelector('.lp-isb-tab.active');
-      const onWf=!!act&&/workflow|\blogs?\b|bank-details|bank details/i.test(sbTabIdOf(act)+' '+act.textContent);
+      const onWf=!!act&&/workflow|\blogs?\b|bank-details|bank details|salary-details|salary details/i.test(sbTabIdOf(act)+' '+act.textContent);
       const hasEdit=onWf||!!(host&&host.querySelector('.lp-sb-view-edit-btn,.sb-hero-editing'))||!!body.querySelector('.lp-sb-edit-form');
       tools=document.createElement('span');tools.className='sb-tools';
       tools.innerHTML=(SB_TOOL_EDIT[p]&&!hasEdit?'<button type="button" class="sb-tool" title="Edit" aria-label="Edit" onclick="sbToolEdit(this)">'+SB_PEN_ICO+'</button>':'')
@@ -1711,7 +1711,10 @@ const notifData=[
   {name:'Your Invoice is ready for review',cid:'675',time:'1 day ago',pending:true}
 ];
 function toggleNotif(e){if(e)e.stopPropagation();closeAllHdrDD();notifOpen=!notifOpen;renderNotif();}
-function notifMarkAllRead(){notifData.forEach(function(n){n.pending=false;});notifUpdateList();showToast('All notifications marked as read');}
+// An entry with roles is only for those "Logged in as" roles (salary approvals).
+// One without is for everyone, as before.
+function notifMine(n){return !n.roles||n.roles.indexOf(currentRole)>=0;}
+function notifMarkAllRead(){notifData.filter(notifMine).forEach(function(n){n.pending=false;});notifUpdateList();showToast('All notifications marked as read');}
 /* Refresh spins its icon once and fades the list back in. Restarting the
    class (remove, reflow, add) lets a second click replay the spin. */
 function notifRefresh(btn){
@@ -1729,7 +1732,7 @@ function notifToggleUnread(btn){
   notifUpdateList();
 }
 function notifListHTML(){
-  const list=notifShowUnread?notifData.filter(n=>n.pending):notifData;
+  const list=notifData.filter(n=>notifMine(n)&&(!notifShowUnread||n.pending));
   /* Each unread row carries its own "Mark as read" (a tick, under the time).
      Index into notifData, not into the filtered list, so the button still
      points at the right notification while "Only Show Unread" is on. */
@@ -1766,7 +1769,7 @@ function notifUpdateList(quiet){
 /* The bell carries the unread count and says whether its panel is open, so
    the panel always reads as belonging to the button under it. */
 function notifSyncBell(){
-  const n=notifData.filter(x=>x.pending).length;
+  const n=notifData.filter(x=>x.pending&&notifMine(x)).length;
   const b=document.getElementById('notif-badge');
   if(b)b.hidden=!n;
   const t=document.getElementById('notif-trigger');
@@ -3291,6 +3294,14 @@ const directEmpData=[
   {id:5,name:'Dev Kulkarni',empId:'EMP005',dept:'Engineering',branch:'Bangalore',jobTitle:'QA Engineer',joinDate:'10 Sep 2026',desc:'Full time employee',contact:'+91 9812345670',email:'dev@testemp.com',status:'Onboarding'},
   {id:6,name:'Meera Iyer',empId:'EMP006',dept:'Design',branch:'Hyderabad',jobTitle:'UX Designer',joinDate:'15 Sep 2026',desc:'Full time employee',contact:'+91 9812345671',email:'meera@testemp.com',status:'Onboarding'},
   {id:7,name:'Karan Verma',empId:'EMP007',dept:'Engineering',branch:'Bangalore',jobTitle:'Software Engineer',joinDate:'--',desc:'Full time employee',contact:'+91 9812345672',email:'karan@testemp.com',status:'Pending'},
+  /* The three people on the timesheet (allTsData). Their Employee ID is the
+     timesheet's code, so the timesheet, leave (CLOCLO + code), attendance
+     requests and salary (AT_PAY) all join this record on one id. Department,
+     designation, branch and joining date live HERE only; salary reads them. */
+  {id:8,name:'Antar Testemp',empId:'11803',dept:'IT',branch:'Hyderabad',jobTitle:'Change Management Expert',joinDate:'17 Jan 2022',desc:'Full time employee',contact:'+91 9812345673',email:'antar.testemp@testemp.com',status:'Active'},
+  {id:9,name:'Shaun J',empId:'11755',dept:'Operations',branch:'Mumbai',jobTitle:'Payroll Associate',joinDate:'03 Apr 2023',desc:'Full time employee',contact:'+91 9812345674',email:'shaun.varghese1805@gmail.com',status:'Active'},
+  {id:10,name:'Shaun Test1',empId:'11754',dept:'Administration',branch:'Punjab',jobTitle:'Entity Administrator',joinDate:'21 Nov 2021',desc:'Full time employee',contact:'+91 9812345675',email:'shaun.test1@testemp.com',status:'Active'},
+  {id:11,name:'Jena Vincent',empId:'EMP008',dept:'Sales',branch:'Mumbai',jobTitle:'Account Executive',joinDate:'02 Jun 2025',desc:'Full time employee',contact:'+91 9812345676',email:'jena@testemp.com',status:'Active'},
 ];
 const deWorkflowData={
   1:[
@@ -4265,7 +4276,21 @@ function ocaPageCount(){return Math.max(1,Math.ceil(ocaRows().length/OCA_PAGE_SI
    means "and above", so the last band always closes the range. */
 const PH_CATEGORIES=['Earning','Deduction','Employer Contribution','Reimbursement'];
 const PH_CALC_ON=['CTC','Basic','Gross','Net','Fixed Amount','Attendance Days'];
-const PH_METHODS=['Flat Amount','Percentage'];
+/* Calc Method, per slab. Formula hands the slab's Value to a named rule the
+   payroll engine knows (the legacy screen's Formula dropdown), for the cases a
+   flat number or a straight percentage cannot say: a figure pro-rated by days
+   present, PF capped at the statutory wage ceiling, basic net of EPF. */
+const PH_METHODS=['Flat Amount','Percentage','Formula'];
+const PH_PF_CEILING=15000;
+const PH_FORMULAS={
+  attendance:{desc:'Value × days present ÷ working days',
+    fn:function(base,v,ctx){return v*((ctx&&ctx.ratio!=null)?ctx.ratio:1);}},
+  pf_under_15000:{desc:'Value % of the base, capped at the 15,000 PF wage ceiling',
+    fn:function(base,v){return Math.min(base,PH_PF_CEILING)*v/100;}},
+  basic_after_EPF:{desc:'The base less Value % employee EPF (on up to 15,000)',
+    fn:function(base,v){return base-Math.min(base,PH_PF_CEILING)*v/100;}}
+};
+const PH_FORMULA_NAMES=Object.keys(PH_FORMULAS);
 const payheadsData=[
   {id:1,name:'Basic Salary',category:'Earning',calcOn:'CTC',status:'Active',
    createdBy:'Shaun Test1',createdAt:'02 Mar 2026 | 11:20:00 AM',
@@ -4290,12 +4315,32 @@ const payheadsData=[
    slabs:[{from:'0',to:'',value:'1.5',method:'Percentage'}],logs:[]},
   {id:7,name:'Employer PF Contribution',category:'Employer Contribution',calcOn:'Basic',status:'Active',
    createdBy:'Aman Singh',createdAt:'18 Mar 2026 | 12:10:00 PM',
-   slabs:[{from:'0',to:'',value:'12',method:'Percentage'}],logs:[]},
-  {id:8,name:'Internet Reimbursement',category:'Reimbursement',calcOn:'Fixed Amount',status:'Inactive',
+   slabs:[{from:'0',to:'',value:'12',method:'Formula',formula:'pf_under_15000'}],logs:[]},
+  {id:8,name:'Fuel, B&P',category:'Reimbursement',calcOn:'Fixed Amount',status:'Inactive',
    createdBy:'Aman Singh',createdAt:'22 Mar 2026 | 04:26:00 PM',
-   slabs:[{from:'0',to:'',value:'1500',method:'Flat Amount'}],logs:[]}
+   slabs:[{from:'0',to:'',value:'1500',method:'Flat Amount'}],logs:[]},
+  {id:9,name:'Leave Travel Allowance',category:'Earning',calcOn:'Basic',status:'Active',
+   createdBy:'Neha Sharma',createdAt:'24 Mar 2026 | 10:02:00 AM',
+   slabs:[{from:'0',to:'',value:'10',method:'Percentage'}],logs:[]},
+  {id:10,name:'Internet Allowance',category:'Earning',calcOn:'Fixed Amount',status:'Active',
+   createdBy:'Neha Sharma',createdAt:'24 Mar 2026 | 10:11:00 AM',
+   slabs:[{from:'0',to:'',value:'2000',method:'Flat Amount'}],logs:[]},
+  {id:11,name:'General Allowance',category:'Earning',calcOn:'Fixed Amount',status:'Active',
+   createdBy:'Neha Sharma',createdAt:'24 Mar 2026 | 10:20:00 AM',
+   slabs:[{from:'0',to:'',value:'0',method:'Flat Amount'}],logs:[]},
+  {id:12,name:'Int Reimbursement',category:'Deduction',calcOn:'Fixed Amount',status:'Active',
+   createdBy:'Aman Singh',createdAt:'26 Mar 2026 | 02:40:00 PM',
+   slabs:[{from:'0',to:'',value:'0',method:'Flat Amount'}],logs:[]},
+  {id:13,name:'Labour Welfare Fund',category:'Deduction',calcOn:'Gross',status:'Active',
+   createdBy:'Aman Singh',createdAt:'26 Mar 2026 | 02:52:00 PM',
+   slabs:[{from:'0',to:'7500',value:'0',method:'Flat Amount'},
+          {from:'7500',to:'',value:'5',method:'Flat Amount'}],logs:[]},
+  {id:14,name:'ESI',category:'Deduction',calcOn:'Gross',status:'Active',
+   createdBy:'Aman Singh',createdAt:'27 Mar 2026 | 11:05:00 AM',
+   slabs:[{from:'0',to:'21000',value:'0.75',method:'Percentage'},
+          {from:'21000',to:'',value:'0',method:'Flat Amount'}],logs:[]}
 ];
-let payheadNextId=9;
+let payheadNextId=15;
 let phModalOpen=false;   // creation is a popup, like every other create form
 let phSelectedId=null,phTab='basic-details';
 let phCategoryFilter='',phStatusFilter='';
@@ -4310,6 +4355,7 @@ function phRuleText(p){
   if(!p||!p.slabs||!p.slabs.length)return '—';
   if(p.slabs.length===1){
     const s=p.slabs[0];
+    if(s.method==='Formula')return 'Formula '+(s.formula||'—')+' ('+s.value+')';
     return s.method==='Percentage'?s.value+'% of '+p.calcOn:'Flat '+s.value;
   }
   return p.slabs.length+' slabs on '+p.calcOn;
@@ -5791,21 +5837,24 @@ const atSheetsData={
 };
 // Newest first, and capped at six by atPayslips() — the panel says so in words
 // rather than quietly truncating a list the user thinks is complete.
+/* Payroll history for 2026. A payslip on file makes that month Approved on
+   Salary Calculation (atSalRec), so the month picker shows it green and opens
+   the slip. November is the month being worked on, so nobody has one yet.
+     11803 Antar Testemp  Jan–Oct  (joined 2022, every month paid)
+     11755 Shaun J        Jan–Aug  (Sep and Oct still open — the run the
+                                    end-to-end walk calculates and approves)
+     11754 Shaun Test1    Jan–Oct
+     EMP006 Meera Iyer    Sep–Oct  (joined 15 Sep 2026) */
+function atSlipSeed(months,kb){
+  return months.slice().reverse().map(function(m,i){
+    return {name:'Payslip_'+m+'_2026.pdf',size:(kb+months.length-1-i*1)+' KB',month:m+'-2026'};
+  });
+}
 const atPayslipsData={
-  '11755':[
-    {name:'Payslip_Aug_2026.pdf',size:'186 KB',month:'Aug-2026'},
-    {name:'Payslip_Jul_2026.pdf',size:'184 KB',month:'Jul-2026'},
-    {name:'Payslip_Jun_2026.pdf',size:'181 KB',month:'Jun-2026'},
-    {name:'Payslip_May_2026.pdf',size:'180 KB',month:'May-2026'},
-    {name:'Payslip_Apr_2026.pdf',size:'179 KB',month:'Apr-2026'},
-    {name:'Payslip_Mar_2026.pdf',size:'177 KB',month:'Mar-2026'},
-    {name:'Payslip_Feb_2026.pdf',size:'176 KB',month:'Feb-2026'}
-  ],
-  '11754':[
-    {name:'Payslip_Aug_2026.pdf',size:'192 KB',month:'Aug-2026'},
-    {name:'Payslip_Jul_2026.pdf',size:'190 KB',month:'Jul-2026'},
-    {name:'Payslip_Jun_2026.pdf',size:'188 KB',month:'Jun-2026'}
-  ]
+  '11803':atSlipSeed(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'],168),
+  '11755':atSlipSeed(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'],176),
+  '11754':atSlipSeed(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'],184),
+  'EMP006':atSlipSeed(['Sep','Oct'],214)
 };
 const AT_PAYSLIP_LIMIT=6;
 function atEmp(id){return allTsData.find(function(e){return e.empId===id;})||null;}
@@ -5814,7 +5863,7 @@ function atPayslips(id){return (atPayslipsData[id]||[]).slice(0,AT_PAYSLIP_LIMIT
 
 let atViewedEmp=null;
 function atViewCalendar(empId,name,initials,role){
-  atViewedEmp={name:name,initials:initials,role:role||'Employee'};
+  atViewedEmp={empId:empId,name:name,initials:initials,role:role||'Employee'};
   tsSelectedDay=null;
   tsMpOpen=false;
   page='at-timesheet-view';

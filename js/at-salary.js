@@ -1,74 +1,94 @@
-/* ══ ALL TIMESHEET — SALARY & PAYSLIP ══════════════════════════════════════
-   The third tab of the All Timesheet row panel. The legacy screen put this
-   behind a "Get Salary" button on the timesheet page as two side-by-side
-   boxes (Employee calculation / Salary Details) and a Rollover / Get Salary /
-   Approve row. The same three moves live here, in the panel every listing
-   already uses, so paying someone is done from the row that says whether they
-   filed — not from a second screen that has to be found.
+/* ══ SALARY CALCULATION & PAYSLIP ══════════════════════════════════════════
+   The legacy screen put this behind a "Get Salary" button on an employee's
+   timesheet: two side-by-side boxes (Employee calculation / Salary Details)
+   and a Rollover / Get Salary / Generate row. It is now its own page,
+   `salary-calc`, opened from three doors that all ask the same question —
+   "what is this person owed for this month?":
+     · Get Salary on the employee's timesheet (All Timesheet → View Calendar)
+     · the Get Salary row action on All Timesheet
+     · Salary Runs on Employees → Salary Details
+   The All Timesheet panel keeps a Salary tab, but as a SUMMARY with a door to
+   the page, so there is one place the figures are edited, not two.
 
-   ONE MONTH AT A TIME. A salary record is keyed employee + the month the page
-   is filtered to (atPeriod), the same month the panel header names, so the
-   figures can never describe a period the header is not showing.
+   ONE MONTH AT A TIME. A salary record is keyed employee + month (atMonth, the
+   month All Timesheet is filtered to), so the listing's Salary column, the
+   panel and this page always describe the same month.
 
-   THE LIFECYCLE, and who owes the next move:
+   THE LIFECYCLE. No approval step: one click on Generate Payslip publishes it.
      Not calculated  nothing worked out yet           → Get Salary / Rollover
-     Calculated      figures ready, HR reviewing      → Recalculate / Submit
-                     (Submit opens the approval popup directly)
-     Approved       locked, payslip published        → View Payslip / Reopen
-   A month that already has a payslip on file reads as Approved — the Payslips
-   tab and this tab cannot disagree about whether someone was paid.
+     Calculated      figures ready, HR reviewing      → Recalculate / Generate Payslip
+     Generated       locked, payslip published        → View Payslip / Reopen
+   A month that already has a payslip on file reads as Generated. (The status
+   value stays 'approved', which the listing and the month picker key on.)
 
-   DERIVED, NOT TYPED. HR types the three attendance inputs (days present,
-   working days, overtime days) and may override an individual payhead amount.
-   Everything else — the attendance-adjusted basic, every earned allowance,
-   overtime pay, PF and Professional Tax (read off the Payheads slabs), the
-   totals and the net — is computed, and repainted as they type. */
+   WHERE THE NUMBERS COME FROM. The pay structure (AT_PAY, edited on Employee
+   Payheads) says which payheads a person gets: each line is a payhead and
+   either a fixed monthly amount or nothing — "as per the payhead's rule",
+   worked out from that payhead's slabs on Payheads. So changing PT's slabs, or
+   deactivating a payhead, changes every salary not yet generated.
+   GENERATED IS FROZEN: generating snapshots the figures, so a later change to a
+   payhead or a structure cannot rewrite a payslip that has been published.
 
-/* Pay structure per employee: the monthly ACTUAL of each component (what a
-   full month pays) plus the identity lines the payslip prints. Leave figures
-   are what the leave module would hand over for the month. */
+   DERIVED, NOT TYPED. HR sets the attendance basis and inputs and may override
+   an individual amount. Everything else is computed and repainted as they type. */
+
+/* Pay structure per employee. Each line: {ph: payhead id, amt: monthly amount,
+   or null to take the payhead's own rule}. PAN and bank feed the payslip;
+   department, designation, branch and joining date are NOT kept here - they
+   are read from the person's Employees record (atSalIdent). Leave figures are what the leave module would hand over for the month. */
 const AT_PAY={
-  '11803':{doj:'17-01-2022',dept:'IT',designation:'Change Management Expert',location:'Hyderabad',
-    pan:'JHOPK5868J',bank:'XXXXXX4521',filledHours:0,
+  '11803':{pan:'JHOPK5868J',bank:'XXXXXX4521',filledHours:0,
     leaves:{yearly:24,takenYear:0,wfh:0,paid:0,unpaid:0,thisMonth:0},
     basic:10275,
-    earnings:[{key:'hra',name:'HRA',amt:4110},{key:'lta',name:'Leave Travel Allowance',amt:1028},
-      {key:'internet',name:'Internet Allowance',amt:2000},{key:'general',name:'General Allowance',amt:3137}],
-    deductions:[{key:'int',name:'Int Reimbursement',amt:0},{key:'pt',name:'Professional Tax',rule:'Professional Tax'}]},
-  '11755':{doj:'03-04-2023',dept:'Operations',designation:'Payroll Associate',location:'Mumbai',
-    pan:'BXQPS4410L',bank:'XXXXXX0917',filledHours:168,
+    earnings:[{ph:2,amt:null},{ph:9,amt:null},{ph:10,amt:null},{ph:11,amt:3137}],
+    deductions:[{ph:12,amt:null},{ph:4,amt:null}]},
+  '11755':{pan:'BXQPS4410L',bank:'XXXXXX0917',filledHours:168,
     leaves:{yearly:24,takenYear:6,wfh:2,paid:1,unpaid:1,thisMonth:2},
     basic:18000,
-    earnings:[{key:'hra',name:'HRA',amt:7200},{key:'lta',name:'Leave Travel Allowance',amt:1500},
-      {key:'internet',name:'Internet Allowance',amt:1000},{key:'general',name:'General Allowance',amt:4300}],
-    deductions:[{key:'pf',name:'Provident Fund',rule:'Provident Fund'},{key:'pt',name:'Professional Tax',rule:'Professional Tax'}]},
-  '11754':{doj:'21-11-2021',dept:'Administration',designation:'Entity Administrator',location:'Punjab',
-    pan:'CKTPS7731M',bank:'XXXXXX3388',filledHours:144,
+    earnings:[{ph:2,amt:null},{ph:9,amt:1500},{ph:10,amt:1000},{ph:11,amt:4300}],
+    deductions:[{ph:3,amt:null},{ph:4,amt:null}]},
+  '11754':{pan:'CKTPS7731M',bank:'XXXXXX3388',filledHours:144,
     leaves:{yearly:24,takenYear:9,wfh:4,paid:2,unpaid:0,thisMonth:2},
     basic:10000,
-    earnings:[{key:'hra',name:'HRA',amt:4000},{key:'internet',name:'Internet Allowance',amt:2000}],
-    deductions:[{key:'pf',name:'Provident Fund',rule:'Provident Fund'},{key:'pt',name:'Professional Tax',rule:'Professional Tax'}]}
+    earnings:[{ph:2,amt:null},{ph:10,amt:null}],
+    deductions:[{ph:3,amt:null},{ph:4,amt:null}]}
 };
 /* The Employee dashboard's signed-in employee (empSelf: direct employee 6).
    Her Payroll card lists months paid at INR 1,25,000 net; this structure is
    what makes the payslip for those months net exactly that. */
-AT_PAY['EMP006']={doj:'15-09-2026',dept:'Design',designation:'UX Designer',location:'Hyderabad',
-  pan:'AKMPI4471Q',bank:'XXXXXX6620',filledHours:0,
+AT_PAY['EMP006']={pan:'AKMPI4471Q',bank:'XXXXXX6620',filledHours:0,
   leaves:{yearly:24,takenYear:0,wfh:0,paid:0,unpaid:0,thisMonth:0},
   basic:60000,
-  earnings:[{key:'hra',name:'HRA',amt:24000},{key:'general',name:'General Allowance',amt:43000}],
-  deductions:[{key:'pf',name:'Provident Fund',rule:'Provident Fund'},{key:'pt',name:'Professional Tax',rule:'Professional Tax'}]};
+  earnings:[{ph:2,amt:null},{ph:11,amt:43000}],
+  deductions:[{ph:3,amt:null},{ph:4,amt:null}]};
 const AT_HOURS_PER_DAY=9;
 const AT_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const AT_YEAR=2026;
 let atSalState={};      // empId|Mon → record
-let atSalModal=null;    // {kind:'approve'|'reopen'|'slip', empId, month}
+let atSalModal=null;    // {kind:'gen'|'reopen'|'slip', empId, month}
+/* The Salary Calculation page: whose salary, and which door it was opened from
+   (the back button returns there). */
+let scEmpId=null,scFrom='all-timesheet';
 
-function atSalEmp(empId){
-  const t=atEmp(empId);if(t)return t;
-  const d=(typeof directEmpData!=='undefined')?directEmpData.find(function(e){return e.empId===empId;}):null;
-  return d?{empId:d.empId,name:d.name}:null;
+/* Who the person is, from Employees: one record, so a change of department
+   or branch there shows on the salary page and payslip at once. */
+function atSalIdent(empId){
+  const find=function(l){return (typeof l!=='undefined'&&l)?l.find(function(e){return e.empId===empId;}):null;};
+  const d=find(typeof directEmpData!=='undefined'?directEmpData:null);
+  const g=d?null:find(typeof globalEmpData!=='undefined'?globalEmpData:null);
+  const e=d||g;
+  if(!e)return {dept:'',designation:'',location:'',doj:'',email:''};
+  const v=function(x){return x&&x!=='--'?x:'';};
+  return {dept:v(e.dept),designation:v(e.jobTitle),location:v(d?e.branch:e.country),doj:v(e.joinDate),email:v(e.email),status:e.status,rec:e,kind:d?'de':'ge'};
 }
+function atSalEmp(empId){
+  const t=typeof atEmp==='function'?atEmp(empId):null;if(t)return t;
+  const d=atSalIdent(empId).rec;   // Direct or Global Employees
+  return d?{empId:d.empId,name:d.name,role:d.jobTitle}:null;
+}
+/* Whose record the moves act on: the page's employee on the page, otherwise
+   the row open in the All Timesheet panel. */
+function atSalCur(){return page==='salary-calc'?scEmpId:atSelectedId;}
 function atSalMonth(){return atPeriod().label;}
 function atSalDays(mon){return new Date(AT_YEAR,AT_MONTHS.indexOf(mon)+1,0).getDate();}
 function atSalSlipName(mon){return 'Payslip_'+mon+'_'+AT_YEAR+'.pdf';}
@@ -83,73 +103,187 @@ function atSalRec(empId,mon){
   if(!atSalState[k]){
     const pay=AT_PAY[empId];const wd=atSalDays(mon);
     const paid=atSalHasSlip(empId,mon);
-    atSalState[k]={empId:empId,month:mon,workingDays:wd,
+    atSalState[k]={empId:empId,month:mon,workingDays:wd,basis:'timesheet',pct:'',
       attendance:Math.max(0,wd-(pay?pay.leaves.unpaid:0)),otDays:0,type:'Salary',amt:{},
       status:paid?'approved':'draft',approvedAt:paid?'On file':'',approvedBy:''};
   }
   return atSalState[k];
 }
 function atSalStatusLabel(rec){
-  return {approved:'Approved',calculated:'Calculated'}[rec.status]||'Not Calculated';
+  return {approved:'Payslip Generated',pending:'Pending Approval',rejected:'Rejected',calculated:'Calculated'}[rec.status]||'Not Calculated';
 }
-// Calculated is amber: worked out, but still owes its submission.
-function atSalTone(rec){return {approved:'ok',calculated:'wait'}[rec.status]||'idle';}
-function atSalLocked(rec){return rec.status==='approved';}
+// Amber is for the one state that waits on somebody else: Pending Approval.
+function atSalTone(rec){return {approved:'ok',pending:'wait',rejected:'bad',calculated:'info'}[rec.status]||'idle';}
+// Locked once the payslip is generated: the slip shows fixed figures.
+function atSalLocked(rec){return rec.status==='approved'||rec.status==='pending';}
+// Worked out and still HR's to change. A rejected month is edited like a calculated one.
+function atSalOpen(rec){return rec.status==='calculated'||rec.status==='rejected';}
 
-/* A payhead's slab, applied. Reads the same rule the Payheads page shows, so
-   changing PT or PF there changes it here — "Update Payheads" is not a dead link. */
-function atSalSlab(name,base){
-  const p=payheadsData.find(function(x){return x.name===name&&x.status==='Active';});
-  if(!p)return 0;
-  const s=p.slabs.find(function(sl){
-    const from=+sl.from||0,to=sl.to===''?Infinity:+sl.to;
+/* ── Who submits, who approves ─────────────────────────────────────────────
+   Roles are the header's "Logged in as". Finance is the RBAC Payroll Approver.
+   HR prepares and cannot approve. SUPER ADMIN CAN DO EVERY STEP, their own
+   submission included, as everywhere else in the app. */
+const AT_SAL_SUBMIT_ROLES=['HR','Super Admin'];
+const AT_SAL_APPROVE_ROLES=['Finance','Super Admin'];
+// Who can generate a payslip in one click: whoever prepares or pays salaries.
+const AT_SAL_GEN_ROLES=['HR','Finance','Super Admin'];
+function atSalCanGenerate(){return AT_SAL_GEN_ROLES.indexOf(currentRole)>=0;}
+function atSalCanSubmit(){return AT_SAL_SUBMIT_ROLES.indexOf(currentRole)>=0;}
+function atSalCanDecide(rec){return rec.status==='pending'&&AT_SAL_APPROVE_ROLES.indexOf(currentRole)>=0;}
+function atSalToday(){return new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+
+/* The bell. One entry per salary month, replaced at each step: the approvers
+   while it is pending, then the submitter once it is decided. roles is who
+   sees it (notifMine, core.js). */
+function atSalNotify(rec,title,roles,to){
+  const id='sal:'+rec.empId+'|'+rec.month,emp=atSalEmp(rec.empId);
+  atSalNotifDrop(rec);
+  notifData.unshift({name:title,ini:scInitials(emp.name),time:'Just now',pending:true,go:'salary',
+    salId:id,empId:rec.empId,month:rec.month,roles:roles,
+    req:{who:emp.name,kind:'Net INR '+atMoney(atSalCalc(rec.empId,rec).net),day:rec.month+' '+AT_YEAR,to:to}});
+  notifUpdateList(true);
+}
+// The decision, told to whoever submitted it. Nobody is told about their own.
+function atSalNotifyResult(rec,title){
+  if(rec.submittedBy===currentRole)atSalNotifDrop(rec);
+  else atSalNotify(rec,title,[rec.submittedBy],'By '+currentRole);
+}
+function atSalNotifDrop(rec){
+  const id='sal:'+rec.empId+'|'+rec.month;
+  for(let i=notifData.length-1;i>=0;i--)if(notifData[i].salId===id)notifData.splice(i,1);
+  notifSyncBell();
+}
+function atSalOpenFromNotif(i){
+  const n=notifData[i];if(!n)return;
+  n.pending=false;notifOpen=false;renderNotif();
+  openSalaryCalc(n.empId,n.month,'all-timesheet');
+}
+
+/* APPROVAL LIVES IN THE PAYSLIPS TAB of the All Timesheet panel. A submitted
+   month is the payslip that comes next, so it heads that list, whatever month
+   the page is on: Pending Approval where the file will be, and Review for a
+   role that can decide it. */
+function atSalPending(empId){
+  return AT_MONTHS.slice().reverse().map(function(m){return atSalState[empId+'|'+m];})
+    .filter(function(r){return r&&r.status==='pending';});
+}
+// The same dot Requests uses, on the row's details icon and the tab, for a role
+// that has something to decide there.
+function atSalDotHTML(empId,cls){
+  const n=atSalPending(empId).filter(atSalCanDecide).length,t=n+' payslip'+(n===1?'':'s')+' waiting for your approval';
+  return n?'<span class="'+cls+'" title="'+t+'" aria-label="'+t+'"></span>':'';
+}
+
+/* ── Attendance basis ──────────────────────────────────────────────────────
+   The legacy "Complete all actual hours  OR  Percentage" pair, as one choice:
+     timesheet  days present as filed (HR may correct the number)
+     full       every working day counts — "complete all actual hours"
+     pct        a percentage of working days, to the nearest half day */
+const AT_BASIS=[['timesheet','As per timesheet'],['full','All actual hours'],['pct','Percentage']];
+function atSalAttVal(rec){
+  const wd=+rec.workingDays||0;
+  if(rec.basis==='full')return wd;
+  if(rec.basis==='pct')return Math.round(wd*(+rec.pct||0)/100*2)/2;
+  return +rec.attendance;
+}
+
+/* ── Payheads, applied ─────────────────────────────────────────────────────
+   One rule reader for every line, so the Payheads page, the pay structure and
+   this calculation can never disagree about what a payhead pays. */
+function phById(id){return payheadsData.find(function(p){return p.id===+id;})||null;}
+function phSlabFor(p,base){
+  return p.slabs.find(function(s){
+    const from=+s.from||0,to=s.to===''||s.to==null?Infinity:+s.to;
     return base>=from&&base<to;
   })||p.slabs[p.slabs.length-1];
-  const v=+s.value||0;
+}
+function phApply(p,base,ctx){
+  if(!p||!p.slabs||!p.slabs.length)return 0;
+  const s=phSlabFor(p,base);const v=+s.value||0;
+  if(s.method==='Formula'){const f=PH_FORMULAS[s.formula];return Math.round(f?f.fn(base,v,ctx):0);}
   return Math.round(s.method==='Percentage'?base*v/100:v);
 }
+// The base a payhead's "Calculation On" names, out of the figures in hand.
+function atSalBase(calcOn,b){
+  if(calcOn==='Basic')return b.basic;
+  if(calcOn==='Attendance Days')return b.att;
+  if(calcOn==='Fixed Amount')return 0;
+  return b.gross;   // CTC, Gross, Net
+}
+function atLineRuled(l){return l.amt==null||l.amt==='';}
 
-/* Every number on the tab and on the payslip comes out of here — one function,
-   so the panel, the confirmation and the PDF cannot print different nets. */
-function atSalCalc(empId,rec){
-  const pay=AT_PAY[empId];
+/* Every number on the page, the panel and the payslip comes out of here — one
+   function, so they cannot print different nets. `pay` is a structure (saved
+   or a draft being edited on Employees → Salary Details), `rec` a month's inputs. */
+function atSalCompute(pay,rec){
   const wd=Math.max(1,+rec.workingDays||0);
-  const att=Math.min(Math.max(0,+rec.attendance||0),wd);
+  const att=Math.min(Math.max(0,atSalAttVal(rec)||0),wd);
   const ratio=att/wd;
-  const ov=function(k,def){return rec.amt[k]!=null&&rec.amt[k]!==''?Math.max(0,+rec.amt[k]||0):def;};
-  const basicEarned=Math.round(pay.basic*ratio);
-  const earnings=[{key:'basic',name:'Basic',actual:pay.basic,earned:basicEarned,fixed:true,note:'as per attendance'}];
-  pay.earnings.forEach(function(e){
-    earnings.push({key:e.key,name:e.name,actual:e.amt,earned:ov(e.key,Math.round(e.amt*ratio))});
+  const amt=rec.amt||{};
+  const ov=function(k,def){return amt[k]!=null&&amt[k]!==''?Math.max(0,+amt[k]||0):def;};
+  const basic=+pay.basic||0;
+  const basicEarned=Math.round(basic*ratio);
+  const skipped=[];
+  const earnings=[{key:'basic',name:'Basic',actual:basic,earned:basicEarned,fixed:true,note:'as per attendance'}];
+  // Fixed-amount earnings first: a percentage-of-Gross earning reads them.
+  const live=function(l){const p=phById(l.ph);if(!p)return null;if(p.status!=='Active'){skipped.push(p.name);return null;}return p;};
+  const fixedGross=basic+(pay.earnings||[]).reduce(function(s,l){
+    const p=phById(l.ph);return s+(p&&p.status==='Active'&&!atLineRuled(l)?(+l.amt||0):0);},0);
+  (pay.earnings||[]).forEach(function(l){
+    const p=live(l);if(!p)return;
+    const ruled=atLineRuled(l);
+    const actual=ruled?phApply(p,atSalBase(p.calcOn,{basic:basic,gross:fixedGross,att:wd}),{ratio:1}):(+l.amt||0);
+    earnings.push({key:'ph'+p.id,name:p.name,actual:actual,earned:ov('ph'+p.id,Math.round(actual*ratio)),rule:ruled?phRuleText(p):''});
   });
   const grossActual=earnings.reduce(function(s,e){return s+e.actual;},0);
   const otDays=Math.max(0,+rec.otDays||0);
   earnings.push({key:'ot',name:'Overtime',actual:0,earned:ov('ot',Math.round(grossActual/wd*otDays))});
-  let encash=0;
   if(rec.type==='Settlement'){
-    const left=Math.max(0,pay.leaves.yearly-pay.leaves.takenYear);
-    encash=Math.round(pay.basic/wd*left);
-    earnings.push({key:'enc',name:'Leave Encashment',actual:0,earned:ov('enc',encash),note:left+' leaves'});
+    const L=pay.leaves||{yearly:0,takenYear:0};
+    const left=Math.max(0,L.yearly-L.takenYear);
+    earnings.push({key:'enc',name:'Leave Encashment',actual:0,earned:ov('enc',Math.round(basic/wd*left)),note:left+' leaves'});
   }
   const totalEarn=earnings.reduce(function(s,e){return s+e.earned;},0);
-  const deductions=pay.deductions.map(function(d){
-    let def=d.amt||0;
-    if(d.rule==='Provident Fund')def=atSalSlab(d.rule,basicEarned);
-    if(d.rule==='Professional Tax')def=atSalSlab(d.rule,totalEarn);
-    return {key:d.key,name:d.name,amount:ov(d.key,def),rule:d.rule};
+  const deductions=[];
+  (pay.deductions||[]).forEach(function(l){
+    const p=live(l);if(!p)return;
+    const ruled=atLineRuled(l);
+    // Statutory rules read what was actually earned this month.
+    const def=ruled?phApply(p,atSalBase(p.calcOn,{basic:basicEarned,gross:totalEarn,att:att}),{ratio:ratio}):(+l.amt||0);
+    deductions.push({key:'ph'+p.id,name:p.name,amount:ov('ph'+p.id,def),rule:ruled?phRuleText(p):''});
   });
   const totalDed=deductions.reduce(function(s,d){return s+d.amount;},0);
-  return {wd:wd,att:att,otDays:otDays,otHours:otDays*AT_HOURS_PER_DAY,basic:pay.basic,basicEarned:basicEarned,
-    grossActual:grossActual,earnings:earnings,deductions:deductions,
+  return {wd:wd,att:att,otDays:otDays,otHours:otDays*AT_HOURS_PER_DAY,basic:basic,basicEarned:basicEarned,
+    grossActual:grossActual,earnings:earnings,deductions:deductions,skipped:skipped,
     totalEarn:totalEarn,totalDed:totalDed,net:totalEarn-totalDed};
 }
-// What would stop an approval, said in words. Empty means approvable.
+function atSalCalc(empId,rec){
+  if(atSalLocked(rec)){   // frozen at submission, so what is approved is what was reviewed
+    if(!rec.snap)rec.snap=atSalCompute(AT_PAY[empId],rec);
+    return rec.snap;
+  }
+  return atSalCompute(AT_PAY[empId],rec);
+}
+/* A full month at full attendance — what a structure pays before the month
+   happens. The pay structure and HR Docs (annual pay) read it. */
+function atPayPreview(pay){
+  return atSalCompute(pay,{workingDays:30,attendance:30,basis:'timesheet',otDays:0,type:'Salary',amt:{}});
+}
+function atPayGross(empId){const p=AT_PAY[empId];return p?atPayPreview(p).totalEarn:0;}
+
+// What would stop a calculation, said in words. Empty means good to go.
 function atSalProblems(rec){
   const p=[],dim=atSalDays(rec.month);
-  const wd=+rec.workingDays,att=+rec.attendance,ot=+rec.otDays;
+  const wd=+rec.workingDays,ot=+rec.otDays;
   if(!(wd>=1&&wd<=dim))p.push('Working days must be between 1 and '+dim+'.');
-  if(!(att>=0))p.push('Attendance cannot be negative.');
-  else if(wd>=1&&att>wd)p.push('Attendance cannot exceed working days ('+wd+').');
+  if(rec.basis==='pct'){
+    const pc=rec.pct===''?NaN:+rec.pct;
+    if(!(pc>=0&&pc<=100))p.push('Percentage must be between 0 and 100.');
+  }else if(rec.basis==='timesheet'){
+    const att=+rec.attendance;
+    if(!(att>=0))p.push('Attendance cannot be negative.');
+    else if(wd>=1&&att>wd)p.push('Attendance cannot exceed working days ('+wd+').');
+  }
   if(!(ot>=0))p.push('Overtime cannot be negative.');
   return p;
 }
@@ -159,6 +293,7 @@ function atMoney0(v){return Math.round(+v||0).toLocaleString('en-IN');}
 // Indian numbering for the "In words" line on the payslip.
 function atSalWords(n){
   n=Math.round(+n||0);if(n===0)return 'Zero Rupees Only';
+  if(n<0)return 'Minus '+atSalWords(-n);
   const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen',
     'Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
   const b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
@@ -172,58 +307,148 @@ function atSalWords(n){
   return parts.join(' ')+' Rupees Only';
 }
 
+/* ── Opening the page ──────────────────────────────────────────────────── */
+function openSalaryCalc(empId,mon,from){
+  if(!empId)return;
+  if(mon&&AT_MONTHS.indexOf(mon)>=0)atMonth=mon;
+  scEmpId=empId;scFrom=from||'all-timesheet';scAttOpen=false;scMpOpen=false;
+  atSalModal=null;atSalModalPaint();
+  page='salary-calc';renderADTPage();
+  window.scrollTo(0,0);
+}
+/* GET SALARY opens a month that still needs a payslip. The month asked for
+   (the one on screen) if it has none; once it is paid, the month after the
+   latest payslip, so HR lands on the next run instead of an approved month.
+   A month counts as paid with a payslip on file or an approved record. Every
+   month paid: the month asked for, read-only. */
+function atSalMonthPaid(empId,mon){
+  const r=atSalState[empId+'|'+mon];
+  return atSalHasSlip(empId,mon)||!!(r&&r.status==='approved');
+}
+function atSalOpenMonth(empId,mon){
+  if(AT_MONTHS.indexOf(mon)<0)mon=atSalMonth();
+  if(!atSalMonthPaid(empId,mon))return mon;
+  let last=-1;
+  AT_MONTHS.forEach(function(m,i){if(atSalMonthPaid(empId,m))last=i;});
+  return last>=0&&last<AT_MONTHS.length-1?AT_MONTHS[last+1]:mon;
+}
+function atGetSalary(empId,mon,from){openSalaryCalc(empId,atSalOpenMonth(empId,mon),from);}
+// "Get Salary" on an employee's timesheet: that employee, the month on screen
+// unless it is already paid.
+function tsGetSalary(){
+  if(!atViewedEmp||!atViewedEmp.empId)return;
+  const mon=tsMonth.year===AT_YEAR?AT_MONTHS[tsMonth.month]:atMonth;
+  atGetSalary(atViewedEmp.empId,mon,'timesheet');
+}
+const SC_BACK={'timesheet':'Back to Timesheet','all-timesheet':'Back to All Timesheet','payslips':'Back to Payslips','employees':'Back to Employees'};
+function scBack(){
+  if(scFrom==='timesheet'&&atViewedEmp){page='at-timesheet-view';}
+  else if(scFrom==='employees'){
+    // Back to the person's record, on the Salary Details tab the trip started from.
+    psReturn=null;if(!psGoTo(scEmpId))page='employees';
+  }
+  else{atViewedEmp=null;tsSubTab='all';page='timesheet';if(scEmpId&&typeof atEmp==='function'&&atEmp(scEmpId)){atSelectedId=scEmpId;atTab=scFrom==='payslips'?'payslips':'salary';}}
+  renderADTPage();
+}
+function scMonth(step){
+  const i=AT_MONTHS.indexOf(atSalMonth())+step;
+  if(i<0||i>=AT_MONTHS.length)return;
+  atMonth=AT_MONTHS[i];scAttOpen=false;scMpOpen=false;renderADTPage();
+}
+/* MONTH PICKER. The month label opens the payroll year as a grid — the same
+   picker as the timesheet's (ts-mp-*) — with each month marked by where it
+   stands: a payslip, calculated, or nothing yet. A month that already has a
+   payslip opens straight on it: the slip is what anyone picking a paid month
+   has come to see. Closing the slip leaves the page on that month. */
+let scMpOpen=false;
+function scMpToggle(ev){if(ev)ev.stopPropagation();scMpOpen=!scMpOpen;renderADTPage();}
+function scMpClose(){if(!scMpOpen)return;scMpOpen=false;renderADTPage();}
+function scMonthPickerHTML(empId){
+  const cur=atSalMonth();
+  const cells=AT_MONTHS.map(function(m){
+    const r=atSalRec(empId,m);
+    const slip=r.status==='approved'&&atSalHasSlip(empId,m);
+    const st=slip?'slip':{calculated:'calc',pending:'pend',rejected:'rej'}[r.status]||'';
+    const tip=slip?'Payslip ready: opens the payslip':{calc:'Calculated, payslip not generated yet'}[st]||'Not calculated';
+    return '<button type="button" class="ts-mp-month sc-mp-m'+(m===cur?' sel':'')+(st?' is-'+st:'')+'" title="'+tip+'"'
+      +' onclick="scMpPick(\''+m+'\',event)">'+m+(st?'<i class="sc-mp-dot"></i>':'')+'</button>';
+  }).join('');
+  return '<div class="ts-mp-overlay" onclick="scMpClose()"></div>'
+    +'<div class="ts-mp-panel sc-mp-panel" onclick="event.stopPropagation()">'
+    +'<div class="ts-mp-head sc-mp-head"><span class="ts-mp-year">'+AT_YEAR+'</span><span class="sc-mp-sub">Payroll year</span></div>'
+    +'<div class="ts-mp-grid">'+cells+'</div>'
+    +'<div class="sc-mp-legend"><span class="is-slip"><i class="sc-mp-dot"></i>Payslip</span><span class="is-calc"><i class="sc-mp-dot"></i>Calculated</span></div>'
+    +'</div>';
+}
+function scMpPick(m,ev){
+  if(ev)ev.stopPropagation();
+  const empId=scEmpId;
+  const r=atSalRec(empId,m);
+  atMonth=m;scAttOpen=false;scMpOpen=false;
+  renderADTPage();
+  if(r.status==='approved'&&atSalHasSlip(empId,m))atSalViewSlip(empId,m);
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&scMpOpen&&page==='salary-calc')scMpClose();});
+
 /* ── Moves ─────────────────────────────────────────────────────────────── */
-function atSalRepaint(){isbTab('at',renderAtSidebar);}
-// Typed inputs repaint the derived numbers in place rather than re-rendering
-// the tab, so the field being typed in keeps its focus and caret.
+function atSalRepaint(){if(page==='salary-calc')renderADTPage();else isbTab('at',renderAtSidebar);}
+// Typed inputs repaint the derived numbers in place rather than re-rendering,
+// so the field being typed in keeps its focus and caret.
 function atSalInput(field,el){
-  const rec=atSalRec(atSelectedId);if(atSalLocked(rec))return;
+  const rec=atSalRec(atSalCur());if(atSalLocked(rec))return;
   rec[field]=el.value;
   atSalPaint();
 }
 function atSalAmt(key,el){
-  const rec=atSalRec(atSelectedId);if(atSalLocked(rec))return;
-  rec.amt[key]=el.value;
+  const rec=atSalRec(atSalCur());if(atSalLocked(rec))return;
+  rec.amt[key]=el.value.replace(/[^0-9.]/g,'');   // typed as 6,968 or 6968
   el.classList.add('is-edited');
   atSalPaint();
 }
+// Leaving an amount puts its separators back (6968 → 6,968).
+function atSalAmtBlur(el){
+  const v=el.value.replace(/[^0-9.]/g,'');
+  if(v!=='')el.value=atMoney0(+v);
+}
 function atSalType(t){
-  const rec=atSalRec(atSelectedId);if(atSalLocked(rec)||rec.type===t)return;
+  const rec=atSalRec(atSalCur());if(atSalLocked(rec)||rec.type===t)return;
   rec.type=t;delete rec.amt.enc;
+  atSalRepaint();
+}
+function atSalBasis(b){
+  const rec=atSalRec(atSalCur());if(atSalLocked(rec)||rec.basis===b)return;
+  rec.basis=b;
+  if(b==='pct'&&rec.pct==='')rec.pct='100';
   atSalRepaint();
 }
 // Refresh: back to what the timesheet says, dropping HR's attendance edits.
 function atSalReset(){
-  const rec=atSalRec(atSelectedId);if(atSalLocked(rec))return;
+  const rec=atSalRec(atSalCur());if(atSalLocked(rec))return;
   const pay=AT_PAY[rec.empId];
-  rec.workingDays=atSalDays(rec.month);
+  rec.workingDays=atSalDays(rec.month);rec.basis='timesheet';rec.pct='';
   rec.attendance=Math.max(0,rec.workingDays-pay.leaves.unpaid);rec.otDays=0;
   atSalRepaint();
   showToast('Attendance reset','success','Back to the timesheet figures for '+rec.month+' '+AT_YEAR);
 }
-/* The repaint after Get Salary / Rollover puts the panel back at its top,
-   which hid the very figures the click produced below the attendance card.
-   So the panel scrolls to Salary Details — the earnings and deductions HR now
-   reviews and edits — and the first editable amount takes focus. */
+/* After Get Salary / Rollover the figures the click produced are brought into
+   view. Nothing takes focus: the figures are for reading first. */
 function atSalRevealDetails(){
   requestAnimationFrame(function(){
     const card=document.getElementById('atsal-details');if(!card)return;
-    const body=card.closest('.lp-isb-body');
-    if(body){
-      const top=card.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop-12;
-      body.scrollTo({top:top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-    }else card.scrollIntoView({block:'start'});
-    const first=card.querySelector('input.atsal-amt:not(:disabled)');
-    if(first)first.focus({preventScroll:true});
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const r=card.getBoundingClientRect();
+    if(r.top<0||r.top>window.innerHeight*0.6)card.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});
   });
 }
 // Get Salary: work the month out from attendance. Re-running it drops any
 // amount HR overrode — that is the point of pressing it again.
 function atSalGet(){
-  const rec=atSalRec(atSelectedId);if(atSalLocked(rec))return;
+  const rec=atSalRec(atSalCur());if(atSalLocked(rec))return;
   const probs=atSalProblems(rec);
   if(probs.length){showToast('Cannot calculate salary','error',probs[0]);return;}
-  rec.amt={};rec.status='calculated';
+  // A rejected month stays Rejected until it is submitted again.
+  rec.amt={};if(rec.status!=='rejected')rec.status='calculated';
+  scAttOpen=false;
   const c=atSalCalc(rec.empId,rec);
   renderADTPage();atSalRevealDetails();
   showToast('Salary calculated','success','Net INR '+atMoney(c.net)+' for '+rec.month+' '+AT_YEAR);
@@ -235,81 +460,121 @@ function atSalCanRollover(empId,mon){
   const r=atSalState[empId+'|'+prev];
   return r?r.status==='approved':atSalHasSlip(empId,prev);
 }
-// Rollover: carry last month's approved figures (overtime, overrides, type)
-// into this month, with attendance scaled to this month's length.
+// Rollover: carry last month's approved inputs (basis, overtime, overrides,
+// type) into this month, with attendance scaled to this month's length.
 function atSalRollover(){
-  const rec=atSalRec(atSelectedId);if(atSalLocked(rec))return;
+  const rec=atSalRec(atSalCur());if(atSalLocked(rec))return;
   const prev=atSalPrevMonth(rec.month);
   if(!atSalCanRollover(rec.empId,rec.month))return;
   const p=atSalRec(rec.empId,prev);
   const wd=atSalDays(rec.month);
-  rec.workingDays=wd;
+  rec.workingDays=wd;rec.basis=p.basis||'timesheet';rec.pct=p.pct||'';
   rec.attendance=Math.min(wd,Math.round(wd*(+p.attendance/(+p.workingDays||1))));
   rec.otDays=p.otDays;rec.type=p.type;rec.amt=JSON.parse(JSON.stringify(p.amt||{}));
-  rec.status='calculated';
+  rec.status='calculated';scAttOpen=false;
   renderADTPage();atSalRevealDetails();
   showToast('Rolled over from '+prev,'success','Last month’s approved figures applied to '+rec.month+' '+AT_YEAR);
 }
-/* Submit goes straight to the approval popup — no second "Approve" button
-   waiting on the tab afterwards. The popup is the approval: Approve & Generate
-   publishes the payslip, Cancel leaves the month Calculated and editable. */
-function atSalSubmit(){
-  const rec=atSalRec(atSelectedId);
-  if(rec.status!=='calculated')return;
+/* GENERATE PAYSLIP: one click, no approval. A short loader walks through what
+   the system does (attendance, payheads, net pay, publishing), then the
+   payslip opens. The figures freeze the moment it is published. */
+const AT_SAL_GEN_STEPS=['Reading attendance','Applying payheads','Working out net pay','Publishing the payslip'];
+let atSalGenTimer=null;
+function atSalGenerate(){
+  const rec=atSalRec(atSalCur());
+  if(!atSalOpen(rec)||!atSalCanGenerate()||atSalGenTimer)return;
   const probs=atSalProblems(rec);
-  if(probs.length){showToast('Cannot submit salary','error',probs[0]);return;}
-  atSalModal={kind:'approve',empId:rec.empId,month:rec.month};atSalModalPaint();
+  if(probs.length){showToast('Cannot generate payslip','error',probs[0]);return;}
+  const c=atSalCalc(rec.empId,rec);
+  if(c.net<0){showToast('Net salary is negative','error','Deductions exceed earnings — check the amounts before generating.');return;}
+  atSalModal={kind:'gen',empId:rec.empId,month:rec.month,step:0};atSalModalPaint();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,gap=reduce?260:620;
+  const tick=function(){
+    const m=atSalModal;if(!m||m.kind!=='gen'){atSalGenTimer=null;return;}
+    m.step++;atSalGenStep(m.step);
+    if(m.step<AT_SAL_GEN_STEPS.length)atSalGenTimer=setTimeout(tick,gap);
+    else atSalGenTimer=setTimeout(function(){atSalGenTimer=null;atSalPublish(m.empId,m.month);},reduce?200:520);
+  };
+  atSalGenTimer=setTimeout(tick,gap);
+}
+// Moves the loader on without repainting it, so its animations run unbroken.
+function atSalGenStep(n){
+  const box=document.querySelector('.sg');if(!box)return;
+  box.querySelectorAll('.sg-step').forEach(function(li,i){li.className='sg-step'+(i<n?' is-done':i===n?' is-current':'');});
+  const bar=box.querySelector('.sg-bar i');if(bar)bar.style.width=Math.round(n/AT_SAL_GEN_STEPS.length*100)+'%';
+  box.querySelectorAll('.sg-doc-line').forEach(function(l){if(+l.dataset.at<=n)l.classList.add('is-in');});
+  if(n>=AT_SAL_GEN_STEPS.length){
+    box.classList.add('is-done');
+    const t=box.querySelector('.sg-title');if(t)t.textContent='Payslip generated';
+  }
+}
+function atSalPublish(empId,mon){
+  const rec=atSalRec(empId,mon);if(!atSalOpen(rec))return;
+  delete rec.snap;
+  rec.status='approved';scAttOpen=false;   // a paid month reads as a record: folded
+  rec.approvedAt=atSalToday();rec.approvedBy=currentRole;
+  rec.submittedBy='';rec.submittedAt='';rec.rejectedBy='';rec.rejectedAt='';rec.rejectNote='';
+  atSalNotifDrop(rec);
+  const c=atSalCalc(empId,rec);   // freezes the figures
+  // Published to the Payslips tab, newest first, replacing any older copy.
+  const list=(atPayslipsData[empId]=(atPayslipsData[empId]||[]).filter(function(p){return p.month!==mon+'-'+AT_YEAR;}));
+  list.unshift({name:atSalSlipName(mon),size:(170+Math.round(c.net/1000))+' KB',month:mon+'-'+AT_YEAR,generated:true});
+  list.sort(function(a,b){return AT_MONTHS.indexOf(b.month.slice(0,3))-AT_MONTHS.indexOf(a.month.slice(0,3));});
+  atSalModal={kind:'slip',empId:empId,month:mon,fresh:true};
+  renderADTPage();atSalModalPaint();
+  showToast('Payslip generated','success',atSalSlipName(mon)+' published to Payslips');
 }
 function atSalAskReopen(){
-  const rec=atSalRec(atSelectedId);if(rec.status!=='approved')return;
+  const rec=atSalRec(atSalCur());if(rec.status!=='approved')return;
   atSalModal={kind:'reopen',empId:rec.empId,month:rec.month};atSalModalPaint();
-}
-function atSalApprove(){
-  const m=atSalModal;if(!m)return;
-  const rec=atSalRec(m.empId,m.month);
-  rec.status='approved';
-  rec.approvedAt=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
-  rec.approvedBy=(typeof currentRole!=='undefined'&&currentRole)||'HR';
-  // Published to the Payslips tab, newest first, replacing any older copy.
-  const list=(atPayslipsData[m.empId]=(atPayslipsData[m.empId]||[]).filter(function(p){return p.month!==m.month+'-'+AT_YEAR;}));
-  list.unshift({name:atSalSlipName(m.month),size:(170+Math.round(atSalCalc(m.empId,rec).net/1000))+' KB',month:m.month+'-'+AT_YEAR,generated:true});
-  list.sort(function(a,b){return AT_MONTHS.indexOf(b.month.slice(0,3))-AT_MONTHS.indexOf(a.month.slice(0,3));});
-  atSalModal={kind:'slip',empId:m.empId,month:m.month,fresh:true};
-  renderADTPage();atSalModalPaint();
-  showToast('Payslip generated','success',atSalSlipName(m.month)+' published to Payslips');
 }
 function atSalReopen(){
   const m=atSalModal;if(!m)return;
   const rec=atSalRec(m.empId,m.month);
-  rec.status='calculated';rec.approvedAt='';rec.approvedBy='';
+  rec.status='calculated';rec.approvedAt='';rec.approvedBy='';delete rec.snap;
+  rec.submittedBy='';rec.submittedAt='';atSalNotifDrop(rec);   // it has to be generated again
   atPayslipsData[m.empId]=(atPayslipsData[m.empId]||[]).filter(function(p){return p.month!==m.month+'-'+AT_YEAR;});
   atSalModal=null;atSalModalPaint();renderADTPage();
   showToast('Salary reopened','success','Payslip for '+m.month+' '+AT_YEAR+' withdrawn');
 }
 function atSalViewSlip(empId,mon,year){
-  atSalModal={kind:'slip',empId:empId||atSelectedId,month:mon||atSalMonth(),year:year||AT_YEAR};atSalModalPaint();
+  atSalModal={kind:'slip',empId:empId||atSalCur(),month:mon||atSalMonth(),year:year||AT_YEAR};atSalModalPaint();
 }
-function atSalCloseModal(){atSalModal=null;atSalModalPaint();}
+// The loader cannot be dismissed: the payslip is being published.
+function atSalCloseModal(){if(atSalModal&&atSalModal.kind==='gen')return;atSalModal=null;atSalModalPaint();}
 
 /* ── Live repaint of derived figures ───────────────────────────────────── */
 function atSalPaint(){
   const tab=document.querySelector('.atsal');if(!tab)return;
-  const rec=atSalRec(atSelectedId);
+  const rec=atSalRec(atSalCur());
   const probs=atSalProblems(rec);
   const err=tab.querySelector('.atsal-errors');
   if(err){err.innerHTML=probs.map(function(p){return '<div>'+p+'</div>';}).join('');err.hidden=!probs.length;}
   const set=function(id,v){const el=document.getElementById(id);if(el)el.textContent=v;};
   const c=atSalCalc(rec.empId,rec);
-  set('atsal-othrs',c.otHours);
-  const sub=document.getElementById('atsal-submit');
-  if(sub){sub.disabled=rec.status!=='calculated'||!!probs.length;}
-  if(rec.status!=='calculated')return;
-  set('atsal-perAtt',atMoney0(c.basicEarned));
+  // Attendance follows the basis when HR is not typing it.
+  const attEl=document.getElementById('atsal-att');
+  if(attEl&&rec.basis!=='timesheet'&&attEl!==document.activeElement){if(attEl.tagName==='INPUT')attEl.value=c.att;else attEl.textContent=atSalDays1(c.att);}
+  const sub=document.getElementById('atsal-generate');
+  if(sub){sub.disabled=!atSalOpen(rec)||!!probs.length||!atSalCanGenerate();}
+  const get=document.getElementById('atsal-get');
+  if(get){get.disabled=!!probs.length;if(atSalOpen(rec))get.hidden=!atSalAdjusted(rec);}
+  if(!atSalOpen(rec))return;
+  // The pro-rating every earning line states, and the summary strip.
+  document.querySelectorAll('.atsal-ratio').forEach(function(el){el.textContent=atSalRatioText(c);});
+  set('atsal-s-paid',atSalDays1(c.att)+' / '+c.wd);
+  set('atsal-s-lop',atSalDays1(c.wd-c.att));
+  set('atsal-s-gross','INR '+atMoney0(c.totalEarn));
+  set('atsal-s-ded','INR '+atMoney0(c.totalDed));
+  set('atsal-s-net','INR '+atMoney0(c.net));
+  set('atsal-bar-net','INR '+atMoney(c.net));
+  const lop=document.getElementById('atsal-s-lop');
+  if(lop)lop.closest('.atsal-sum-cell').classList.toggle('is-flag',c.wd-c.att>0);
   c.earnings.concat(c.deductions).forEach(function(r){
     const el=document.getElementById('atsal-v-'+r.key);
     const v=r.earned!=null?r.earned:r.amount;
     if(!el||el===document.activeElement)return;
-    if(el.tagName==='INPUT')el.value=v;else el.textContent=atMoney0(v);
+    if(el.tagName==='INPUT')el.value=atMoney0(v);else el.textContent=atMoney0(v);
   });
   set('atsal-t-earn',atMoney(c.totalEarn));
   set('atsal-t-ded',atMoney(c.totalDed));
@@ -317,128 +582,312 @@ function atSalPaint(){
   set('atsal-words',atSalWords(c.net));
 }
 
-/* ── The Salary tab ────────────────────────────────────────────────────── */
-function atSalTabHTML(emp){
-  const pay=AT_PAY[emp.empId];
-  if(!pay)return '<div class="atsal-empty">No pay structure is set up for '+emp.name+'. Add one under Payroll before running salary.</div>';
-  const rec=atSalRec(emp.empId);
-  const locked=atSalLocked(rec);
-  const c=atSalCalc(emp.empId,rec);
-  const probs=atSalProblems(rec);
-  const dis=locked?' disabled':'';
-  const L=pay.leaves;
+/* ── Building blocks (the page uses all three) ─────────────────────────── */
+const AT_REFRESH_ICO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+function atSalFact(label,val,id){
+  return '<div class="atsal-fact"><span>'+label+'</span><b'+(id?' id="'+id+'"':'')+'>'+val+'</b></div>';
+}
+// Days read as 29, or 15.5 — never 29.0.
+function atSalDays1(n){n=Math.round((+n||0)*10)/10;return String(n);}
+function atSalRatioText(c){return 'Pro-rated '+atSalDays1(c.att)+' of '+c.wd+' days';}
 
-  const fact=function(label,val){
-    return '<div class="atsal-fact"><span>'+label+'</span><b>'+val+'</b></div>';
+/* ATTENDANCE (2026-12-09). READ FIRST, EDIT ON DEMAND. A payslip-style
+   ledger: two lists that each add up to the line under their rule.
+     Pay days        Working days, Worked, WFH, Paid leave, Unpaid (LOP)
+                     ─ Payable days   (= attendance, what pay is pro-rated on)
+     Time & leave    Overtime, Hours filed, Leave this month / this year
+                     ─ Leave balance
+   Worked is what is left of payable days after WFH and paid leave, so the
+   pay-days list always adds up. Attendance Basis and Salary Type are
+   settings, not figures: small pills in the header beside Edit. A zero is
+   light; unpaid days cost pay, so above zero they are the one thing in colour.
+   The form appears only when HR presses Edit, and holds only what can be
+   changed (basis, salary type, the days); Done folds it back. An approved
+   month has no Edit — Reopen in the action bar is the way back in. */
+let scAttOpen=false;   // the attendance editor, opened with Edit
+function scAttToggle(on){
+  const rec=atSalRec(atSalCur());
+  if(!on){const p=atSalProblems(rec);if(p.length){showToast('Check attendance','error',p[0]);return;}}
+  scAttOpen=!!on&&!atSalLocked(rec);
+  renderADTPage();
+}
+function scAttSummaryHTML(pay,rec,c){
+  const L=pay.leaves,left=Math.max(0,L.yearly-L.takenYear);
+  const lop=c.wd-c.att,ot=+c.otDays||0;
+  const basis=(AT_BASIS.find(function(b){return b[0]===rec.basis;})||[0,''])[1]+(rec.basis==='pct'?' ('+attrSafe(rec.pct)+'%)':'');
+  const days=function(n){return +n===1?'day':'days';};
+  const wfh=Math.min(+L.wfh||0,c.att),paidLv=Math.min(+L.paid||0,c.att-wfh);
+  const worked=Math.max(0,c.att-wfh-paidLv);
+  // One ledger line. o.cost: takes pay away, in colour above zero; o.total: the line under the rule.
+  const row=function(k,v,n,o){
+    o=o||{};
+    const cls=o.total?' is-total':(+n?(o.cost?' is-flag':''):' is-zero');
+    return '<div class="sc-led-row'+cls+'"'+(o.tip?' title="'+o.tip+'"':'')+'><span>'+k+'</span><b>'+v+'</b></div>';
   };
-  const num=function(id,label,field,val,max){
-    return '<div class="ep-form-group"><label class="ep-form-label" for="'+id+'">'+label+'</label>'
-      +'<input class="ep-form-input" id="'+id+'" type="number" min="0"'+(max?' max="'+max+'"':'')+' step="0.5" value="'+val+'"'
-      +' oninput="atSalInput(\''+field+'\',this)"'+dis+'></div>';
-  };
-  const refreshIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
-
-  // The strip that says where this month stands, and who owes the next move.
-  const next=rec.status==='approved'
-    ?'Approved'+(rec.approvedBy?' by '+rec.approvedBy:'')+(rec.approvedAt&&rec.approvedAt!=='On file'?' on '+rec.approvedAt:'')+'. Payslip published.'
-    :rec.status==='calculated'?'Figures ready. Review them, then Submit to approve and publish the payslip.'
-    :'Not worked out yet. Check attendance, then Get Salary.';
-  const strip='<div class="atsal-strip">'
-    +'<div><div class="atsal-strip-title">Salary for '+rec.month+' '+AT_YEAR+'</div>'
-    +'<div class="atsal-strip-sub">'+next+'</div></div>'
-    +'<span class="lp-status-badge tone-'+atSalTone(rec)+'">'+atSalStatusLabel(rec)+'</span></div>';
-
-  const att='<section class="atsal-card">'
-    +'<div class="atsal-card-hd"><span class="lp-sb-section-title">Employee Calculation</span>'
-    +(locked?'':'<button class="at-sb-icon-btn" title="Reset to timesheet figures" onclick="atSalReset()">'+refreshIco+'</button>')
-    +'</div>'
-    +'<div class="atsal-facts">'
-    +fact('Employee’s Filled Hours',pay.filledHours)
-    +fact('HR Updated Hours',(c.wd*AT_HOURS_PER_DAY).toFixed(1))
-    +fact('Total Yearly Leaves',L.yearly)
-    +fact('Leaves Taken (Yearly)',L.takenYear)
-    +fact('Remaining Leaves (Yearly)',Math.max(0,L.yearly-L.takenYear))
-    +fact('Leaves Taken (This Month)',L.thisMonth)
-    +fact('Work From Home (Monthly)',L.wfh)
-    +fact('Paid Leaves (Monthly)',L.paid)
-    +fact('Unpaid Leaves (Monthly)',L.unpaid)
-    +'</div>'
-    +'<div class="atsal-inputs">'
-    +num('atsal-att','Attendance (Days)','attendance',rec.attendance,rec.workingDays)
-    +num('atsal-wd','Working Days','workingDays',rec.workingDays,atSalDays(rec.month))
-    +num('atsal-ot','Overtime (Days)','otDays',rec.otDays)
-    +'<div class="ep-form-group"><span class="ep-form-label">Overtime (Hours)</span>'
-      +'<div class="atsal-derived" id="atsal-othrs">'+c.otHours+'</div></div>'
-    +'</div>'
-    +'<div class="atsal-errors"'+(probs.length?'':' hidden')+'>'+probs.map(function(p){return '<div>'+p+'</div>';}).join('')+'</div>'
-    +'<div class="atsal-type"><span class="ep-form-label">Salary Type</span>'
-      +'<div class="segmented is-compact">'
-      +['Salary','Settlement'].map(function(t){
-        return '<button type="button" class="seg-btn'+(rec.type===t?' active':'')+'" onclick="atSalType(\''+t+'\')"'+dis+'>'+t+'</button>';
-      }).join('')+'</div>'
-      +(rec.type==='Settlement'?'<span class="atsal-hint">Adds encashment of '+Math.max(0,L.yearly-L.takenYear)+' remaining leaves.</span>':'')
+  const pill=function(k,v){return '<span class="sc-att-pill">'+k+': <b>'+v+'</b></span>';};
+  return '<section class="atsal-card sc-att-sum">'
+    +'<div class="sc-att-hd"><span class="lp-sb-section-title">Attendance · '+rec.month+' '+AT_YEAR+'</span>'
+      +pill('Basis',basis)+pill('Type',rec.type)
+      +(atSalLocked(rec)?'':'<button class="btn-outline btn-sm" onclick="scAttToggle(true)">Edit</button>')+'</div>'
+    +'<div class="sc-led">'
+      +'<div class="sc-led-col"><div class="sc-led-hd">Pay Days</div><div class="sc-led-rows">'
+        +row('Working days',c.wd,c.wd)
+        +row('Worked',atSalDays1(worked),worked)
+        +row('Work from home',atSalDays1(wfh),wfh)
+        +row('Paid leave',atSalDays1(paidLv),paidLv)
+        +row('Unpaid days (LOP)',(lop?'− ':'')+atSalDays1(lop),lop,{cost:1,tip:'Working days not paid this month'})
+        +'</div>'+row('Payable days',atSalDays1(c.att)+' <small>of '+c.wd+'</small>',c.att,{total:1,tip:'The days this month’s pay is pro-rated on'})
+      +'</div>'
+      +'<div class="sc-led-col"><div class="sc-led-hd">Time &amp; Leave</div><div class="sc-led-rows">'
+        +row('Overtime',atSalDays1(ot)+' '+days(ot),ot)
+        +row('Hours filed',pay.filledHours+' of '+atSalDays1(c.wd*AT_HOURS_PER_DAY)+' h',pay.filledHours,{tip:'Hours filed on the timesheet'})
+        +row('Leave taken this month',L.thisMonth+' '+days(L.thisMonth),L.thisMonth)
+        +row('Leave taken this year',L.takenYear+' '+days(L.takenYear),L.takenYear)
+        +'</div>'+row('Leave balance',left+' <small>of '+L.yearly+' days</small>',left,{total:1,tip:'Left of the yearly allowance'})
+      +'</div>'
     +'</div>'
     +'</section>';
-
-  // Salary details only exist once worked out; before that the card says how.
-  let sal;
-  if(rec.status==='draft'){
-    sal='<section class="atsal-card"><div class="atsal-card-hd"><span class="lp-sb-section-title">Salary Details</span>'
-      +'<button class="lp-sb-section-link" onclick="navigatePage(\'payheads\')">Update Payheads</button></div>'
-      +'<div class="atsal-empty">Salary for '+rec.month+' has not been calculated. <b>Get Salary</b> works it out from the attendance above'
-      +(atSalCanRollover(emp.empId,rec.month)?', or <b>Rollover</b> carries '+atSalPrevMonth(rec.month)+'’s approved figures forward':'')+'.</div>'
-      +'</section>';
-  }else{
-    // id: the card atSalRevealDetails() scrolls to after Get Salary / Rollover.
-    const amtRow=function(r,sign){
-      const v=r.earned!=null?r.earned:r.amount;
-      const edited=rec.amt[r.key]!=null&&rec.amt[r.key]!=='';
-      const cell=r.fixed
-        ?'<span class="atsal-amt-ro" id="atsal-v-'+r.key+'">'+atMoney0(v)+'</span>'
-        :'<input class="atsal-amt'+(edited?' is-edited':'')+'" id="atsal-v-'+r.key+'" type="number" min="0" value="'+v+'"'
-          +' oninput="atSalAmt(\''+r.key+'\',this)"'+dis+' aria-label="'+attrSafe(r.name)+'">';
-      return '<tr><td>'+r.name+(r.note?' <span class="atsal-note">('+r.note+')</span>':'')
-        +(r.rule?' <span class="atsal-note">slab</span>':'')+'</td>'
-        +'<td class="atsal-sign">'+sign+'</td><td class="atsal-num">'+cell+'</td></tr>';
-    };
-    const earnRows=c.earnings.map(function(e){return amtRow(e,'+');}).join('');
-    const dedRows=c.deductions.map(function(d){return amtRow(d,'−');}).join('');
-    sal='<section class="atsal-card" id="atsal-details"><div class="atsal-card-hd"><span class="lp-sb-section-title">Salary Details</span>'
-      +'<button class="lp-sb-section-link" onclick="navigatePage(\'payheads\')">Update Payheads</button></div>'
-      +'<div class="atsal-facts atsal-facts--3">'
-      +fact('Basic Salary','INR '+atMoney0(c.basic))
-      +'<div class="atsal-fact"><span>Salary as per Attendance</span><b>INR <span id="atsal-perAtt">'+atMoney0(c.basicEarned)+'</span></b></div>'
-      +fact('Monthly Gross','INR '+atMoney0(c.grossActual))
-      +'</div>'
-      +'<div class="atsal-books">'
-      +'<table class="atsal-book"><thead><tr><th>Incentive / Earnings</th><th></th><th class="atsal-num">Amount</th></tr></thead>'
-        +'<tbody>'+earnRows+'</tbody>'
-        +'<tfoot><tr><td>Total Earnings</td><td></td><td class="atsal-num" id="atsal-t-earn">'+atMoney(c.totalEarn)+'</td></tr></tfoot></table>'
-      +'<table class="atsal-book"><thead><tr><th>Deductions</th><th></th><th class="atsal-num">Amount</th></tr></thead>'
-        +'<tbody>'+dedRows+'</tbody>'
-        +'<tfoot><tr><td>Total Deductions</td><td></td><td class="atsal-num" id="atsal-t-ded">'+atMoney(c.totalDed)+'</td></tr></tfoot></table>'
-      +'</div>'
-      +'<div class="atsal-net"><div><span>Net Salary</span><small id="atsal-words">'+atSalWords(c.net)+'</small></div>'
-        +'<b>INR <span id="atsal-t-net">'+atMoney(c.net)+'</span></b></div>'
-      +'</section>';
-  }
-
-  // Actions. Destructive / secondary on the left, the affirmative one last.
-  let foot;
-  if(locked){
-    foot='<button class="btn-outline" onclick="atSalAskReopen()">Reopen</button>'
-      +'<div class="atsal-foot-r"><button class="btn-primary" onclick="atSalViewSlip()">View Payslip</button></div>';
-  }else{
-    const canRoll=atSalCanRollover(emp.empId,rec.month);
-    foot='<button class="btn-outline" onclick="atSalRollover()"'+(canRoll?'':' disabled')
-        +' title="'+(canRoll?'Carry '+atSalPrevMonth(rec.month)+'’s approved figures into '+rec.month:'No approved salary last month to roll over')+'">Rollover</button>'
-      +'<div class="atsal-foot-r">'
-      +'<button class="'+(rec.status==='draft'?'btn-primary':'btn-outline')+'" onclick="atSalGet()">'+(rec.status==='draft'?'Get Salary':'Recalculate')+'</button>'
-      +(rec.status==='draft'?'':'<button class="btn-primary" id="atsal-submit" onclick="atSalSubmit()"'+(probs.length?' disabled title="Fix the attendance figures above first"':'')+'>Submit</button>')
-      +'</div>';
-  }
-  return '<div class="atsal">'+strip+att+sal+'<div class="atsal-foot">'+foot+'</div></div>';
 }
+/* The editor: only what HR can change. Attendance (Days) shows only when the
+   basis lets HR type it; Percentage puts its % in that slot instead. */
+function atSalAttCardHTML(emp,pay,rec,c,probs){
+  const L=pay.leaves,left=Math.max(0,L.yearly-L.takenYear);
+  const field=function(id,label,key,val,max){
+    return '<div class="ep-form-group"><label class="ep-form-label" for="'+id+'">'+label+'</label>'
+      +'<input class="ep-form-input" id="'+id+'" type="number" min="0"'+(max?' max="'+max+'"':'')+' step="0.5" value="'+val+'" oninput="atSalInput(\''+key+'\',this)"></div>';
+  };
+  const seg=function(opts,cur,fn){
+    return '<div class="segmented is-compact">'+opts.map(function(o){
+      return '<button type="button" class="seg-btn'+(cur===o[0]?' active':'')+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>';
+    }).join('')+'</div>';
+  };
+  // Percentage: the days it works out to sit inside the box (painted live).
+  const pctField='<div class="ep-form-group"><label class="ep-form-label" for="atsal-pct">Attendance (%)</label><div class="sc-pct">'
+    +'<input class="ep-form-input" id="atsal-pct" type="number" min="0" max="100" step="1" value="'+attrSafe(rec.pct)+'" oninput="atSalInput(\'pct\',this)">'
+    +'<span class="sc-pct-days">% · <span id="atsal-att">'+atSalDays1(c.att)+'</span> days</span></div></div>';
+  return '<section class="atsal-card sc-att">'
+    +'<div class="atsal-card-hd"><span class="lp-sb-section-title">Edit Attendance · '+rec.month+' '+AT_YEAR+'</span>'
+    +'<div class="sc-card-acts">'
+      +'<button class="at-sb-icon-btn" title="Reset to the timesheet figures" onclick="atSalReset()">'+AT_REFRESH_ICO+'</button>'
+      +'<button class="btn-outline btn-sm" onclick="scAttToggle(false)">Done</button>'
+    +'</div></div>'
+    +'<div class="sc-opts">'
+      +'<div class="sc-opt"><span class="ep-form-label">Attendance Basis</span>'
+        +seg(AT_BASIS,rec.basis,'atSalBasis')
+        +'<span class="atsal-hint">'+({timesheet:'Days present as filed on the timesheet. Correct them below if needed.',
+          full:'Every working day counts as present.',pct:'Attendance is this percentage of working days, to the nearest half day.'})[rec.basis]+'</span></div>'
+      +'<div class="sc-opt"><span class="ep-form-label">Salary Type</span>'
+        +seg([['Salary','Salary'],['Settlement','Settlement']],rec.type,'atSalType')
+        +'<span class="atsal-hint">'+(rec.type==='Settlement'?'Adds encashment of '+left+' remaining leave days.':'A regular monthly salary.')+'</span></div>'
+    +'</div>'
+    +'<div class="atsal-inputs">'
+      +(rec.basis==='pct'?pctField:rec.basis==='timesheet'?field('atsal-att','Attendance (Days)','attendance',rec.attendance,rec.workingDays):'')
+      +field('atsal-wd','Working Days','workingDays',rec.workingDays,atSalDays(rec.month))
+      +field('atsal-ot','Overtime (Days)','otDays',rec.otDays)
+    +'</div>'
+    +'<div class="atsal-errors"'+(probs.length?'':' hidden')+'>'+probs.map(function(p){return '<div>'+p+'</div>';}).join('')+'</div>'
+    +'</section>';
+}
+// The same button wherever the salary page offers it.
+function scEditPayBtn(empId){return '<button class="btn-outline btn-sm" onclick="psOpenFromSalary(\''+empId+'\')">Edit Pay Structure</button>';}
+/* Before Get Salary: the structure it will calculate from, on the attendance
+   card's grid, with Rollover offered here only when last month was approved. */
+function scStructLineHTML(emp,pay,rec){
+  const pv=atPayPreview(pay);
+  const prev=atSalCanRollover(emp.empId,rec.month)?atSalPrevMonth(rec.month):null;
+  const set=function(k,v){return '<div class="sc-set"><span>'+k+'</span><b>'+v+'</b></div>';};
+  return '<section class="atsal-card sc-struct">'
+    +'<div class="atsal-card-hd"><span class="lp-sb-section-title">Pay Structure</span>'
+    +'<div class="sc-card-acts">'
+      +(prev?'<button class="btn-outline btn-sm" onclick="atSalRollover()" title="Carry '+prev+'’s approved figures into '+rec.month+'">Rollover from '+prev+'</button>':'')
+      +scEditPayBtn(emp.empId)
+    +'</div></div>'
+    +'<div class="sc-kvs">'
+      +set('Basic Salary','INR '+atMoney0(pay.basic))
+      +set('Payheads',psLineCount(pay))
+      +set('Full-Month Gross','INR '+atMoney0(pv.totalEarn))
+    +'</div></section>';
+}
+
+/* SALARY DETAILS. Earnings and deductions used to sit side by side, each a
+   table with its own input column; below ~1200px the two could not both fit
+   and the deductions table slid over the earnings. Payslips and payroll tools
+   (Zoho, Keka, the legacy PDF here) list them ONE UNDER THE OTHER, with a
+   full-month ("Actual") column next to this month ("Earned") so the
+   pro-rating is visible rather than implied. So this is one ledger:
+     summary strip   paid days · LOP days · gross earned · deductions · net
+     Earnings        component (+ how it is worked out) · full month · this month
+     Deductions      component (+ rule)                 ·      —     · this month
+     Net salary      in figures and in words
+   Three columns, the reason for each number on the line under its name. */
+function atSalSumHTML(c){
+  const lop=c.wd-c.att;
+  const cell=function(label,val,id,cls){
+    return '<div class="atsal-sum-cell'+(cls?' '+cls:'')+'"><span>'+label+'</span><b id="'+id+'">'+val+'</b></div>';
+  };
+  return '<div class="atsal-sum">'
+    +cell('Paid Days',atSalDays1(c.att)+' / '+c.wd,'atsal-s-paid')
+    +cell('LOP Days',atSalDays1(lop),'atsal-s-lop',lop>0?'is-flag':'')
+    +cell('Gross Earned','INR '+atMoney0(c.totalEarn),'atsal-s-gross')
+    +cell('Deductions','INR '+atMoney0(c.totalDed),'atsal-s-ded')
+    +'</div>';
+}
+function atSalDetailsCardHTML(emp,pay,rec,c){
+  const locked=atSalLocked(rec),dis=locked?' disabled':'';
+  const link=locked?'':scEditPayBtn(emp.empId);
+  const ratio='<span class="atsal-ratio">'+atSalRatioText(c)+'</span>';
+  const how=function(r,side){
+    if(r.key==='ot')return c.otDays?atSalDays1(c.otDays)+' overtime day'+(c.otDays===1?'':'s')+' at the daily gross rate':'No overtime this month';
+    if(r.key==='enc')return 'Encashment of '+r.note;
+    const bits=[];
+    if(r.rule)bits.push('<span class="atsal-rule">'+r.rule+'</span>');
+    else if(r.key!=='basic')bits.push('<span>Fixed amount</span>');
+    if(side==='e')bits.push(ratio);
+    return bits.join('');   // separators are CSS (.atsal-l-how > * + *::before), so a wrap never strands one
+  };
+  const row=function(r,side){
+    const v=r.earned!=null?r.earned:r.amount;
+    const edited=rec.amt[r.key]!=null&&rec.amt[r.key]!=='';
+    // Earnings follow the pay structure and attendance: read-only here, changed
+    // on the pay structure. Only a deduction can be adjusted for the month.
+    const cell=r.fixed||locked||side==='e'
+      ?'<span class="atsal-amt-ro" id="atsal-v-'+r.key+'">'+atMoney0(v)+'</span>'
+      :'<input class="atsal-amt'+(edited?' is-edited':'')+'" id="atsal-v-'+r.key+'" type="text" inputmode="decimal" value="'+atMoney0(v)+'" onblur="atSalAmtBlur(this)"'
+        +' oninput="atSalAmt(\''+r.key+'\',this)"'+' aria-label="'+attrSafe(r.name)+' this month"'
+        +' title="'+(edited?'Adjusted for this month. Recalculate clears it.':'Edit for this month only')+'">';
+    // The how sits in its own column on wide screens (the gap between name and
+    // figures was empty) and under the name on narrow ones; CSS shows one.
+    const h=how(r,side);
+    return '<tr><td><div class="atsal-l-name">'+r.name+'</div><div class="atsal-l-how atsal-l-how--under">'+h+'</div></td>'
+      +'<td class="atsal-l-calc"><div class="atsal-l-how">'+h+'</div></td>'
+      +'<td class="atsal-num atsal-l-full">'+(side==='e'&&r.actual?atMoney0(r.actual):'<span class="atsal-l-dash">—</span>')+'</td>'
+      +'<td class="atsal-num">'+cell+'</td></tr>';
+  };
+  const sec=function(title,n,sign){
+    return '<tr class="atsal-l-sec"><td colspan="4"><span class="atsal-l-sign" aria-hidden="true">'+sign+'</span>'+title+' <span class="atsal-l-count">'+n+'</span></td></tr>';
+  };
+  const earnRows=c.earnings.map(function(e){return row(e,'e');}).join('');
+  const dedRows=c.deductions.length?c.deductions.map(function(d){return row(d,'d');}).join('')
+    :'<tr><td colspan="4" class="atsal-l-none">No deductions in this structure</td></tr>';
+  return '<section class="atsal-card" id="atsal-details"><div class="atsal-card-hd"><span class="lp-sb-section-title">Salary Details</span>'+link+'</div>'
+    // No summary row here: paid days and LOP are on the attendance line above, gross and
+    // deductions are the ledger totals, and net is in the bar below and the action bar.
+    +(c.skipped.length?'<div class="atsal-skip">Skipped — inactive on Payheads: '+c.skipped.join(', ')+'</div>':'')
+    +(locked?'':'<p class="atsal-hint atsal-l-hint">Earnings come from the pay structure. Deductions in a box can be edited for this month only.</p>')
+    +'<div class="atsal-ledger-wrap"><table class="atsal-ledger'+(locked?'':' is-editable')+'">'
+      +'<colgroup><col class="atsal-l-colname"><col class="atsal-l-colcalc"><col class="atsal-l-colfull"><col class="atsal-l-colcur"></colgroup>'
+      +'<thead><tr><th>Component</th><th class="atsal-l-calc">Calculation</th><th class="atsal-num">Full Month</th><th class="atsal-num">This Month</th></tr></thead>'
+      +'<tbody>'+sec('Earnings',c.earnings.length,'+')+earnRows
+        +'<tr class="atsal-l-total"><td>Total Earnings</td><td class="atsal-l-calc"></td><td class="atsal-num">'+atMoney(c.grossActual)+'</td><td class="atsal-num" id="atsal-t-earn">'+atMoney(c.totalEarn)+'</td></tr>'
+        +sec('Deductions',c.deductions.length,'−')+dedRows
+        +'<tr class="atsal-l-total"><td>Total Deductions</td><td class="atsal-l-calc"></td><td></td><td class="atsal-num" id="atsal-t-ded">'+atMoney(c.totalDed)+'</td></tr>'
+      +'</tbody></table></div>'
+    +'<div class="atsal-net"><div><span>Net Salary</span><small id="atsal-words">'+atSalWords(c.net)+'</small></div>'
+      +'<b>INR <span id="atsal-t-net">'+atMoney(c.net)+'</span></b></div>'
+    +'</section>';
+}
+// Has HR typed over any amount this month? Only then is Recalculate useful:
+// attendance edits already repaint the figures live.
+function atSalAdjusted(rec){
+  return Object.keys(rec.amt||{}).some(function(k){return rec.amt[k]!=null&&rec.amt[k]!=='';});
+}
+/* Actions: ONE next step per state, and a secondary button only while it has
+   work to do. Draft → Get Salary (Rollover is a link on the structure line).
+   Calculated → Generate Payslip, plus Recalculate only once an amount has been
+   adjusted. Generated → View Payslip, Reopen. */
+function atSalFootHTML(emp,rec,probs){
+  if(rec.status==='approved')return '<div class="atsal-foot-r">'
+    +'<button class="btn-outline" onclick="atSalAskReopen()" title="Withdraw the payslip and make this month editable again">Reopen</button>'
+    +'<button class="btn-primary" onclick="atSalViewSlip()">View Payslip</button></div>';
+  if(rec.status==='draft')return '<div class="atsal-foot-r"><button class="btn-primary" id="atsal-get" onclick="atSalGet()"'+(probs.length?' disabled':'')+'>Get Salary</button></div>';
+  return '<div class="atsal-foot-r">'
+    +'<button class="btn-outline" id="atsal-get" onclick="atSalGet()" title="Clear the adjusted amounts and work the month out again"'+(probs.length?' disabled':'')+(atSalAdjusted(rec)?'':' hidden')+'>Recalculate</button>'
+    +'<button class="btn-primary" id="atsal-generate" onclick="atSalGenerate()"'+(probs.length?' disabled title="Fix the attendance figures first"'
+      :atSalCanGenerate()?'':' disabled title="Only '+AT_SAL_GEN_ROLES.join(', ')+' can generate a payslip"')+'>Generate Payslip</button>'
+    +'</div>';
+}
+function atSalNextText(rec){
+  return rec.status==='approved'
+    ?'Payslip generated'+(rec.approvedAt&&rec.approvedAt!=='On file'?' on '+rec.approvedAt:'')+(rec.approvedBy?' by '+rec.approvedBy:'')+'.'
+    :atSalOpen(rec)?'Figures ready. Review them, then generate the payslip.'
+    :'Not worked out yet. Check attendance, then Get Salary.';
+}
+
+/* ── The All Timesheet panel's Salary tab: a summary and a door ─────────── */
+function atSalTabHTML(emp){
+  const pay=AT_PAY[emp.empId];
+  if(!pay)return '<div class="atsal-empty"><b>No pay structure is set up for '+emp.name+'.</b>'
+    +'<span>Set one up on the employee’s record (Employees → Salary Details) before running salary.</span>'
+    +'<button class="btn-primary" onclick="psSetUp(\''+emp.empId+'\')">Set Up Pay Structure</button></div>';
+  const rec=atSalRec(emp.empId);
+  const c=atSalCalc(emp.empId,rec);
+  const strip='<div class="atsal-strip">'
+    +'<div><div class="atsal-strip-title">Salary for '+rec.month+' '+AT_YEAR+'</div>'
+    +'<div class="atsal-strip-sub">'+atSalNextText(rec)+'</div></div>'
+    +'<span class="lp-status-badge tone-'+atSalTone(rec)+'">'+atSalStatusLabel(rec)+'</span></div>';
+  const facts=rec.status==='draft'
+    ?'<div class="atsal-facts">'+atSalFact('Attendance',c.att+' of '+c.wd+' days')
+      +atSalFact('Monthly Gross','INR '+atMoney0(c.grossActual))+atSalFact('Unpaid Leaves',pay.leaves.unpaid)+'</div>'
+    :'<div class="atsal-facts atsal-facts--4">'+atSalFact('Attendance',c.att+' of '+c.wd+' days')
+      +atSalFact('Total Earnings','INR '+atMoney(c.totalEarn))+atSalFact('Deductions','INR '+atMoney(c.totalDed))
+      +atSalFact('Net Salary','INR '+atMoney(c.net))+'</div>';
+  const btns='<div class="atsal-tab-btns">'
+    +(rec.status==='approved'?'<button class="btn-outline" onclick="atSalViewSlip()">View Payslip</button>':'')
+    +'<button class="btn-primary" onclick="openSalaryCalc(\''+emp.empId+'\',\''+rec.month+'\',\'all-timesheet\')">'
+      +(rec.status==='draft'?'Get Salary':'Open Salary Calculation')+'</button></div>';
+  return '<div class="atsal">'+strip+facts+btns+'</div>';
+}
+
+/* ── The Salary Calculation page ───────────────────────────────────────── */
+const SC_STEPS=['Attendance','Calculated','Payslip'];
+function scStepsHTML(rec){
+  const done={approved:3,calculated:2,rejected:2}[rec.status]||0;
+  const tick='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+  return '<ol class="sc-steps">'+SC_STEPS.map(function(s,i){
+    const st=i<done?'is-done':i===done?'is-current':'';
+    return '<li class="'+st+'"><span class="sc-step-dot">'+(i<done?tick:(i+1))+'</span><span>'+s+'</span></li>';
+  }).join('')+'</ol>';
+}
+function scInitials(name){return String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();}
+function buildSalaryCalcHTML(){
+  const emp=atSalEmp(scEmpId);
+  const mon=atSalMonth();
+  const i=AT_MONTHS.indexOf(mon);
+  const chevL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>';
+  const chevR='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>';
+  const back='<div class="ts-back-bar"><button class="ep-back" onclick="scBack()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> '+(SC_BACK[scFrom]||'Back')+'</button></div>';
+  if(!emp)return '<div class="sc-page">'+back+'<div class="atsal-empty">Pick an employee from All Timesheet or Employees to calculate a salary.</div></div>';
+  const pay=AT_PAY[emp.empId],ident=atSalIdent(emp.empId);
+  const rec=pay?atSalRec(emp.empId):null;
+  const monthNav='<div class="sc-month-wrap"><div class="sc-month" role="group" aria-label="Salary month">'
+    +'<button class="sc-month-btn" onclick="scMonth(-1)"'+(i<=0?' disabled':'')+' title="Previous month">'+chevL+'</button>'
+    +'<button type="button" class="sc-month-lbl" onclick="scMpToggle(event)" aria-haspopup="true" aria-expanded="'+scMpOpen+'" title="Pick a month">'+mon+' '+AT_YEAR+'</button>'
+    +'<button class="sc-month-btn" onclick="scMonth(1)"'+(i>=11?' disabled':'')+' title="Next month">'+chevR+'</button></div>'
+    +(scMpOpen&&pay?scMonthPickerHTML(emp.empId):'')+'</div>';
+  const head=function(steps){return '<div class="sc-head">'
+    +'<div class="sc-who"><div class="ts-user-av">'+scInitials(emp.name)+'</div>'
+      +'<div><div class="sc-name">'+emp.name+'</div>'
+      +'<div class="sc-meta">'+[emp.empId,ident.designation,ident.dept,ident.location].filter(Boolean).join('<span class="sb-dot">•</span>')+'</div></div></div>'
+    +(steps||'')
+    +'<div class="sc-head-r">'+monthNav+'</div>'
+    +'</div>';};
+  if(!pay){
+    return '<div class="sc-page">'+back+head()
+      +'<div class="atsal-empty atsal-empty--tall"><b>No pay structure is set up for '+emp.name+'.</b>'
+      +'<span>Salary is worked out from the pay structure on the employee’s record.</span>'
+      +'<button class="btn-primary" onclick="psSetUp(\''+emp.empId+'\')">Set Up Pay Structure</button></div></div>';
+  }
+  const c=atSalCalc(emp.empId,rec);
+  const probs=atSalProblems(rec);
+  return '<div class="sc-page atsal">'+back+head(scStepsHTML(rec))
+    +(scAttOpen&&!atSalLocked(rec)?atSalAttCardHTML(emp,pay,rec,c,probs):scAttSummaryHTML(pay,rec,c))
+    +(rec.status==='draft'?scStructLineHTML(emp,pay,rec):atSalDetailsCardHTML(emp,pay,rec,c))
+    +'<div class="sc-bar"><div class="sc-bar-l">'+(rec.status==='draft'?'':'<div class="sc-bar-net"><span>Net Pay</span><b id="atsal-bar-net">INR '+atMoney(c.net)+'</b></div>')
+      +'<span class="sc-bar-note" title="'+attrSafe(atSalNextText(rec))+'">'+atSalNextText(rec)+'</span>'
+    +'</div><div class="atsal-foot">'+atSalFootHTML(emp,rec,probs)+'</div></div>'
+    +'</div>';
+}
+Object.assign(supportPageMeta,{'salary-calc':{title:'Salary Calculation',context:'Payroll',filters:[],columns:[],rows:[]}});
 
 /* ── The payslip document ──────────────────────────────────────────────── */
 const AT_COMPANY={
@@ -448,7 +897,7 @@ const AT_COMPANY={
 };
 function atPayslipHTML(empId,mon,year){
   year=year||AT_YEAR;
-  const emp=atSalEmp(empId),pay=AT_PAY[empId];
+  const emp=atSalEmp(empId),pay=AT_PAY[empId],ident=atSalIdent(empId);
   if(!emp||!pay)return '<div class="atsal-empty">No pay structure on file for this employee.</div>';
   const rec=atSalRec(empId,mon);
   const c=atSalCalc(empId,rec);
@@ -469,8 +918,8 @@ function atPayslipHTML(empId,mon,year){
     +'<div class="psl-addr">'+AT_COMPANY.address+'</div>'
     +'<div class="psl-title">Payslip for the month of <b>'+mon.toUpperCase()+' '+year+'</b></div>'
     +'<div class="psl-info">'
-      +'<div>'+kv('Staff ID',emp.empId)+kv('Employee’s Name',emp.name)+kv('Department',pay.dept)+kv('Designation',pay.designation)+kv('Location',pay.location)+'</div>'
-      +'<div>'+kv('Date of Joining',pay.doj)+kv('Month Gross Salary',atMoney0(c.grossActual))+kv('PAN Card',pay.pan)+kv('Bank Account No.',pay.bank)+'</div>'
+      +'<div>'+kv('Staff ID',emp.empId)+kv('Employee’s Name',emp.name)+kv('Department',ident.dept||'—')+kv('Designation',ident.designation||'—')+kv('Location',ident.location||'—')+'</div>'
+      +'<div>'+kv('Date of Joining',ident.doj||'—')+kv('Month Gross Salary',atMoney0(c.grossActual))+kv('PAN Card',pay.pan)+kv('Bank Account No.',pay.bank)+'</div>'
       +'<div>'+kv('Actual Days',c.att)+kv('Working Days (Month)',c.wd)+kv('Salary Type',rec.type)+'</div>'
     +'</div>'
     +'<table class="psl-table"><thead><tr><th>Earning</th><th class="psl-num">Actual</th><th class="psl-num psl-sep">Earned</th><th>Deduction</th><th class="psl-num">Amount</th></tr></thead>'
@@ -482,7 +931,7 @@ function atPayslipHTML(empId,mon,year){
     +'</div>';
 }
 
-/* ── Modals: approve, reopen, payslip preview ──────────────────────────── */
+/* ── Modals: generating loader, reopen, payslip preview ──────────────────── */
 function atSalModalPaint(){
   let host=document.getElementById('atsal-modal');
   if(!atSalModal){if(host)host.remove();return;}
@@ -493,20 +942,24 @@ function atSalModalPaint(){
   if(m.kind==='slip'){
     inner='<div class="ct-modal ct-modal--form atsal-slip-modal" onclick="event.stopPropagation()">'
       +'<div class="ct-modal-hdr"><span class="ct-modal-title">Payslip — '+emp.name+' · '+m.month+' '+yr
-        +' <span class="lp-status-badge tone-ok">'+(m.fresh?'Generated':'Approved')+'</span></span>'+x+'</div>'
+        +' <span class="lp-status-badge tone-ok">Generated</span></span>'+x+'</div>'
       +'<div class="atsal-slip-scroll" id="atsal-slip-doc">'+atPayslipHTML(m.empId,m.month,yr)+'</div>'
       +'<div class="ct-modal-foot"><span class="atsal-hint">Download opens the print dialog — choose “Save as PDF”.</span>'
         +'<div class="ct-modal-btns"><button class="btn-outline" onclick="atSalCloseModal()">Close</button>'
         +'<button class="btn-primary" onclick="atSalDownload()">Download PDF</button></div></div>'
       +'</div>';
+  }else if(m.kind==='gen'){
+    inner=atSalGenHTML(m);
   }else{
     const rec=atSalRec(m.empId,m.month),c=atSalCalc(m.empId,rec);
-    const approve=m.kind==='approve';
+    const when=m.month+' '+AT_YEAR;
+    const K={
+      reopen:{title:'Reopen salary',btn:'Reopen',call:'atSalReopen()',
+        sub:'This withdraws the '+when+' payslip for '+emp.name+' and makes the figures editable again.'}
+    }[m.kind];
     inner='<div class="ct-modal" onclick="event.stopPropagation()">'
-      +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+(approve?'Approve salary':'Reopen salary')+'</span>'+x+'</div>'
-      +'<p class="ct-modal-sub">'+(approve
-        ?'This locks '+emp.name+'’s '+m.month+' '+AT_YEAR+' figures and publishes the payslip to their Payslips tab.'
-        :'This withdraws the '+m.month+' '+AT_YEAR+' payslip for '+emp.name+' and makes the figures editable again.')+'</p>'
+      +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+K.title+'</span>'+x+'</div>'
+      +'<p class="ct-modal-sub">'+K.sub+'</p>'
       +'<div class="ct-modal-grid">'
         +'<div class="ct-modal-field"><div class="ct-modal-flabel">Total Earnings</div><div class="ct-modal-fval">INR '+atMoney(c.totalEarn)+'</div></div>'
         +'<div class="ct-modal-field"><div class="ct-modal-flabel">Total Deductions</div><div class="ct-modal-fval">INR '+atMoney(c.totalDed)+'</div></div>'
@@ -514,10 +967,37 @@ function atSalModalPaint(){
         +'<div class="ct-modal-field"><div class="ct-modal-flabel">Net Salary</div><div class="ct-modal-fval">INR '+atMoney(c.net)+'</div></div>'
       +'</div>'
       +'<div class="ct-modal-foot"><div class="ct-modal-btns"><button class="btn-outline" onclick="atSalCloseModal()">Cancel</button>'
-        +'<button class="btn-primary" onclick="'+(approve?'atSalApprove()':'atSalReopen()')+'">'+(approve?'Approve &amp; Generate':'Reopen')+'</button></div></div>'
+        +'<button class="btn-primary" onclick="'+K.call+'">'+K.btn+'</button></div></div>'
       +'</div>';
   }
   host.innerHTML='<div class="ct-modal-overlay" onclick="atSalCloseModal()">'+inner+'</div>';
+}
+/* The loader: a payslip drawing itself line by line beside the four things
+   the system does, each ticking off in turn, with one bar for the whole. */
+function atSalGenHTML(m){
+  const emp=atSalEmp(m.empId),rec=atSalRec(m.empId,m.month),c=atSalCalc(m.empId,rec);
+  const facts=[c.att+' of '+c.wd+' days',c.earnings.length+' earnings, '+c.deductions.length+' deductions','INR '+atMoney(c.net),atSalSlipName(m.month)];
+  const tick='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const line=function(at,w,cls){return '<i class="sg-doc-line'+(cls?' '+cls:'')+'" data-at="'+at+'" style="width:'+w+'%"></i>';};
+  const doc='<div class="sg-doc" aria-hidden="true">'
+    +'<div class="sg-doc-head">'+line(0,34,'is-in sg-doc-logo')+line(0,46,'is-in')+'</div>'
+    +'<div class="sg-doc-sec">'+line(1,70)+line(1,52)+line(1,61)+'</div>'
+    +'<div class="sg-doc-cols"><div>'+line(2,88)+line(2,74)+line(2,80)+'</div><div>'+line(2,66)+line(2,78)+'</div></div>'
+    +'<div class="sg-doc-net">'+line(3,44,'sg-doc-strong')+line(3,30,'sg-doc-strong')+'</div>'
+    +'<div class="sg-doc-scan"></div>'
+    +'<div class="sg-doc-stamp">'+tick+'</div>'
+    +'</div>';
+  const steps='<ol class="sg-steps">'+AT_SAL_GEN_STEPS.map(function(s,i){
+    return '<li class="sg-step'+(i===0?' is-current':'')+'"><span class="sg-dot"><span class="sg-spin"></span>'+tick+'</span>'
+      +'<span class="sg-txt"><b>'+s+'</b><small>'+facts[i]+'</small></span></li>';
+  }).join('')+'</ol>';
+  return '<div class="ct-modal sg" role="dialog" aria-modal="true" aria-labelledby="sg-title" onclick="event.stopPropagation()">'
+    +doc
+    +'<div class="sg-body"><div class="sg-title" id="sg-title" aria-live="polite">Generating payslip</div>'
+      +'<div class="sg-sub">'+emp.name+' · '+m.month+' '+AT_YEAR+'</div>'
+      +steps
+      +'<div class="sg-bar"><i></i></div></div>'
+    +'</div>';
 }
 /* Download = print just the payslip. The page prints with everything but
    #psl-print-root hidden (css/at-salary.css @media print), and the document

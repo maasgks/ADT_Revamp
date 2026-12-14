@@ -184,12 +184,6 @@ function bankTabHTML(rows){
     }).join('')
     +'</tbody></table></div>';
 }
-// Salary Details tab's "Salary Schedule" (Direct + Global employees).
-function salScheduleTableHTML(){
-  return '<div class="att-table-wrap csag-table-wrap"><table class="att-table csag-table"><thead><tr>'
-      +'<th>Sr. No</th><th>Salary From</th><th>Salary To</th><th>Amount</th>'
-    +'</tr></thead><tbody><tr><td colspan="4" class="csag-td csag-empty">No salary history</td></tr></tbody></table></div>';
-}
 
 function openDeSidebar(id){
   if(deSelectedId!=null&&String(deSelectedId)!==String(id)&&sbLeaveGuard('de',function(){openDeSidebar(id);}))return;
@@ -267,56 +261,7 @@ function renderDeSidebar(){
   }else if(deTab==='attachments'){
     body=attachTabHTML('de',deSelectedId);
   }else if(deTab==='salary-details'){
-    body='<div style="margin-bottom:16px">'
-        +'<div style="font-size:15px;font-weight:700;color:var(--navy)">Salary Details</div>'
-        +'<div style="font-size:12px;color:var(--orange);margin-top:2px">Configure employee payment details</div>'
-      +'</div>'
-      // 1. Core Details card
-      +'<div class="ep-form-card" style="margin-bottom:14px">'
-        +'<div class="ep-form-title">Core Details</div>'
-        +'<div class="ep-form-grid">'
-          +'<div class="ep-form-group"><label class="ep-form-label">Base Salary <span class="req">*</span></label><input class="ep-form-input" type="number" placeholder="Enter base salary"></div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Pay Frequency <span class="req">*</span></label>'+apCS('de-sal-payfreq',['Monthly','Biweekly','Weekly'],'','Select frequency')+'</div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Effective Date</label>'+apCD('ph-eff-date-1','','Select date')+'</div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Currency</label>'+apCS('de-sal-currency',['INR (₹)','USD ($)','EUR (€)','GBP (£)'],'INR (₹)','INR (₹)')+'</div>'
-        +'</div>'
-      +'</div>'
-      // 2. Earnings | Deductions side by side
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">'
-        +'<div class="ep-form-card" style="padding:14px">'
-          +'<div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Earnings</div>'
-          +'<div style="color:var(--orange);font-size:12px;margin-bottom:4px">Base Salary is not set.</div>'
-          +'<div style="color:#9ca3af;font-size:12px">No earnings payheads assigned</div>'
-        +'</div>'
-        +'<div class="ep-form-card" style="padding:14px">'
-          +'<div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Deductions</div>'
-          +'<div style="color:var(--orange);font-size:12px;margin-bottom:4px">Base Salary is not set.</div>'
-          +'<div style="color:#9ca3af;font-size:12px">No deduction payheads assigned</div>'
-        +'</div>'
-      +'</div>'
-      // 3. Assign Payheads
-      +'<div class="ep-form-card" style="margin-bottom:14px">'
-        +'<div class="ep-form-title">Assign Payheads</div>'
-        +'<div style="color:#9ca3af;font-size:12px;margin-bottom:10px">No payheads assigned</div>'
-        +'<label class="ep-form-label" style="display:block;margin-bottom:6px">Select Additional Payheads</label>'
-        +'<div class="ep-emp-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search payheads..."></div>'
-      +'</div>'
-      // 4. Net Salary
-      +'<div class="ep-form-card" style="background:#fffbf5;border-color:#fde68a;padding:16px 22px;margin-bottom:14px">'
-        +'<div style="display:flex;justify-content:space-between;align-items:center">'
-          +'<span style="font-size:14px;font-weight:700;color:var(--navy)">Net Salary</span>'
-          +'<span style="color:var(--orange);font-weight:700;font-size:20px">--</span>'
-        +'</div>'
-      +'</div>'
-      // 5. Salary Schedule history
-      +'<div class="ep-form-card" style="margin-bottom:16px">'
-        +'<div class="ep-form-title">Salary Schedule</div>'
-        +salScheduleTableHTML()
-      +'</div>'
-      +'<div style="display:flex;justify-content:flex-end;gap:10px">'
-        +'<button class="ep-cancel-btn">Cancel</button>'
-        +'<button class="ep-save-btn">Save</button>'
-      +'</div>';
+    body=empSalaryTabHTML(emp);   // the pay structure: view, set up, edit (js/pay-structure.js)
   }else if(deTab==='leaves-holidays'){
     body=lhPanelHTML('de',emp.name);
   }else if(deTab==='history'){
@@ -502,37 +447,7 @@ function renderGeSidebar(){
   }else if(geTab==='attachments'){
     body=attachTabHTML('ge',geSelectedId);
   }else if(geTab==='salary-details'){
-    body='<div style="margin-bottom:16px">'
-        +'<div style="font-size:15px;font-weight:700;color:var(--navy)">Salary Details</div>'
-        +'<div style="font-size:12px;color:var(--orange);margin-top:2px">Configure employee payment details</div>'
-      +'</div>'
-      +'<div class="ep-form-card" style="margin-bottom:14px">'
-        +'<div class="ep-form-title">Core Details</div>'
-        +'<div class="ep-form-grid">'
-          +'<div class="ep-form-group"><label class="ep-form-label">Base Salary <span class="req">*</span></label><input class="ep-form-input" type="number" placeholder="Enter base salary"></div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Pay Frequency <span class="req">*</span></label>'+apCS('ge-sal-payfreq',['Monthly','Biweekly','Weekly'],'','Select frequency')+'</div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Effective Date</label>'+apCD('ph-eff-date-2','','Select date')+'</div>'
-          +'<div class="ep-form-group"><label class="ep-form-label">Currency</label>'+apCS('ge-sal-currency',['EUR (€)','GBP (£)','INR (₹)','USD ($)'],'EUR (€)','EUR (€)')+'</div>'
-        +'</div>'
-      +'</div>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">'
-        +'<div class="ep-form-card" style="padding:14px"><div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Earnings</div><div style="color:var(--orange);font-size:12px;margin-bottom:4px">Base Salary is not set.</div><div style="color:#9ca3af;font-size:12px">No earnings payheads assigned</div></div>'
-        +'<div class="ep-form-card" style="padding:14px"><div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Deductions</div><div style="color:var(--orange);font-size:12px;margin-bottom:4px">Base Salary is not set.</div><div style="color:#9ca3af;font-size:12px">No deduction payheads assigned</div></div>'
-      +'</div>'
-      +'<div class="ep-form-card" style="margin-bottom:14px">'
-        +'<div class="ep-form-title">Assign Payheads</div>'
-        +'<div style="color:#9ca3af;font-size:12px;margin-bottom:10px">No payheads assigned</div>'
-        +'<label class="ep-form-label" style="display:block;margin-bottom:6px">Select Additional Payheads</label>'
-        +'<div class="ep-emp-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search payheads..."></div>'
-      +'</div>'
-      +'<div class="ep-form-card" style="background:#fffbf5;border-color:#fde68a;padding:16px 22px;margin-bottom:14px">'
-        +'<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:700;color:var(--navy)">Net Salary</span><span style="color:var(--orange);font-weight:700;font-size:20px">--</span></div>'
-      +'</div>'
-      +'<div class="ep-form-card" style="margin-bottom:16px">'
-        +'<div class="ep-form-title">Salary Schedule</div>'
-        +salScheduleTableHTML()
-      +'</div>'
-      +'<div style="display:flex;justify-content:flex-end;gap:10px"><button class="ep-cancel-btn">Cancel</button><button class="ep-save-btn">Save</button></div>';
+    body=empSalaryTabHTML(emp);   // the pay structure: view, set up, edit (js/pay-structure.js)
   }else if(geTab==='leaves-holidays'){
     body=lhPanelHTML('ge',emp.name);
   }else if(geTab==='history'){
@@ -5140,7 +5055,7 @@ function buildPayheadsPageHTML(){
    overlap — the two failure modes a hand-typed slab table always eventually
    has. The first band starts at 0 and the last one has no end: an empty To
    Value means "and above", which is what closes the range. */
-function phBlankSlab(){return {from:'0',to:'',value:'',method:''};}
+function phBlankSlab(){return {from:'0',to:'',value:'',method:'',formula:''};}
 function startAddPayhead(){
   phDraftSlabs=[phBlankSlab()];phModalOpen=true;renderADTPage();
 }
@@ -5152,7 +5067,8 @@ function phSyncSlabs(){
     const val=document.getElementById('ph-slab-val-'+i);
     if(to)s.to=to.value.trim();
     if(val)s.value=val.value.trim();
-    s.method=getCustomSelectValue('ph-slab-m-'+i)||s.method;
+    if(document.getElementById('csw-ph-slab-m-'+i))s.method=getCSValue('ph-slab-m-'+i);
+    if(document.getElementById('csw-ph-slab-f-'+i))s.formula=getCSValue('ph-slab-f-'+i);
   });
   phChainFrom();
 }
@@ -5204,7 +5120,10 @@ function phSlabRowsHTML(){
       +'<div class="ep-form-group"><label class="ep-form-label">Value <span class="req">*</span></label>'
         +'<input class="ep-form-input" id="ph-slab-val-'+i+'" type="number" min="0" step="0.01" value="'+attrSafe(s.value)+'" placeholder="Value"></div>'
       +'<div class="ep-form-group"><label class="ep-form-label">Calc Method <span class="req">*</span></label>'
-        +customSelect('ph-slab-m-'+i,s.method,PH_METHODS,'Select Method')+'</div>'
+        +apCS('ph-slab-m-'+i,PH_METHODS,s.method,'Select Method')+'</div>'
+      // The legacy formulas, as a plain dropdown: attendance, pf_under_15000, basic_after_EPF.
+      +'<div class="ep-form-group"><label class="ep-form-label">Formula</label>'
+        +apCS('ph-slab-f-'+i,PH_FORMULA_NAMES,s.formula||'','Select Formula')+'</div>'
       +'<button class="ph-slab-del" onclick="phRemoveSlab('+i+')" title="'
         +(only?'A payhead needs at least one slab':'Remove this slab')+'"'+(only?' disabled':'')+'>'+iTrash+'</button>'
       +'</div>';
@@ -5248,36 +5167,45 @@ function buildCreatePayheadModalHTML(){
     +'</div></div>'
     +'</div></div>';
 }
-function submitAddPayhead(){
-  phSyncSlabs();
+/* Validated per slab rather than once at the end, so the message can name
+   WHICH band is wrong — "slab 3" is actionable, "check your slabs" is not. */
+function phCheckSlabs(slabs,calc){
+  for(let i=0;i<slabs.length;i++){
+    const s=slabs[i],n=i+1;
+    if(s.value===''){showToast('Slab '+n+' has no Value','error');return false;}
+    if(!s.method){showToast('Slab '+n+' has no Calc Method','error');return false;}
+    if(s.method==='Formula'&&!s.formula){showToast('Slab '+n+' has no Formula','error','Pick the formula this slab’s value is handed to.');return false;}
+    if(s.to!==''&&parseFloat(s.to)<=parseFloat(s.from)){
+      showToast('Slab '+n+' ends before it starts','error','To Value must be above '+s.from+'.');return false;}
+    if(s.to===''&&i<slabs.length-1){
+      showToast('Slab '+n+' has no To Value','error','Only the last slab can be open-ended.');return false;}
+    if(s.method==='Percentage'&&parseFloat(s.value)>100){
+      showToast('Slab '+n+' is over 100%','error','A percentage of '+calc+' cannot exceed 100.');return false;}
+  }
+  return true;
+}
+function submitAddPayhead(){  phSyncSlabs();
   const nameEl=document.getElementById('ph-new-name');
   const name=nameEl?nameEl.value.trim():'';
   const cat=getCustomSelectValue('ph-new-cat'),calc=getCustomSelectValue('ph-new-calc');
   if(!name){showToast('Please enter a Payhead Name','error');nameEl&&nameEl.focus();return;}
+  /* Structures and payslips name payheads; two with one name would print two
+     identical lines that pay different amounts. */
+  if(payheadsData.some(function(p){return p.name.toLowerCase()===name.toLowerCase();})){
+    showToast('A payhead with this name exists','error','"'+name+'" is already on the list — edit its slabs instead.');nameEl&&nameEl.focus();return;}
   if(!cat){showToast('Please select a Category','error');return;}
   if(!calc){showToast('Please select a Calculation On','error');return;}
-  /* Validated per slab rather than once at the end, so the message can name
-     WHICH band is wrong — "slab 3" is actionable, "check your slabs" is not. */
-  for(let i=0;i<phDraftSlabs.length;i++){
-    const s=phDraftSlabs[i],n=i+1;
-    if(s.value===''){showToast('Slab '+n+' has no Value','error');return;}
-    if(!s.method){showToast('Slab '+n+' has no Calc Method','error');return;}
-    if(s.to!==''&&parseFloat(s.to)<=parseFloat(s.from)){
-      showToast('Slab '+n+' ends before it starts','error','To Value must be above '+s.from+'.');return;}
-    if(s.to===''&&i<phDraftSlabs.length-1){
-      showToast('Slab '+n+' has no To Value','error','Only the last slab can be open-ended.');return;}
-    if(s.method==='Percentage'&&parseFloat(s.value)>100){
-      showToast('Slab '+n+' is over 100%','error','A percentage of '+calc+' cannot exceed 100.');return;}
-  }
+  if(!phCheckSlabs(phDraftSlabs,calc))return;
+
   const now=new Date();
   const stamp=now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})
     +' | '+now.toLocaleTimeString('en-US',{hour12:true});
   lpLanded('payheads',payheadNextId);
   payheadsData.unshift({id:payheadNextId++,name:name,category:cat,calcOn:calc,status:'Active',
-    createdBy:CURRENT_USER,createdAt:stamp,slabs:phDraftSlabs.slice(),logs:[]});
-  phDraftSlabs=[];
+    createdBy:CURRENT_USER,createdAt:stamp,slabs:phDraftSlabs.map(function(s){return Object.assign({},s);}),logs:[]});
+  phDraftSlabs=[];phModalOpen=false;
   page='payheads';renderADTPage();
-  showToast('Payhead created','success','"'+name+'" added as an active '+cat.toLowerCase()+'.');
+  showToast('Payhead created','success','"'+name+'" added as an active '+cat.toLowerCase()+'. New pay structures will include it.');
 }
 
 /* ══ HOLIDAYS ══════════════════════════════════════════════════════════════
@@ -7191,7 +7119,7 @@ function navAtTab(tab){atTab=tab;isbTab('at',renderAtSidebar);}
 
 function renderAtSidebar(){
   const emp=atEmp(atSelectedId);if(!emp)return'';
-  const tabs=[{id:'timesheet',label:'Timesheet'},{id:'salary',label:'Salary'},{id:'payslips',label:'Payslips'},
+  const tabs=[{id:'timesheet',label:'Timesheet'},{id:'salary',label:'Salary'},{id:'payslips',label:'Payslips',dot:atSalDotHTML(emp.empId,'at-tab-dot')},
     // The dot says something is waiting before the tab is opened. js/at-requests.js
     {id:'requests',label:'Requests',dot:atReqDotHTML(emp.empId,'at-tab-dot')}];
   const tabBar='<div class="lp-isb-tabbar">'
@@ -7252,16 +7180,28 @@ function renderAtSidebar(){
     const dlIco='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
     const pdfIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
     const iInfo='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
-    const list=slips.length?slips.map(function(p,i){
+    // Submitted months first: the payslips still to be approved (js/at-salary.js).
+    const waiting=atSalPending(emp.empId);
+    const waitRows=waiting.map(function(r,i){
       return '<tr>'
         +'<td style="'+tdS+';color:var(--gray)">'+(i+1)+'</td>'
+        +'<td style="'+tdS+';font-weight:600">'+atSalSlipName(r.month)+'</td>'
+        +'<td style="'+tdS+'"><span class="lp-status-badge tone-'+atSalTone(r)+'" title="Submitted by '+r.submittedBy+' on '+r.submittedAt+'">'+atSalStatusLabel(r)+'</span></td>'
+        +'<td style="'+tdS+';white-space:nowrap">'+r.month+'-'+AT_YEAR+'</td>'
+        +'<td style="'+tdS+';text-align:center"><button class="btn-outline btn-sm" onclick="openSalaryCalc(\''+emp.empId+'\',\''+r.month+'\',\'payslips\')">'
+          +(atSalCanDecide(r)?'Review':'View')+'</button></td>'
+        +'</tr>';
+    }).join('');
+    const list=slips.length?slips.map(function(p,i){
+      return '<tr>'
+        +'<td style="'+tdS+';color:var(--gray)">'+(waiting.length+i+1)+'</td>'
         +'<td style="'+tdS+';font-weight:600">'+p.name+'</td>'
         +'<td style="'+tdS+'"><span class="at-sb-file">'+pdfIco+'PDF &middot; '+p.size+'</span></td>'
         +'<td style="'+tdS+';white-space:nowrap">'+p.month+'</td>'
         +'<td style="'+tdS+';text-align:center"><button class="at-sb-icon-btn" title="Download '+attrSafe(p.name)+'" '
           +'onclick="atSalViewSlip(\''+emp.empId+'\',\''+p.month.slice(0,3)+'\')">'+dlIco+'</button></td>'
         +'</tr>';
-    }).join(''):empty(5,'No payslips found');
+    }).join(''):waiting.length?'':empty(5,'No payslips found');
     // Said once, above the list, because a capped list that does not admit it
     // is indistinguishable from a complete one.
     const note='<div class="at-sb-note">'+iInfo+'<span>Showing last '+AT_PAYSLIP_LIMIT
@@ -7270,7 +7210,7 @@ function renderAtSidebar(){
       +'<thead><tr>'
       +'<th style="'+thS+'">Sr. No</th><th style="'+thS+'">Attachment Name</th><th style="'+thS+'">Attach File</th>'
       +'<th style="'+thS+'">Month-Year</th><th style="'+thS+';text-align:center">Action</th>'
-      +'</tr></thead><tbody>'+list+'</tbody></table></div>';
+      +'</tr></thead><tbody>'+waitRows+list+'</tbody></table></div>';
   }
   return tabBar+'<div class="lp-isb-body">'+head+body+'</div>';
 }
@@ -7362,8 +7302,8 @@ function buildAllTimesheetHTML(){
       +'<td class="at-td">'+salBadge(emp)+'</td>'
       +'<td class="at-td" onclick="event.stopPropagation()"><div class="at-actions">'
       +'<button class="at-act-btn" title="View Calendar" onclick="atViewCalendar(\''+emp.empId+'\',\''+emp.name+'\',\''+emp.initials+'\',\''+emp.role+'\')">'+calIco+'</button>'
-      +'<button class="at-act-btn" title="Get Salary" onclick="openAtSidebar(\''+emp.empId+'\',\'salary\')">'+salIco+'</button>'
-      +'<button class="at-act-btn" title="View Details" onclick="openAtSidebar(\''+emp.empId+'\')">'+listIco+atReqDotHTML(emp.empId,'at-req-dot at-act-dot')+'</button>'
+      +'<button class="at-act-btn" title="Get Salary" onclick="atGetSalary(\''+emp.empId+'\',atMonth,\'all-timesheet\')">'+salIco+'</button>'
+      +'<button class="at-act-btn" title="View Details" onclick="openAtSidebar(\''+emp.empId+'\')">'+listIco+(atReqDotHTML(emp.empId,'at-req-dot at-act-dot')||atSalDotHTML(emp.empId,'at-req-dot at-act-dot'))+'</button>'
       +'</div></td>'
       +'</tr>';
   }),'<tr><td class="at-td" colspan="8" style="padding:24px;text-align:center;color:var(--gray)">No timesheets match this filter.</td></tr>');

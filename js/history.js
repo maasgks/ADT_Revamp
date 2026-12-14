@@ -142,6 +142,16 @@ window.sbHistoryHTML=function(rec){
 // ── What is watched ──
 watch('saveDeEdit',function(){return directEmpData.find(function(e){return e.id===deSelectedId;});});
 watch('saveGeEdit',function(){return globalEmpData.find(function(e){return e.id===geSelectedId;});});
+// The pay structure (Employees → Salary Details): one row per line that changed.
+watch('psSave',function(){return psEdit?psRec(psEdit.empId).rec:null;},{state:function(e){
+  const p=AT_PAY[e.empId];if(!p)return {'Pay Structure':'Not set up'};
+  const o={'Pay Structure':'Set up','Basic Salary':'INR '+atMoney0(p.basic)};
+  p.earnings.concat(p.deductions).forEach(function(l){
+    const ph=phById(l.ph);if(!ph)return;
+    o[ph.name]=atLineRuled(l)?'As per rule ('+phRuleText(ph)+')':'INR '+atMoney0(l.amt);
+  });
+  return o;
+}});
 // The shared panel edit form (Teams, Payments, Contracts, Compliance, Rates & Rules, Templates, generic rows).
 watch('sbSaveEdit',function(key){
   if(!sbEditing||sbEditing.key!==key)return null;
