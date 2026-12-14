@@ -1456,6 +1456,17 @@ function empPwdMenuItem(kind,emp){
   return '<div style="height:1px;background:var(--border);margin:4px 0"></div>'
     +'<div class="ct-act-item emp-act-item" onclick="empOpenPwd(\''+kind+'\','+emp.id+')"><span class="emp-act-label">'+label+'</span></div>';
 }
+/* The same action as a button beside Edit on the panel's Basic Details tab. */
+function empPwdBtn(kind,emp){
+  if(!empPwdCan())return '';
+  var label=emp.hasPassword===false?'Set Password':'Change Password';
+  return '<button class="btn-outline btn-sm" onclick="empOpenPwd(\''+kind+'\','+emp.id+')">'
+    +'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+    +label+'</button>';
+}
+/* The password last set from this popup, per employee, so "Different from
+   current password" has something to compare with in the prototype. */
+var EMP_PWD_LAST={};
 let empPwdModal=null;
 function empOpenPwd(kind,id){
   document.querySelectorAll('.ct-action-menu').forEach(function(m){m.classList.remove('open');});
@@ -1464,10 +1475,10 @@ function empOpenPwd(kind,id){
   empPwdModal={kind:kind,id:id,set:emp.hasPassword===false};
   var act=empPwdModal.set?'Set':'Change';
   var x='<button class="ct-modal-close" onclick="empPwdClose()" title="Close"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
-  var inp=function(id,label,ph){
+  var inp=function(id,label,ph,extra){
     return '<div class="ep-form-group"><label class="ep-form-label" for="'+id+'">'+label+' <span class="req">*</span></label>'
       +'<div class="cp-input-wrap"><input class="ep-form-input" id="'+id+'" type="password" placeholder="'+ph+'" autocomplete="new-password" oninput="empPwdCheck()">'
-      +'<button type="button" class="cp-eye" title="Show password" aria-label="Show password" onclick="cpEye(\''+id+'\',this)">'+CP_EYE+'</button></div></div>';
+      +'<button type="button" class="cp-eye" title="Show password" aria-label="Show password" onclick="cpEye(\''+id+'\',this)">'+CP_EYE+'</button></div>'+(extra||'')+'</div>';
   };
   var tick='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   var rule=function(k,l){return '<li class="cp-rule" data-ep="'+k+'"><span class="cp-rule-dot">'+tick+'</span>'+l+'</li>';};
@@ -1477,9 +1488,12 @@ function empOpenPwd(kind,id){
     +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+act+' password - '+empLifeHtml(emp.name)+'</span>'+x+'</div>'
     +'<div class="cp-form">'
       +inp('emp-pwd-new','New password','Enter new password')
-      +inp('emp-pwd-confirm','Confirm password','Re-enter new password')
-      +'<div class="cp-rules"><ul>'
-        +rule('len','At least 8 characters')+rule('num','One number')+rule('up','One uppercase letter')+rule('match','Matches confirm password')
+      +inp('emp-pwd-confirm','Confirm password','Re-enter new password','<div class="cp-match" id="emp-pwd-match"></div>')
+      +'<div class="cp-rules"><div class="cp-rules-title">Password requirements</div><ul>'
+        +rule('len','At least 8 characters')+rule('up','One uppercase letter')+rule('low','One lowercase letter')
+        +rule('num','One number')+rule('sym','One special character')
+        /* Nothing to differ from until a password has been set. */
+        +(empPwdModal.set?'':rule('diff','Different from current password'))
       +'</ul></div>'
       +'<div class="cs-toggle-row"><span class="cs-toggle-label">Ask to change at next login</span>'
         +'<label class="cs-toggle"><input type="checkbox" id="emp-pwd-force" checked><span class="cs-toggle-slider"></span></label></div>'
@@ -1490,14 +1504,19 @@ function empOpenPwd(kind,id){
   var f=document.getElementById('emp-pwd-new');if(f)f.focus();
 }
 function empPwdRules(){
-  var nw=cpVal('emp-pwd-new'),cf=cpVal('emp-pwd-confirm');
-  return {len:nw.length>=8,num:/\d/.test(nw),up:/[A-Z]/.test(nw),match:!!nw&&nw===cf};
+  var m=empPwdModal||{},nw=cpVal('emp-pwd-new'),cf=cpVal('emp-pwd-confirm');
+  var cur=EMP_PWD_LAST[m.kind+'-'+m.id];
+  return {len:nw.length>=8,up:/[A-Z]/.test(nw),low:/[a-z]/.test(nw),num:/\d/.test(nw),sym:/[^A-Za-z0-9]/.test(nw),
+    diff:m.set||(!!nw&&nw!==cur),match:!!nw&&nw===cf};
 }
+function empPwdOk(r){return r.len&&r.up&&r.low&&r.num&&r.sym&&r.diff&&r.match;}
 function empPwdCheck(){
-  var r=empPwdRules();
+  var r=empPwdRules(),cf=cpVal('emp-pwd-confirm');
   document.querySelectorAll('#emp-pwd-modal .cp-rule').forEach(function(li){li.classList.toggle('is-ok',!!r[li.dataset.ep]);});
+  var mt=document.getElementById('emp-pwd-match');
+  if(mt){mt.className='cp-match'+(cf?(r.match?' is-ok':' is-bad'):'');mt.textContent=cf?(r.match?'Passwords match':'Passwords do not match'):'';}
   var b=document.getElementById('emp-pwd-save');
-  if(b)b.disabled=!(r.len&&r.num&&r.up&&r.match);
+  if(b)b.disabled=!empPwdOk(r);
 }
 function empPwdClose(){
   empPwdModal=null;
@@ -1505,12 +1524,13 @@ function empPwdClose(){
 }
 function empPwdSave(){
   var m=empPwdModal;if(!m)return;
-  var r=empPwdRules();if(!(r.len&&r.num&&r.up&&r.match))return;
+  var r=empPwdRules();if(!empPwdOk(r))return;
   var emp=empFind(m.kind,m.id);if(!emp)return;
+  EMP_PWD_LAST[m.kind+'-'+m.id]=cpVal('emp-pwd-new');
   emp.hasPassword=true;
   empPwdClose();
-  showToast('Password updated','success',emp.name);
-  renderADTPage();   // the row menu now reads "Change Password"
+  showToast(m.set?'Password set':'Password updated','success',emp.name);
+  renderADTPage();   // the row menu and the panel button now read "Change Password"
 }
 function toggleEmpAction(kind,id,e){
   if(e)e.stopPropagation();

@@ -243,7 +243,8 @@ function renderDeSidebar(){
     body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.dept],status:empLifeBadge(emp.status),editing:true})
       +buildSbEditForm('desb',DE_EDIT_FIELDS,emp,'cancelDeEdit','saveDeEdit');
   }else if(deTab==='basic-details'){
-    body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.dept],status:empLifeBadge(emp.status),edit:editBtn})
+    body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.dept],status:empLifeBadge(emp.status),
+      edit:'<span style="display:inline-flex;align-items:center;gap:8px">'+empPwdBtn('de',emp)+editBtn+'</span>'})   // Set / Change Password (FR-05.4) left of Edit
       +'<div class="lp-sb-detail-grid">'
       +fc(iP,'Name',v(emp.name))+fc(iB,'Department',v(emp.dept))
       +fc(iI,'Employee ID',v(emp.empId))+fc(iPin,'Branch',v(emp.branch))
@@ -445,7 +446,8 @@ function renderGeSidebar(){
     body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.country],status:empLifeBadge(emp.status),editing:true})
       +buildSbEditForm('gesb',GE_EDIT_FIELDS,emp,'cancelGeEdit','saveGeEdit');
   }else if(geTab==='basic-details'){
-    body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.country],status:empLifeBadge(emp.status),edit:editBtn})
+    body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.country],status:empLifeBadge(emp.status),
+      edit:'<span style="display:inline-flex;align-items:center;gap:8px">'+empPwdBtn('ge',emp)+editBtn+'</span>'})   // Set / Change Password (FR-05.4) left of Edit
       +'<div class="lp-sb-detail-grid">'
       +fc(iP,'Name',v(emp.name))+fc(iB,'Department',v(emp.dept))
       +fc(iI,'Employee ID',v(emp.empId))+fc(iGlobe,'Country',v(emp.country))
