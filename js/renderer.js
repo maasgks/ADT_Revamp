@@ -237,6 +237,10 @@ function patchPageContent(el){
 }
 
 function renderADTPage(){
+  /* Any render cancels a pending demo loader (FR-03); the page it was waiting
+     for is painted now instead. */
+  if(typeof lpLoaderTimer!=='undefined'&&lpLoaderTimer){clearTimeout(lpLoaderTimer);lpLoaderTimer=null;}
+  if(typeof lpSuggestClose==='function')lpSuggestClose();
   const title=document.getElementById('adt-page-title');
   if(title)title.textContent=getPageTitle(page);
   // Show/hide + button in topbar based on current page
@@ -275,6 +279,9 @@ function renderADTPage(){
   const sidebar=document.getElementById('adt-sidebar');
   if(sidebar)sidebar.style.display=page==='cost-calculator'?'none':'';
   const content=document.getElementById('adt-content');
+  if(typeof lpSkeletonOnce!=='undefined'&&lpSkeletonOnce&&content){
+    lpSkeletonOnce=false;content.innerHTML=lpSkeleton();content.scrollTop=0;renderedPage=null;return;
+  }
   if(canPatchPage(page)&&content&&content.firstChild){
     patchPageContent(content);
   }else{

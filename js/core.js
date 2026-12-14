@@ -2005,10 +2005,13 @@ function navigatePage(pg,fromDashboard){
      return context; a plain navigation drops it. */
   if(typeof empNavHook==='function')empNavHook(pg);
   prCreateOpen=false;pmCreateOpen=false;
+  const prevPage=page;
   page=pg;
   syncSidebarDropdown(pg);
   if(typeof syncHeaderUser==='function')syncHeaderUser();
   cameFromDashboard=!!fromDashboard;
+  /* FR-03 demo loader: a change to a different page shows the skeleton ~0.4s. */
+  if(view==='adt'&&pg!==prevPage&&pg!=='dashboard'&&window.ADT_DEMO_LOADER!==false){lpStartLoader();return;}
   if(view==='adt'){renderADTPage();return;}
   if(view==='agent-active'){showAgentModule(pg);return;}
 }
@@ -2712,10 +2715,125 @@ function resetListingFilters(pg){
 /* liveCall, when given, is a global function NAME run with the typed text a
    moment after each keystroke, so results narrow as the user types. The page
    repaints in place (patchDom), so the box keeps its focus and caret. */
-function lpSearchField(id,value,placeholder,applyCall,liveCall){
+function lpSearchField(id,value,placeholder,applyCall,liveCall,suggest){
+  /* suggest = {rows:'fnName',pick:'fnName'}: type-ahead employee list under the
+     box (FR-05.3). Enter with nothing highlighted still runs applyCall. */
+  if(suggest){
+    return '<span class="lp-suggest-wrap"><input class="lp-search-input" id="'+id+'" type="text" placeholder="'+(placeholder||'Search')+'"'
+      +' value="'+attrSafe(value||'')+'" autocomplete="off"'
+      +' oninput="lpSuggestInput(this,\''+suggest.rows+'\',\''+suggest.pick+'\')"'
+      +' onkeydown="if(!lpSuggestKey(event,this)&&event.key===\'Enter\')'+applyCall+'"></span>';
+  }
   return '<input class="lp-search-input" id="'+id+'" type="text" placeholder="'+(placeholder||'Search')+'"'
     +' value="'+attrSafe(value||'')+'" onkeydown="if(event.key===\'Enter\')'+applyCall+'"'
     +(liveCall?' oninput="lpLiveSearch(this,\''+liveCall+'\')" autocomplete="off"':'')+'>';
+}
+/* ── Type-ahead (FR-05.3) ──
+   Matches WORD BY WORD: every typed word must appear somewhere in the name,
+   employee ID, department or email, so "jena vin" finds "Jena Vincent". */
+let lpSuggestTimer=null,lpSuggestState=null;
+function lpSuggestWords(q){return String(q||'').toLowerCase().split(/\s+/).filter(Boolean);}
+function lpSuggestHits(words,e){
+  const hay=[e.name,e.empId,e.dept,e.email].map(function(v){return String(v||'').toLowerCase();}).join(' ');
+  return words.every(function(w){return hay.indexOf(w)!==-1;});
+}
+function lpSuggestBold(text,words){
+  let s=attrSafe(String(text||''));
+  words.forEach(function(w){
+    const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+    s=s.replace(re,'\u0001$1\u0002');
+  });
+  return s.replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>');
+}
+function lpSuggestInput(el,rowsFn,pickFn){
+  clearTimeout(lpSuggestTimer);
+  lpSuggestTimer=setTimeout(function(){lpSuggestOpen(el,rowsFn,pickFn);},200);
+}
+function lpSuggestOpen(el,rowsFn,pickFn){
+  const q=el.value.trim();
+  if(q.length<2||typeof window[rowsFn]!=='function'){lpSuggestClose();return;}
+  const words=lpSuggestWords(q);
+  const list=window[rowsFn]().filter(function(e){return lpSuggestHits(words,e);}).slice(0,8);
+  lpSuggestState={el:el,pick:pickFn,list:list,hi:-1};
+  let panel=document.getElementById('lp-suggest');
+  if(!panel){
+    panel=document.createElement('div');panel.id='lp-suggest';panel.className='lp-suggest';
+    panel.setAttribute('role','listbox');
+  }
+  if(panel.parentNode!==el.parentNode)el.parentNode.appendChild(panel);
+  panel.innerHTML=list.length?list.map(function(e,i){
+    return '<div class="lp-suggest-item" role="option" data-i="'+i+'" onmousedown="event.preventDefault();lpSuggestPick('+i+')">'
+      +'<div class="lp-suggest-name">'+lpSuggestBold(e.name,words)+'</div>'
+      +'<div class="lp-suggest-sub">'+attrSafe(e.empId||'—')+' · '+attrSafe(e.dept||e.country||'—')+'</div></div>';
+  }).join(''):'<div class="lp-suggest-empty">No matching employees</div>';
+}
+function lpSuggestClose(){
+  clearTimeout(lpSuggestTimer);
+  const p=document.getElementById('lp-suggest');if(p)p.remove();
+  lpSuggestState=null;
+}
+function lpSuggestMark(){
+  const p=document.getElementById('lp-suggest');if(!p||!lpSuggestState)return;
+  p.querySelectorAll('.lp-suggest-item').forEach(function(r,i){
+    r.classList.toggle('is-hi',i===lpSuggestState.hi);
+    if(i===lpSuggestState.hi)r.scrollIntoView({block:'nearest'});
+  });
+}
+/* Returns true when the key was used by the list (so Enter does not also filter). */
+function lpSuggestKey(ev,el){
+  const st=lpSuggestState;
+  if(!st||st.el!==el||!document.getElementById('lp-suggest')){
+    if(ev.key==='Enter')clearTimeout(lpSuggestTimer);
+    return false;
+  }
+  const n=st.list.length;
+  if(ev.key==='ArrowDown'){ev.preventDefault();if(n){st.hi=(st.hi+1)%n;lpSuggestMark();}return true;}
+  if(ev.key==='ArrowUp'){ev.preventDefault();if(n){st.hi=st.hi<=0?n-1:st.hi-1;lpSuggestMark();}return true;}
+  if(ev.key==='Escape'){ev.preventDefault();lpSuggestClose();return true;}
+  if(ev.key==='Enter'){
+    if(st.hi>=0){ev.preventDefault();lpSuggestPick(st.hi);return true;}
+    lpSuggestClose();return false;
+  }
+  return false;
+}
+function lpSuggestPick(i){
+  const st=lpSuggestState;if(!st||!st.list[i])return;
+  const e=st.list[i],fn=st.pick;
+  st.el.value=e.name;
+  lpSuggestClose();
+  if(typeof window[fn]==='function')window[fn](e);
+}
+document.addEventListener('mousedown',function(ev){
+  if(!lpSuggestState)return;
+  if(ev.target===lpSuggestState.el||ev.target.closest('#lp-suggest'))return;
+  lpSuggestClose();
+});
+
+/* ── Page loader (FR-03) ── */
+function lpSkeleton(){
+  const line=function(w,h){return '<div class="skel-line" style="width:'+w+';'+(h?'height:'+h+'px':'')+'"></div>';};
+  const tile='<div class="listing-stat" style="cursor:default">'+line('28px','20')+'<div style="height:8px"></div>'+line('56px','10')+'</div>';
+  let rows='';
+  for(let i=0;i<6;i++){
+    rows+='<tr><td>'+line('18px')+'</td><td>'+line('70%')+'<div style="height:6px"></div>'+line('40%','10')+'</td>'
+      +'<td>'+line('60%')+'</td><td>'+line('50%')+'</td><td>'+line('64px','20')+'</td><td>'+line('24px')+'</td></tr>';
+  }
+  return '<div class="lp-page lp-skeleton" aria-busy="true" aria-label="Loading">'
+    +'<div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:4px">'
+      +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
+        +'<div class="lp-filter-bar-label">Select Filter</div>'
+        +'<div class="lp-filter-bar-row">'+line('220px','34')+line('140px','34')+line('140px','34')+line('80px','34')+'</div></div>'
+      +'<div class="listing-stats">'+tile+tile+tile+'</div></div>'
+    +'<div class="lp-table-card" style="margin-top:14px"><table class="lp-table"><thead><tr>'
+      +'<th>S. No</th><th>'+line('80px','10')+'</th><th>'+line('60px','10')+'</th><th>'+line('60px','10')+'</th><th>Status</th><th>Action</th>'
+    +'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+}
+if(typeof window.ADT_DEMO_LOADER==='undefined')window.ADT_DEMO_LOADER=true;
+let lpLoaderTimer=null,lpSkeletonOnce=false;
+function lpStartLoader(){
+  lpSkeletonOnce=true;
+  renderADTPage();                       // paints title, sidebar, top bar + skeleton
+  lpLoaderTimer=setTimeout(function(){lpLoaderTimer=null;renderADTPage();},400);
 }
 let lpLiveTimer=null;
 function lpLiveSearch(el,fn){

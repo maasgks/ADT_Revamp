@@ -2277,6 +2277,18 @@ tr.lp-row-new>td{animation:lp-row-new-in 1.9s ease-out both}
 .skel-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0}
 .skel-line{height:12px}
 @keyframes skeleton-sweep{0%{background-position:100% 50%}100%{background-position:0 50%}}
+/* FR-03 skeleton: the shimmer lines sit where the real controls will. */
+.lp-skeleton .lp-filter-bar-row{flex-wrap:nowrap}
+.lp-skeleton .lp-table td,.lp-skeleton .lp-table th{vertical-align:middle}
+/* FR-05.3 employee type-ahead */
+.lp-suggest-wrap{position:relative;display:inline-flex}
+.lp-suggest{position:absolute;top:calc(100% + 6px);left:0;min-width:100%;width:300px;max-height:320px;overflow-y:auto;z-index:60;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.12);padding:4px 0}
+.lp-suggest-item{padding:8px 12px;cursor:pointer}
+.lp-suggest-item:hover,.lp-suggest-item.is-hi{background:#f3f4f6}
+.lp-suggest-name{font-size:13px;color:var(--navy);font-weight:400}
+.lp-suggest-name b{font-weight:700}
+.lp-suggest-sub{font-size:11.5px;color:var(--gray);margin-top:2px}
+.lp-suggest-empty{padding:12px;font-size:13px;color:var(--gray);text-align:center}
 .aicj-bar{display:flex;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px 24px 16px;margin-bottom:22px}
 .aicj-step{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
 .aicj-dot-wrap{position:relative;width:20px;height:20px;flex-shrink:0}

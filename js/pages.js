@@ -291,6 +291,9 @@ function renderDeSidebar(){
    (empStatTilesHTML / empStatMatch). */
 /* The rows each tab shows, filters and search applied — one function per tab
    so the table and its Export can never disagree about what "the list" is. */
+/* Type-ahead pick (FR-05.3): filter to that person and open their record. */
+function dePickSuggest(e){deSearchQuery=e.name;deSelectedId=null;renderADTPage();openDeSidebar(e.id);}
+function gePickSuggest(e){geSearchQuery=e.name;geSelectedId=null;renderADTPage();openGeSidebar(e.id);}
 function deListRows(){
   let rows=directEmpData;
   if(deDeptFilter)rows=rows.filter(e=>e.dept===deDeptFilter);
@@ -363,7 +366,7 @@ function buildDirectListingHTML(){
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
-    +lpSearchField('de-f-q',deSearchQuery,'Search name, ID','applyDeFilters()')
+    +lpSearchField('de-f-q',deSearchQuery,'Search name, ID','applyDeFilters()',null,{rows:'deListRows',pick:'dePickSuggest'})
     +apCS('de-f-dept',['Engineering','HR','Product','Design','Sales'],deDeptFilter,'Department')
     +apCS('de-f-branch',['Hyderabad','Mumbai','Delhi','Punjab','Bangalore'],deBranchFilter,'Branch')
     /* All eight rungs, not just the two that mean "employed" - filtering on
@@ -482,7 +485,7 @@ function buildGlobalListingHTML(){
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
-    +lpSearchField('ge-f-q',geSearchQuery,'Search name, ID','applyGeFilters()')
+    +lpSearchField('ge-f-q',geSearchQuery,'Search name, ID','applyGeFilters()',null,{rows:'geListRows',pick:'gePickSuggest'})
     +apCS('ge-f-country',['Germany','France','Italy','United Kingdom','Netherlands'],'','Country')
     +apCS('ge-f-type',['EOR','Contractor','PEO'],'','Worker Type')
     +apCS('ge-f-status',EMP_STATUSES,empStatIsGroup(geStatusFilter)?'':geStatusFilter,'Status')
