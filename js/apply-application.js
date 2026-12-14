@@ -108,7 +108,9 @@ function buildApplyApplicationHTML(){
            request is filed against a real person whose balance can be shown. */
         +(aaAdmin?aaField('Select Employee',true,
             apCS('aa-emp',alEmpOptions(),f.emp,'Search by name or ID','aaPick').replace('<div class="cs-wrap"','<div class="cs-wrap" data-cssearch="1"'),
-            {key:'emp',full:true,err:'Select the employee this application is for.'}):'')
+            // Half width like every other field: the rest of the form flows on
+            // one slot each, so Date lands beside Leave Hours.
+            {key:'emp',err:'Select the employee this application is for.'}):'')
         +aaField('Application Type',true,apCS('aa-type',AA_TYPES,f.type,'Select application type','aaPick'),{key:'type'})
         +aaField('Select Days',false,'<div class="segmented">'+seg('one','One Day')+seg('multi','Multiple Days')+'</div>',{key:'days'})
         +aaField('Leave Type',true,apCS('aa-leave-type',aaLeaveTypeOpts(),f.leaveType,'Select leave type','aaPick'),{key:'leaveType',hidden:!isLeave})
