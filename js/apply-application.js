@@ -14,10 +14,25 @@ const AA_HOURS_DAYS={'Full Day':1,'Half Day':0.5,'Short Leave':0.25};
 const AA_EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 let aaReturnTo='dashboard';
 let aaForm=null;
+/* On behalf of an employee: Leave Requests → Add, by Super Admin / HR / any
+   admin role. The same form, with Select Employee as its first field; the
+   balance tiles and the not-enough-leave check follow the person picked, and
+   Submit files the request on the Leave Requests listing. */
+let aaAdmin=false;
 
 function aaBlank(){
-  return {type:'',days:'one',leaveType:'',hours:'Full Day',from:'',to:'',
+  return {emp:'',type:'',days:'one',leaveType:'',hours:'Full Day',from:'',to:'',
     mailTo:['rajan@yopmail.com'],mailCc:['hr@newforceltd.com'],reason:''};
+}
+// The employee picked (admin mode), as the leave roster knows them.
+function aaEmp(){
+  if(!aaAdmin||!aaForm||!aaForm.emp||typeof lbEmployees!=='function')return null;
+  return lbEmployees().find(function(e){return alEmpLabel(e)===aaForm.emp;})||null;
+}
+// Whose balance the form reads: the employee picked, or the signed-in person.
+function aaWho(){
+  if(!aaAdmin)return LB_ME;
+  const e=aaEmp();return e?e.name:null;
 }
 function aaEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function aaPad(n){return String(n).padStart(2,'0');}
@@ -32,14 +47,15 @@ function aaClosedDay(iso){
   return (dow===0||dow===6)?{kind:'Weekly Off',label:'Weekly Off'}:null;
 }
 
-function openApplyApplication(){
+function openApplyApplication(forEmployee){
   if(page!=='apply-application')aaReturnTo=page;
+  aaAdmin=!!forEmployee;
   aaForm=aaBlank();
   navigatePage('apply-application');
   const c=document.getElementById('adt-content');if(c)c.scrollTop=0;
 }
 function closeApplyApplication(){
-  aaForm=null;
+  aaForm=null;aaAdmin=false;
   navigatePage(aaReturnTo||'dashboard');
 }
 function aaRepaint(){
@@ -80,13 +96,19 @@ function buildApplyApplicationHTML(){
        listing page sets its status tiles. */
     +'<div class="fp-head"><div class="fp-head-main">'
     +'<h1 class="aa-title">Apply Application</h1>'
-    +'<p class="aa-sub">Request leave or time away for approval. Fields marked <span class="req">*</span> are required.</p></div>'
+    +'<p class="aa-sub">'+(aaAdmin?'Request leave or time away on behalf of an employee.':'Request leave or time away for approval.')
+      +' Fields marked <span class="req">*</span> are required.</p></div>'
     +aaBalHTML()+'</div>'
 
     +'<section class="ep-form-card">'
       +'<div class="aa-sec-title">Application Details</div>'
-      +'<p class="aa-sec-sub">What you are applying for, and for which day or days.</p>'
+      +'<p class="aa-sec-sub">'+(aaAdmin?'Who it is for, what they are applying for, and for which day or days.':'What you are applying for, and for which day or days.')+'</p>'
       +'<div class="ep-form-grid">'
+        /* Admin only: a pick from the roster (searchable by name or ID), so the
+           request is filed against a real person whose balance can be shown. */
+        +(aaAdmin?aaField('Select Employee',true,
+            apCS('aa-emp',alEmpOptions(),f.emp,'Search by name or ID','aaPick').replace('<div class="cs-wrap"','<div class="cs-wrap" data-cssearch="1"'),
+            {key:'emp',full:true,err:'Select the employee this application is for.'}):'')
         +aaField('Application Type',true,apCS('aa-type',AA_TYPES,f.type,'Select application type','aaPick'),{key:'type'})
         +aaField('Select Days',false,'<div class="segmented">'+seg('one','One Day')+seg('multi','Multiple Days')+'</div>',{key:'days'})
         +aaField('Leave Type',true,apCS('aa-leave-type',aaLeaveTypeOpts(),f.leaveType,'Select leave type','aaPick'),{key:'leaveType',hidden:!isLeave})
@@ -150,6 +172,7 @@ function aaCSVal(id){
 }
 function aaSync(){
   if(!aaForm)return;
+  if(aaAdmin)aaForm.emp=aaCSVal('aa-emp');
   aaForm.type=aaCSVal('aa-type');
   aaForm.leaveType=aaCSVal('aa-leave-type');
   aaForm.hours=aaCSVal('aa-hours')||'Full Day';
@@ -160,8 +183,8 @@ function aaSync(){
 function aaPick(val,csid){
   aaSync();
   if(csid==='aa-type'||csid==='aa-hours')aaRepaint();
-  else if(csid==='aa-leave-type')aaRefreshBal();   // the balance left in that type
-  aaClearErr(csid==='aa-type'?'type':csid==='aa-leave-type'?'leaveType':'hours');
+  else if(csid==='aa-leave-type'||csid==='aa-emp')aaRefreshBal();   // the balance left in that type / for that person
+  aaClearErr(csid==='aa-emp'?'emp':csid==='aa-type'?'type':csid==='aa-leave-type'?'leaveType':'hours');
 }
 function aaSetDays(v){aaSync();aaForm.days=v;if(v==='one')aaForm.to='';aaRepaint();}
 function aaSetDate(which,v){
@@ -207,6 +230,7 @@ function aaChipRemove(key,i){aaSync();aaForm[key].splice(i,1);aaRepaint();}
 function aaSubmit(){
   aaSync();
   const f=aaForm,isLeave=f.type==='Leave',one=f.days==='one',bad=[];
+  if(aaAdmin&&!aaEmp())bad.push('emp');
   if(!f.type)bad.push('type');
   if(isLeave&&!f.leaveType)bad.push('leaveType');
   if(!f.from)bad.push('from');
@@ -224,8 +248,36 @@ function aaSubmit(){
   aaShortOk=false;
   const what=isLeave?f.leaveType:f.type;
   const when=one?aaFmtDay(f.from)+(isLeave&&f.hours!=='Full Day'?' ('+f.hours+')':''):aaFmtDay(f.from)+' – '+aaFmtDay(f.to);
+  if(aaAdmin){
+    const e=aaEmp();
+    if(isLeave)aaFileLeave(e,f,one);
+    closeApplyApplication();
+    showToast('Application submitted','success',e.name+' · '+what+' · '+when);
+    return;
+  }
   closeApplyApplication();
   showToast('Application submitted','success',what+' · '+when+' · sent to '+f.mailTo[0]+(f.mailTo.length>1?' +'+(f.mailTo.length-1):''));
+}
+/* Admin mode: the request lands on the Leave Requests listing, Pending, the
+   same record shape the listing's rows already have. */
+function aaFileLeave(e,f,one){
+  if(typeof allLeavesData==='undefined')return;
+  const dmy=function(d){const p=String(d||'').split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:'--';};
+  const newId=allLeavesData.length?Math.max.apply(null,allLeavesData.map(function(x){return x.id;}))+1:1;
+  const leaveIdNum=allLeavesData.length?Math.max.apply(null,allLeavesData.map(function(x){return parseInt(x.leaveId)||0;}))+1:2100;
+  const prev=allLeavesData.find(function(l){return l.name===e.name&&l.email;});
+  if(typeof lpLanded==='function')lpLanded('all-leaves',newId);
+  const now=new Date();
+  allLeavesData.unshift({
+    id:newId,empId:e.empId&&e.empId!=='—'?e.empId:'—',name:e.name,
+    leaveId:String(leaveIdNum),leaveType:f.leaveType,
+    leaveFrom:dmy(f.from),leaveTo:dmy(one?f.from:f.to),
+    leaveHours:one?f.hours:'Full Day',
+    description:f.reason.trim(),email:prev?prev.email:f.mailTo[0],
+    attachments:[],
+    appliedDate:now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' '+now.toLocaleTimeString(),
+    createdBy:(typeof CURRENT_USER!=='undefined'?CURRENT_USER:'Admin'),status:'Pending',subStatus:'Unpaid'
+  });
 }
 
 /* ── Not enough leave ────────────────────────────────────────────────────
@@ -248,8 +300,9 @@ let aaShortOk=false;   // Continue pressed: submit without asking again
 
 function aaRow(label,from){
   const t=(typeof LH_BAL_TYPES!=='undefined'?LH_BAL_TYPES:[]).find(function(x){return x.label===label;});
-  if(!t||typeof lbRows!=='function')return null;
-  return lbRows(LB_ME,lhBalMonth(from)).find(function(x){return t.match.indexOf(x.type)>=0;})||null;
+  const who=aaWho();
+  if(!t||!who||typeof lbRows!=='function')return null;
+  return lbRows(who,lhBalMonth(from)).find(function(x){return t.match.indexOf(x.type)>=0;})||null;
 }
 function aaNewPeriod(from){return !!from&&+from.slice(0,4)>LB_YEAR;}
 /* Your balance in one type on the date asked for: {left,total}, nulls when

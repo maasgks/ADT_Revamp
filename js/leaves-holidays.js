@@ -212,13 +212,16 @@ function alRefreshBal(){
   const from=(document.getElementById('al-from-date')||{}).value||'';
   lhPaintBal(box,lhTypeBal(who,alSelectedType(),e?e.name:'',from));
 }
-/* Apply Application (the employee's own form): always the signed-in person. */
+/* Apply Application: the signed-in person, or - opened on behalf of someone
+   from Leave Requests - the employee picked (aaWho, apply-application.js). */
 function aaBalHTML(){
   const f=typeof aaForm!=='undefined'&&aaForm;
-  const b=lhTypeBal(LB_ME,f?f.leaveType:'','',f?f.from:'');
+  const who=typeof aaWho==='function'?aaWho():LB_ME;
+  const b=lhTypeBal(who,f?f.leaveType:'',who&&who!==LB_ME?who:'',f?f.from:'');
   return '<div class="'+b.cls+'" id="aa-type-bal">'+b.html+'</div>';
 }
 function aaRefreshBal(){
   const box=document.getElementById('aa-type-bal');if(!box||!aaForm)return;
-  lhPaintBal(box,lhTypeBal(LB_ME,aaForm.leaveType,'',aaForm.from));
+  const who=typeof aaWho==='function'?aaWho():LB_ME;
+  lhPaintBal(box,lhTypeBal(who,aaForm.leaveType,who&&who!==LB_ME?who:'',aaForm.from));
 }
