@@ -3,6 +3,10 @@
    black theme: a #2a2a2a charcoal ground in place of orange, the ADT logo mark tiled as
    the background pattern, a white card, black primary action. */
 
+/* The ADT logo mark as a tile - the sign-in ground's pattern, shared with the
+   Switch Entity screen (main.css .se-min-bg) so the two never drift apart. */
+:root{--adt-mark-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='-14 -14 428 428'%3E%3Cg fill='%23fff' opacity='.07'%3E%3Cpath d='M8 0H184Q192 0 192 8V62H168V24H24V168H60V192H8Q0 192 0 184V8Q0 0 8 0Z'/%3E%3Crect x='64' y='64' width='44' height='44' rx='6'/%3E%3Cg transform='translate(400 0) scale(-1 1)'%3E%3Cpath d='M8 0H184Q192 0 192 8V62H168V24H24V168H60V192H8Q0 192 0 184V8Q0 0 8 0Z'/%3E%3Crect x='64' y='64' width='44' height='44' rx='6'/%3E%3C/g%3E%3Cg transform='translate(0 400) scale(1 -1)'%3E%3Cpath d='M8 0H184Q192 0 192 8V62H168V24H24V168H60V192H8Q0 192 0 184V8Q0 0 8 0Z'/%3E%3Crect x='64' y='64' width='44' height='44' rx='6'/%3E%3C/g%3E%3Cg transform='translate(400 400) scale(-1 -1)'%3E%3Cpath d='M8 0H184Q192 0 192 8V62H168V24H24V168H60V192H8Q0 192 0 184V8Q0 0 8 0Z'/%3E%3Crect x='64' y='64' width='44' height='44' rx='6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+
 #v-login{height:100vh;overflow:auto;background:#2a2a2a}
 .lg-page{position:relative;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
   align-items:center;gap:40px;padding:40px clamp(24px,5vw,72px);box-sizing:border-box;isolation:isolate;background:#2a2a2a}
@@ -12,7 +16,7 @@
    large marks (~86px) packed close on a 92px grid, strongest on the left under
    the copy and fading out to the right before the card (the mask). */
 .lg-page::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='-14 -14 428 428'%3E%3Cg fill='%23fff' opacity='.07'%3E%3Cpath d='M8 0H184Q192 0 192 8V62H168V24H24V168H60V192H8Q0 192 0 184V8Q0 0 8 0Z'/%3E%3Crect x='64' y='64' width='44' height='44' rx='6'/%3E%3Cg transform='translate(400 0) scale(-1 1)'%3E%3Cpath d='M8 0H184Q192 0 192 8V62H168V24H24V168H60V192H8Q0 192 0 184V8Q0 0 8 0Z'/%3E%3Crect x='64' y='64' width='44' height='44' rx='6'/%3E%3C/g%3E%3Cg transform='translate(0 400) scale(1 -1)'%3E%3Cpath d='M8 0H184Q192 0 192 8V62H168V24H24V168H60V192H8Q0 192 0 184V8Q0 0 8 0Z'/%3E%3Crect x='64' y='64' width='44' height='44' rx='6'/%3E%3C/g%3E%3Cg transform='translate(400 400) scale(-1 -1)'%3E%3Cpath d='M8 0H184Q192 0 192 8V62H168V24H24V168H60V192H8Q0 192 0 184V8Q0 0 8 0Z'/%3E%3Crect x='64' y='64' width='44' height='44' rx='6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-image:var(--adt-mark-pattern);
   background-size:92px 92px;background-position:0 0;
   -webkit-mask-image:linear-gradient(to right,#000 0%,#000 22%,rgba(0,0,0,.45) 42%,transparent 62%);
           mask-image:linear-gradient(to right,#000 0%,#000 22%,rgba(0,0,0,.45) 42%,transparent 62%)}
