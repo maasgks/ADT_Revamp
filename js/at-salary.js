@@ -865,7 +865,7 @@ function buildSalaryCalcHTML(){
     +'<button class="sc-month-btn" onclick="scMonth(1)"'+(i>=11?' disabled':'')+' title="Next month">'+chevR+'</button></div>'
     +(scMpOpen&&pay?scMonthPickerHTML(emp.empId):'')+'</div>';
   const head=function(steps){return '<div class="sc-head">'
-    +'<div class="sc-who"><div class="ts-user-av">'+scInitials(emp.name)+'</div>'
+    +'<div class="sc-who"><div class="ts-user-av '+avatarClass(emp.name)+'">'+scInitials(emp.name)+'</div>'
       +'<div><div class="sc-name">'+emp.name+'</div>'
       +'<div class="sc-meta">'+[emp.empId,ident.designation,ident.dept,ident.location].filter(Boolean).join('<span class="sb-dot">•</span>')+'</div></div></div>'
     +(steps||'')

@@ -976,7 +976,7 @@ function vnCallsHTML(r){
   const line=vnCallLine||vnDefaultLine(r),num=vnPhone(r.dial,r.mobile);
   const ini=(r.first[0]||'')+(r.last[0]||'');
   return '<div class="vn-call">'
-      +'<div class="vn-call-ava">'+sbEsc(ini.toUpperCase())+'</div>'
+      +'<div class="vn-call-ava '+avatarClass(vnName(r))+'">'+sbEsc(ini.toUpperCase())+'</div>'
       +'<div class="vn-call-name">'+sbEsc(vnName(r))+'</div><div class="vn-call-num">'+num+'</div>'
       +'<div class="vn-call-from"><span>Call from</span>'+ciRadio('vn-c-line',Object.keys(VN_LINES),line,true,'vnCallPick()')+'<span class="vn-call-line">'+VN_LINES[line]+'</span></div>'
       +'<button type="button" class="btn-primary vn-call-btn" onclick="vnCall()">'+VN_ICO.phone+' Call</button>'

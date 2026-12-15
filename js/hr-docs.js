@@ -783,7 +783,7 @@ function hdocSuggest(el){
     ?hdocSugHits.map(function(e,i){
         return '<button type="button" role="option" class="ax-sug-row'+(i===0?' is-on':'')+'" data-i="'+i+'"'
           +' onmousedown="event.preventDefault()" onmouseenter="hdocSugHover('+i+')" onclick="hdocSugPick('+i+')">'
-          +'<span class="hdoc-sug-av">'+hdocEsc(hdocInitials(e.name))+'</span>'
+          +'<span class="hdoc-sug-av '+avatarClass(e.name)+'">'+hdocEsc(hdocInitials(e.name))+'</span>'
           +'<span class="ax-sug-main"><span class="ax-sug-name">'+hdocSugMark(e.name,q)+'</span>'
           +'<span class="ax-sug-sub">'+hdocSugMark(e.email,q)+'</span></span>'
           +'<span class="ax-sug-side"><span class="ax-sug-who">'+hdocSugMark(e.department||e.designation||'',q)+'</span></span>'
@@ -1068,7 +1068,7 @@ function hdocItemHTML(d,mode){
     :(mode==='type'?'Started by '+hdocEsc(d.createdBy):t.label);
   return '<div class="hdoc-item" role="button" tabindex="0" onclick="hdocOpenDoc('+d.id+')" '
     +'onkeydown="if(event.key===\'Enter\')hdocOpenDoc('+d.id+')" title="'+attrSafe((mode==='issued'?'Issued ':'Last updated ')+d.updatedAt)+'">'
-    +'<span class="hdoc-av'+(mode==='issued'?' is-issued':'')+'">'+hdocInitials(who)+'</span>'
+    +'<span class="hdoc-av '+avatarClass(who)+'">'+hdocInitials(who)+'</span>'
     +'<span class="hdoc-item-txt"><span class="hdoc-item-name">'+(who?hdocEsc(who):'<i>Untitled draft</i>')+'</span>'
       +'<span class="hdoc-item-sub">'+sub+'</span></span>'
     +(mode==='issued'
@@ -1279,7 +1279,7 @@ function hdocTypeScreenHTML(){
     return '<tr class="hdoc-trow" id="hdoc-row-'+d.id+'" style="cursor:pointer" onclick="hdocOpenDoc('+d.id+')">'
       +'<td class="lp-c-n">'+(i+1)+'</td>'
       +'<td style="white-space:nowrap"><span style="font-weight:600;color:var(--navy)">'+d.no+'</span></td>'
-      +'<td><span class="hdoc-cell-who"><span class="hdoc-av is-issued is-sm">'+hdocInitials(r.name)+'</span>'+hdocEsc(r.name)+'</span></td>'
+      +'<td><span class="hdoc-cell-who"><span class="hdoc-av is-sm '+avatarClass(r.name)+'">'+hdocInitials(r.name)+'</span>'+hdocEsc(r.name)+'</span></td>'
       +'<td>'+hdocEsc(d.createdBy)+'</td>'
       +'<td style="white-space:nowrap">'+(d.submittedAt||d.updatedAt).split(' | ')[0]+'</td>'
       +'<td><span class="lp-status-badge tone-'+statusTone('Submitted')+'">Submitted</span></td>'
@@ -1322,7 +1322,7 @@ function hdocDraftsTableHTML(type){
     const who=hdocSubject(d);
     return '<tr class="hdoc-trow" style="cursor:pointer" onclick="hdocOpenDoc('+d.id+')">'
       +'<td class="lp-c-n">'+(i+1)+'</td>'
-      +'<td>'+(who?'<span class="hdoc-cell-who"><span class="hdoc-av is-sm">'+hdocInitials(who)+'</span>'+hdocEsc(who)+'</span>':'<i style="color:var(--gray)">Not chosen yet</i>')+'</td>'
+      +'<td>'+(who?'<span class="hdoc-cell-who"><span class="hdoc-av is-sm '+avatarClass(who)+'">'+hdocInitials(who)+'</span>'+hdocEsc(who)+'</span>':'<i style="color:var(--gray)">Not chosen yet</i>')+'</td>'
       +'<td>'+hdocTypeOf(d.type).label+'</td>'
       +'<td>'+hdocEsc(d.createdBy)+'</td>'
       +'<td style="white-space:nowrap">'+String(d.createdAt).split(' | ')[0]+'</td>'

@@ -143,7 +143,7 @@ function csRolesTabHTML(){
       return '<tr'+(csRoleForm&&csRoleForm.id===r.id?' class="csr-editing"':'')+'>'
         +'<td class="csag-td csag-num">'+(i+1)+'</td>'
         +'<td class="csag-td"><div class="csag-file">'
-          +'<span class="cs-role-av">'+initials(r.user)+'</span>'
+          +'<span class="cs-role-av '+avatarClass(r.user)+'">'+initials(r.user)+'</span>'
           +'<div class="csag-file-txt"><div class="lp-c-main">'+sbEsc(r.user)+'</div>'
           +'<div class="lp-c-sub">'+sbEsc(r.email)+(r.kind==='Opendhi staff'?' · Opendhi staff':'')+'</div></div></div></td>'
         +'<td class="csag-td"><span class="lp-status-badge tone-'+(CS_ROLE_TONE[r.role]||'info')+'">'+sbEsc(r.role)+'</span></td>'

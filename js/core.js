@@ -1823,19 +1823,70 @@ document.addEventListener('click',function(e){
   if(txt==='Submit for Approval'){showToast('Submitted for approval');return;}
 });
 
-/* A soft tint per person, worked out from the name - nobody assigns or keeps
-   track of colours. The same name always lands on the same tint, so a person
-   is recognisable at a glance on an announcement, in its drawer and in the
-   notifications panel. Six muted tints (.av-tone-0..5, css/main.css), all
-   light, so the avatars stay quiet next to the status colours. */
-const AVATAR_TONES=6;
-function avatarTone(name){
-  let h=0;String(name||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0;});
-  return h%AVATAR_TONES;
+/* ══ PERSON AVATAR COLOURS - THE STANDARD ═══════════════════════════════════
+   Every initials avatar in the product (notifications, announcements,
+   birthdays, approvals, chats, side panels, pickers, the header) is coloured
+   here and nowhere else. Nobody picks or stores a colour:
+
+     tone = FNV-1a-32( key ) % 8          key = the person's stable identity
+
+   · The same person gets the same colour on every screen, for every viewer.
+   · Production: key = the user's immutable ID (UUID), so a rename or a typo
+     fix never changes it. The API sends {initials, tone, photoUrl} with every
+     person reference; a photo, when there is one, always wins. The backend
+     runs this exact function (FNV-1a is a few lines in any language), so web,
+     mobile, e-mails and PDFs agree. Only the tone INDEX travels - the hex
+     values live in CSS, so the palette can be retuned (or a dark theme added)
+     without touching a single record.
+   · This prototype has no shared user IDs across modules, so the key is the
+     person's normalised full name ("Shaun J", "shaun  j" -> "shaun j").
+   · Not a person - "ADT System", "Finance Team", a bot - gets the neutral
+     slate tone ('sys'), so a system message never looks like someone's.
+   · Tones are identity, not meaning: they never stand for a status. Avatars
+     that DO carry a status (the Logs timeline's dots) keep the status tones.
+   Palette: .av-tone-0..7 and .av-tone-sys in css/main.css - eight muted tints,
+   each ink at least 4.5:1 on its tint, all quieter than the status colours. */
+const AVATAR_TONES=8;
+const AVATAR_NON_PERSON=/^(adt |opendhi )?system$|\bteam$|\bbot$|^notifications?$/;
+function avatarKey(v){
+  return String(v||'').normalize('NFKD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^\p{L}\p{N}@.\s'-]/gu,'').trim().replace(/\s+/g,' ').toLowerCase();
 }
+function avatarHash(s){   // FNV-1a, 32-bit
+  let h=0x811c9dc5;
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+  return h>>>0;
+}
+function avatarTone(v){
+  const k=avatarKey(v);
+  if(!k||AVATAR_NON_PERSON.test(k))return 'sys';
+  return avatarHash(k)%AVATAR_TONES;
+}
+function avatarClass(v){return 'av-tone-'+avatarTone(v);}
 function avatarInitials(name){
-  return String(name||'').trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase();
+  return avatarKey(name).split(' ').filter(Boolean).slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase();
 }
+/* Static markup (index.html) names its person in data-av; this colours it -
+   on load, and again whenever a dashboard drops such markup into the page. */
+function avPaintOne(el){
+  const want=avatarClass(el.getAttribute('data-av'));
+  if(el.classList.contains(want))return;
+  el.className=(el.className.replace(/(^|\s)av-tone-\S+/g,'')+' '+want).trim();
+}
+function avPaint(root){
+  root=root||document;
+  if(root.nodeType===1&&root.hasAttribute('data-av'))avPaintOne(root);
+  if(root.querySelectorAll)root.querySelectorAll('[data-av]').forEach(avPaintOne);
+}
+function avWatch(){
+  avPaint(document);
+  if(typeof MutationObserver==='undefined')return;
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)avPaint(n);});});
+  }).observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',avWatch);
+else avWatch();
 const annTone=avatarTone,annInitials=avatarInitials;
 const notifData=[
   {name:'Your Invoice is ready for review',cid:'234',time:'22 sec ago',pending:true,from:'Finance Team'},
@@ -1980,7 +2031,7 @@ function buildTopbar(id,m){
     <button class="tb-icon" onclick="openSearch()" title="Search (Ctrl+K)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
     <button class="tb-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
     <div class="company-sel" style="font-size:12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg> Dhi Hyperlocal <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
-    <div class="user-sel" style="font-size:12px"><div class="user-avatar-sm" style="width:24px;height:24px;font-size:9px">MI</div> Meera Iyer</div>
+    <div class="user-sel" style="font-size:12px"><div class="user-avatar-sm ${avatarClass('Meera Iyer')}" style="width:24px;height:24px;font-size:9px">MI</div> Meera Iyer</div>
     <button class="close-btn" onclick="closeAgent()" title="Exit Agent Mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Close</button>
   </div>`;
 }
@@ -2021,7 +2072,7 @@ function renderChat(area,msgs){
   msgs.forEach(m=>{const r=document.createElement('div');r.className='msg-row '+(m.role==='user'?'user':'');
     if(m.role==='bot')r.innerHTML=`<div class="bot-av"><svg width="12" height="12" viewBox="0 0 24 24" fill="var(--orange)" stroke="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>`;
     const b=document.createElement('div');b.className='bubble '+(m.role==='user'?'user':'bot');b.innerHTML=m.text;r.appendChild(b);
-    if(m.role==='user')r.innerHTML+=`<div class="user-av">PP</div>`;
+    if(m.role==='user')r.innerHTML+=`<div class="user-av ${avatarClass('Pallavi Parate')}">PP</div>`;
     el.appendChild(r);
   });el.scrollTop=el.scrollHeight;
 }

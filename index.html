@@ -9,7 +9,7 @@
 
 <link rel="stylesheet" href="css/fonts.css?v=20261106f">
 <link rel="stylesheet" href="css/cost-calc.css?v=20261106f">
-<link rel="stylesheet" href="css/main.css?v=20261214u">
+<link rel="stylesheet" href="css/main.css?v=20261215f">
 <link rel="stylesheet" href="css/leaves.css?v=20261209b">
 <link rel="stylesheet" href="css/dashboard-multiview.css?v=20261106f">
 <!-- Loaded last: the button system is authoritative over every legacy button rule. -->
@@ -48,7 +48,7 @@
 <!-- Governance → Admin Access: IT Access and Asset Allocation. -->
 <link rel="stylesheet" href="css/admin-access.css?v=20261106f">
 <!-- Governance → HR Docs: letter types, templates, drafts and the preview page. -->
-<link rel="stylesheet" href="css/hr-docs.css?v=20261106f">
+<link rel="stylesheet" href="css/hr-docs.css?v=20261215f">
 <link rel="stylesheet" href="css/expenses.css?v=20261106f">
 <!-- Governance → RBAC Templates: the permission picker and Permissions tab. -->
 <link rel="stylesheet" href="css/rbac-templates.css?v=20261106f">
@@ -77,7 +77,7 @@
 <link rel="stylesheet" href="css/at-salary.css?v=20261209b">
 <link rel="stylesheet" href="css/at-requests.css?v=20261211a">
 <!-- Salary Calculation page, Employees pay structure, Payheads slab cards. After at-salary.css. -->
-<link rel="stylesheet" href="css/payroll.css?v=20261208m">
+<link rel="stylesheet" href="css/payroll.css?v=20261215f">
 <!-- Timesheet month grid, "soft tiles" redesign. Remove this line to restore
      the original grid design (main.css / day-status.css are unchanged). -->
 <link rel="stylesheet" href="css/timesheet-calendar.css?v=20261106f">
@@ -212,13 +212,13 @@
       <!-- User profile dropdown -->
       <div class="hdr-dd-wrap" id="user-dd-wrap">
         <div class="user-sel" onclick="toggleHdrDD('user-dd')" id="user-trigger" title="Meera Iyer">
-          <div class="user-avatar-sm">MI</div>
+          <div class="user-avatar-sm" data-av="Meera Iyer">MI</div>
           <span class="hdr-sel-label">Meera Iyer</span>
           <svg class="hdr-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="hdr-dd-panel hdr-dd-panel-right" id="user-dd">
           <div class="hdr-dd-header">
-            <div class="user-avatar-sm" style="width:36px;height:36px;font-size:13px;flex-shrink:0">MI</div>
+            <div class="user-avatar-sm" data-av="Meera Iyer" style="width:36px;height:36px;font-size:13px;flex-shrink:0">MI</div>
             <div>
               <div class="hdr-dd-title">Meera Iyer</div>
               <div class="hdr-dd-subtitle">meera@testemp.com</div>
@@ -890,28 +890,28 @@
           </div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0">
             <div class="hr-birthday-item" style="padding-right:20px">
-              <div class="hr-birthday-avatar">RP</div>
+              <div class="hr-birthday-avatar" data-av="Ramesh Patel">RP</div>
               <div class="hr-birthday-info">
                 <div class="hr-birthday-name">Ramesh Patel</div>
                 <div class="hr-birthday-date">Birthday · 18 May</div>
               </div>
             </div>
             <div class="hr-birthday-item" style="padding-left:20px;padding-right:20px;border-left:1px solid #f1f3f5;border-bottom:none">
-              <div class="hr-birthday-avatar">AK</div>
+              <div class="hr-birthday-avatar" data-av="Ashirwad Koul">AK</div>
               <div class="hr-birthday-info">
                 <div class="hr-birthday-name">Ashirwad Koul</div>
                 <div class="hr-birthday-date">Birthday · 16 May</div>
               </div>
             </div>
             <div class="hr-birthday-item" style="padding-left:20px;padding-right:20px;border-left:1px solid #f1f3f5;border-bottom:none">
-              <div class="hr-birthday-avatar">CS</div>
+              <div class="hr-birthday-avatar" data-av="Chishan Sirangi">CS</div>
               <div class="hr-birthday-info">
                 <div class="hr-birthday-name">Chishan Sirangi</div>
                 <div class="hr-birthday-date">1 yr anniversary · 15 May</div>
               </div>
             </div>
             <div class="hr-birthday-item" style="padding-left:20px;border-left:1px solid #f1f3f5;border-bottom:none">
-              <div class="hr-birthday-avatar">GS</div>
+              <div class="hr-birthday-avatar" data-av="Gojendra Singh">GS</div>
               <div class="hr-birthday-info">
                 <div class="hr-birthday-name">Gojendra Singh</div>
                 <div class="hr-birthday-date">Birthday · 23 May</div>
@@ -1107,7 +1107,7 @@
             </div>
             <div class="manager-expense-list">
               <a href="#" class="manager-expense-item">
-                <div class="manager-expense-avatar">DK</div>
+                <div class="manager-expense-avatar" data-av="Diksha Kumari">DK</div>
                 <div class="manager-expense-body">
                   <div class="manager-expense-name">Diksha Kumari</div>
                   <div class="manager-expense-desc">Client visit to Mumbai on 06 May. Includes flight, cab, and hotel expenses.</div>
@@ -1119,7 +1119,7 @@
                 </div>
               </a>
               <a href="#" class="manager-expense-item">
-                <div class="manager-expense-avatar">PV</div>
+                <div class="manager-expense-avatar" data-av="Pardeep Verga">PV</div>
                 <div class="manager-expense-body">
                   <div class="manager-expense-name">Pardeep Verga</div>
                   <div class="manager-expense-desc">Keyboard, mouse, and monitor stand purchased for home office setup.</div>
@@ -1131,7 +1131,7 @@
                 </div>
               </a>
               <a href="#" class="manager-expense-item">
-                <div class="manager-expense-avatar">DJ</div>
+                <div class="manager-expense-avatar" data-av="Deepak Joshi">DJ</div>
                 <div class="manager-expense-body">
                   <div class="manager-expense-name">Deepak Joshi</div>
                   <div class="manager-expense-desc">Annual renewal of JetBrains IDE license for development work.</div>
@@ -1150,28 +1150,28 @@
             </div>
             <div class="hr-birthday-list">
               <div class="hr-birthday-item">
-                <div class="hr-birthday-avatar">RP</div>
+                <div class="hr-birthday-avatar" data-av="Ramesh Patil">RP</div>
                 <div class="hr-birthday-info">
                   <div class="hr-birthday-name">Ramesh Patil</div>
                   <div class="hr-birthday-date">Birthday · 14 May</div>
                 </div>
               </div>
               <div class="hr-birthday-item">
-                <div class="hr-birthday-avatar">AK</div>
+                <div class="hr-birthday-avatar" data-av="Ashneet Kaur">AK</div>
                 <div class="hr-birthday-info">
                   <div class="hr-birthday-name">Ashneet Kaur</div>
                   <div class="hr-birthday-date">2 yr work anniversary · 16 May</div>
                 </div>
               </div>
               <div class="hr-birthday-item">
-                <div class="hr-birthday-avatar">DK</div>
+                <div class="hr-birthday-avatar" data-av="Diksha Kumari">DK</div>
                 <div class="hr-birthday-info">
                   <div class="hr-birthday-name">Diksha Kumari</div>
                   <div class="hr-birthday-date">Birthday · 19 May</div>
                 </div>
               </div>
               <div class="hr-birthday-item">
-                <div class="hr-birthday-avatar">GS</div>
+                <div class="hr-birthday-avatar" data-av="Gagandeep Singh">GS</div>
                 <div class="hr-birthday-info">
                   <div class="hr-birthday-name">Gagandeep Singh</div>
                   <div class="hr-birthday-date">3 yr work anniversary · 28 May</div>
@@ -1768,7 +1768,7 @@
             </div>
             <div class="csm-chat-row" style="cursor:pointer" onclick="dashOpenRecord('chats',1)">
               <div class="csm-chat-avatar-wrap">
-                <div class="csm-chat-avatar">JD</div>
+                <div class="csm-chat-avatar" data-av="John Doe">JD</div>
                 <span class="csm-chat-dot online"></span>
               </div>
               <div class="csm-chat-info">
@@ -1779,7 +1779,7 @@
             </div>
             <div class="csm-chat-row" style="cursor:pointer" onclick="dashOpenRecord('chats',8)">
               <div class="csm-chat-avatar-wrap">
-                <div class="csm-chat-avatar">TV</div>
+                <div class="csm-chat-avatar" data-av="Thijs Verbeek">TV</div>
                 <span class="csm-chat-dot online"></span>
               </div>
               <div class="csm-chat-info">
@@ -1790,7 +1790,7 @@
             </div>
             <div class="csm-chat-row" style="cursor:pointer" onclick="dashOpenRecord('chats',9)">
               <div class="csm-chat-avatar-wrap">
-                <div class="csm-chat-avatar">AS</div>
+                <div class="csm-chat-avatar" data-av="Alice Smith">AS</div>
                 <span class="csm-chat-dot"></span>
               </div>
               <div class="csm-chat-info">
@@ -1801,7 +1801,7 @@
             </div>
             <div class="csm-chat-row" style="cursor:pointer" onclick="dashOpenRecord('chats',10)">
               <div class="csm-chat-avatar-wrap">
-                <div class="csm-chat-avatar">ML</div>
+                <div class="csm-chat-avatar" data-av="Mark Lee">ML</div>
                 <span class="csm-chat-dot online"></span>
               </div>
               <div class="csm-chat-info">
@@ -1812,7 +1812,7 @@
             </div>
             <div class="csm-chat-row" style="cursor:pointer" onclick="dashOpenRecord('chats',11)">
               <div class="csm-chat-avatar-wrap">
-                <div class="csm-chat-avatar">JD</div>
+                <div class="csm-chat-avatar" data-av="John Doe">JD</div>
                 <span class="csm-chat-dot online"></span>
               </div>
               <div class="csm-chat-info">
@@ -2298,7 +2298,7 @@
 <script src="js/contract-types.js?v=20261215b"></script>
 <!-- Ding toasts (MIT). Loads before core.js, whose showToast() drives it. -->
 <script src="vendor/ding/ding.js?v=0.0.7"></script>
-<script src="js/core.js?v=20261215c"></script>
+<script src="js/core.js?v=20261215g"></script>
 <script src="js/logs-view.js?v=20261211a"></script>
 <script src="js/form-page.js?v=20261106f"></script>
 <script src="js/workflow-plan.js?v=20261215b"></script>
@@ -2306,7 +2306,7 @@
 <!-- After core.js: it registers its log tones into SB_STATUS_TONE and settles
      every employee onto its log at parse time. Before pages.js, which renders
      both employee Logs tabs through renderEmpLogsTab(). -->
-<script src="js/employee-lifecycle.js?v=20261214c"></script>
+<script src="js/employee-lifecycle.js?v=20261215f"></script>
 <script src="js/announcements.js?v=20261211h"></script>
 <!-- Governance → Announcements: the admin module that writes what the dashboard
      panel above reads. Before history.js, which wraps its save. -->
@@ -2319,7 +2319,7 @@
 <script src="js/employee-add.js?v=20261106f"></script>
 <!-- Before pages.js only for tidiness: the timesheet builders call
      tsxExportBtn() at RENDER time, long after every file here has parsed. -->
-<script src="js/ts-export.js?v=20261106f"></script>
+<script src="js/ts-export.js?v=20261215f"></script>
 <!-- Owns the Attendance tab body that renderCsSidebar() calls into, and apMS.
      Order is immaterial: both are called at render time. -->
 <script src="js/attendance-settings.js?v=20261106f"></script>
@@ -2337,10 +2337,10 @@
 <script src="js/leaves-holidays.js?v=20261214f"></script>
 <!-- Reads csAtt (the shift and its grace) and the entity holiday calendar. -->
 <script src="js/day-status.js?v=20261208b"></script>
-<script src="js/pages.js?v=20261215e"></script>
+<script src="js/pages.js?v=20261215f"></script>
 <!-- All Timesheet Salary tab + payslip. Reads atPeriod/atEmp (pages.js, core.js)
      and payheadsData for the PF / PT slabs. -->
-<script src="js/at-salary.js?v=20261211h"></script>
+<script src="js/at-salary.js?v=20261215f"></script>
 <!-- All Timesheet Requests tab. Reads arRequests (attendance-request.js) and
      tsChangeLog (core.js). -->
 <script src="js/at-requests.js?v=20261208e"></script>
@@ -2356,24 +2356,24 @@
      lpLanded) and before renderer.js, whose listings read their open flags. -->
 <script src="js/pay-create.js?v=20261106f"></script>
 <script src="js/cs-agreements.js?v=20261127a"></script>
-<script src="js/cs-roles.js?v=20261106f"></script>
+<script src="js/cs-roles.js?v=20261215f"></script>
 <script src="js/esign.js?v=20261106f"></script>
 <script src="js/esign-settings.js?v=20261106f"></script>
 <script src="js/admin-access.js?v=20261106f"></script>
-<script src="js/hr-docs.js?v=20261211i"></script>
+<script src="js/hr-docs.js?v=20261215f"></script>
 <script src="js/expenses.js?v=20261215d"></script>
 <script src="js/capping-limit.js?v=20261106f"></script>
 <!-- Pay structures (AT_PAY, from at-salary.js) per employee; uses the ax* helpers. -->
 <script src="js/pay-structure.js?v=20261208m"></script>
 <script src="js/rbac-templates.js?v=20261215d"></script>
 <!-- After rbac-templates.js: a team names the template it applies. -->
-<script src="js/rbac-workspaces.js?v=20261215d"></script>
+<script src="js/rbac-workspaces.js?v=20261215f"></script>
 <!-- Events: an event names a category and a template. -->
 <script src="js/email-templates.js?v=20261215d"></script>
 <script src="js/event-categories.js?v=20261215d"></script>
 <script src="js/events.js?v=20261215d"></script>
 <!-- Vendors: uses the ax* helpers, ciStepper / ciRadio and apMS. -->
-<script src="js/vendors.js?v=20261215d"></script>
+<script src="js/vendors.js?v=20261215f"></script>
 <!-- Skills: after vendors.js (vendor counts, CSV helpers) and event-categories.js (EC_ICO). -->
 <script src="js/skills.js?v=20261215d"></script>
 <!-- Logistic Partners: after skills.js (shared form and listing helpers). -->

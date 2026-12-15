@@ -431,7 +431,7 @@ button.sc-month-lbl[aria-expanded="true"]{background:#f1f3f5}
    not content: no card, a pale avatar, a small progress line. White cards and
    large figures belong to the content only. */
 .sc-head{gap:24px;padding:0;background:none;border:0;border-radius:0}
-.sc-head .ts-user-av{width:32px;height:32px;background:#e8ecf1;color:#475569;font-size:11.5px;font-weight:600}
+.sc-head .ts-user-av{width:32px;height:32px;font-size:11.5px;font-weight:600}
 .sc-head .sc-who{gap:10px}
 .sc-head .sc-name{font-size:14px;font-weight:600}
 .sc-head .sc-meta{margin-top:1px}
