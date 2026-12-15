@@ -17,6 +17,8 @@
    (ADT Deals: Search sat on top of the first tile). */
 .fin-top .lp-filter-bar-row{flex-wrap:wrap;row-gap:8px}
 .fin-top{row-gap:14px}
+/* ADT deal Logs → Advance Payment → Yes: the request's fields sit under the Yes / No pick (js/advance-payment.js). */
+.ap-log-gap{margin:12px 0 14px}
 
 /* Money reads right-aligned, in tabular figures, never wrapped. */
 .fin-num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}

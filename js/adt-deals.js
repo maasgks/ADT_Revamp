@@ -26,9 +26,10 @@
    Priority hold, and the exact order of the old statuses. */
 
 const ADT_STAGES=['Draft','Submitted','Skill Approved','Key Lead','PA Team Assigned','Intake Sheet Shared','Intake Sheet Received','Intake Sheet Review',
-  'Simulation Template','Proposal Sent','Proposal Approved','Contract Approval','Contract Approved','Document Created'];
+  'Simulation Template','Proposal Sent','Proposal Approved','Advance Payment','Contract Approval','Contract Approved','Document Created'];
+/* Advance Payment (FR-07.3): the log after Proposal Approved - Yes / No + comment; Yes raises the request (js/advance-payment.js). */
 const ADT_MAIN={'Draft':'New','Submitted':'New','Skill Approved':'New','Key Lead':'New','PA Team Assigned':'Intake','Intake Sheet Shared':'Intake','Intake Sheet Received':'Intake',
-  'Intake Sheet Review':'Intake','Simulation Template':'Intake','Proposal Sent':'Proposal','Proposal Approved':'Proposal','Contract Approval':'Contract','Contract Change Request':'Contract',
+  'Intake Sheet Review':'Intake','Simulation Template':'Intake','Proposal Sent':'Proposal','Proposal Approved':'Proposal','Advance Payment':'Proposal','Contract Approval':'Contract','Contract Change Request':'Contract',
   'Contract Approved':'Contract','Document Created':'Contract','Skill Unapproved':'Rejected'};
 /* What must be attached before the deal reaches the stage. */
 const ADT_GATES={'Intake Sheet Received':'Intake Sheet','Proposal Sent':'Proposal','Contract Approved':'Signed Contract'};
@@ -150,17 +151,17 @@ finReg({page:'crm-adt',pre:'adt',title:'ADT Deals',noun:'ADT Deal',plural:'deals
   start:'Draft',tiles:['In Progress','Contract','Rejected'],tileOf:function(r){const m=adtMain(r);return m==='Contract'||m==='Rejected'?m:'In Progress';},
   moves:{'Draft':['Submitted'],'Submitted':['Skill Approved','Skill Unapproved'],'Skill Unapproved':['Submitted'],'Skill Approved':['Key Lead'],'Key Lead':['PA Team Assigned'],
     'PA Team Assigned':['Intake Sheet Shared'],'Intake Sheet Shared':['Intake Sheet Received'],'Intake Sheet Received':['Intake Sheet Review'],'Intake Sheet Review':['Simulation Template'],
-    'Simulation Template':['Proposal Sent'],'Proposal Sent':['Proposal Approved'],'Proposal Approved':['Contract Approval'],'Contract Approval':['Contract Approved','Contract Change Request'],
+    'Simulation Template':['Proposal Sent'],'Proposal Sent':['Proposal Approved'],'Proposal Approved':['Advance Payment'],'Advance Payment':['Contract Approval'],'Contract Approval':['Contract Approved','Contract Change Request'],
     'Contract Change Request':['Contract Approval'],'Contract Approved':['Document Created'],'Document Created':[],'Deleted':[]},
   labels:{'Skill Unapproved':'Unapprove Skill','Skill Approved':'Approve Skill','Contract Change Request':'Request Contract Change'},
   path:{Submitted:['Submitted'],'Skill Approved':['Submitted','Skill Approved'],'Key Lead':['Submitted','Skill Approved','Key Lead'],
     'Intake Sheet Review':['Submitted','Skill Approved','Key Lead','PA Team Assigned','Intake Sheet Shared','Intake Sheet Received','Intake Sheet Review'],
     'Proposal Sent':['Submitted','Skill Approved','Key Lead','PA Team Assigned','Intake Sheet Shared','Intake Sheet Received','Intake Sheet Review','Simulation Template','Proposal Sent'],
-    'Contract Approved':['Submitted','Skill Approved','Key Lead','PA Team Assigned','Intake Sheet Shared','Intake Sheet Received','Intake Sheet Review','Simulation Template','Proposal Sent','Proposal Approved','Contract Approval','Contract Approved'],
+    'Contract Approved':['Submitted','Skill Approved','Key Lead','PA Team Assigned','Intake Sheet Shared','Intake Sheet Received','Intake Sheet Review','Simulation Template','Proposal Sent','Proposal Approved','Advance Payment','Contract Approval','Contract Approved'],
     'Skill Unapproved':['Submitted','Skill Unapproved']},
   notes:function(r,st){return {Submitted:'Deal submitted.','Skill Approved':'Skill checked against the catalogue.','Skill Unapproved':'Skill not offered.','Key Lead':'Marked a key lead.',
     'PA Team Assigned':'PA team assigned.','Intake Sheet Shared':'Intake sheet sent to the client.','Intake Sheet Received':'Intake sheet back from the client.','Intake Sheet Review':'Reviewing the intake sheet.',
-    'Simulation Template':'Cost simulation prepared.','Proposal Sent':'Proposal sent.','Proposal Approved':'Client approved the proposal.','Contract Approval':'Contract sent for approval.',
+    'Simulation Template':'Cost simulation prepared.','Proposal Sent':'Proposal sent.','Proposal Approved':'Client approved the proposal.','Advance Payment':'Advance Payment: No - not required for this deal.','Contract Approval':'Contract sent for approval.',
     'Contract Approved':'Contract signed.','Document Created':'Onboarding documents created.'}[st];},
   left:{'Draft':[{title:'Submit',owner:'Sales Team'}],'Submitted':[{title:'Approve or unapprove the skill',owner:'Delivery'}],'Skill Approved':[{title:'Key Lead',owner:'Sales Team'}],
     'Key Lead':[{title:'Assign the PA team',owner:'Delivery'}],'Contract Approved':[{title:'Create the order, then documents',owner:'Operations'}]},
@@ -316,6 +317,6 @@ finReg({page:'crm-adt',pre:'adt',title:'ADT Deals',noun:'ADT Deal',plural:'deals
 (function(){const c=FIN.ord,mk=c.make;c.make=function(d,self){const o=mk(d,self),s=c.st;
   if(!self&&s.adtId){const r=finRec('adt',s.adtId);if(r){r.orderKey=o.key;finSeedLogs('adt',r);crmLog(r,r.status,'Order ORD-'+o.key+' created.');}s.adtId=null;}return o;};})();
 Object.assign(SB_STATUS_TONE,{draft:'wait',submitted:'wait','skill-approved':'ok','skill-unapproved':'bad','key-lead':'wait','pa-team-assigned':'wait','intake-sheet-shared':'wait',
-  'intake-sheet-received':'wait','intake-sheet-review':'wait','simulation-template':'wait','proposal-sent':'wait','proposal-approved':'ok','contract-approval':'wait','contract-change-request':'wait',
+  'intake-sheet-received':'wait','intake-sheet-review':'wait','simulation-template':'wait','proposal-sent':'wait','proposal-approved':'ok','advance-payment':'ok','contract-approval':'wait','contract-change-request':'wait',
   'contract-approved':'ok','document-created':'ok','new':'wait',intake:'wait',rejected:'bad',shortlisted:'wait'});
 (function(){const cancel=finCancelAdd;window.finCancelAdd=function(p){if(p==='ord')FIN.ord.st.adtId=null;cancel(p);};})();

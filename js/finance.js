@@ -168,6 +168,8 @@ function finReg(c){
     moves:function(r){return finMoves(p,r);},
     label:function(v){return c.labels[v]||v;},
     save:function(id){finSaveLog(p,Number(id));},
+    /* A move with extra fields only the Logs tab shows (c.needsPanel, e.g. a deal's Advance Payment) goes there. */
+    needsPanel:function(r,to){return !!(c.needsPanel&&c.needsPanel(r,to));},
     count:function(r){return (r.logs||[]).length;},
     open:function(id){finOpen(p,Number(id));},
     logs:function(id){finOpen(p,Number(id),'logs');},

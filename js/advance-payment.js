@@ -4,6 +4,10 @@
 
      Company Settings › Payments      Default Payment Term + Allow Advance Payment
                                       (view-only; Edit → Save Changes / Cancel)  FR4
+     CRM › ADT Deals › Logs           FR-07.3 placement: after Proposal Approved the
+                                      next log is "Advance Payment" - Yes / No and a
+                                      mandatory comment. Yes shows the request's
+                                      fields and raises it (same rules as before).
      CRM › ADT Deals › Advance Payment  the optional Advance Payment Request:
                                       Draft → Generated → Sent (→ Cancelled)     FR5 5.1–5.3
      CRM › ADT Deals › Logs           "Advance Payment · Received" + mandatory
@@ -53,7 +57,7 @@ function csPaymentsTabHTML(){
         +apFc(AP_ICO.cal,'Payment Due Days',d==null?'Due Date picked on each document':d+' day'+(d===1?'':'s'))+'</div>'
       +box(apRow('Allow Advance Payment','<b style="font-size:13px;color:var(--navy)">'+(csPay.allowAdvance?'Enabled':'Disabled')+'</b>'))
       +'<p class="csa-hint csa-hint-block">'+(csPay.allowAdvance
-        ?'Finance / Admin can raise an optional Advance Payment Request on an ADT deal once its proposal is approved and before the contract is approved.'
+        ?'Finance / Admin can raise an optional Advance Payment Request on an ADT deal from its Logs (Advance Payment → Yes) once its proposal is approved and before the contract is approved.'
         :'New Advance Payment Requests cannot be created. Requests already raised are not affected.')+'</p>';
   }
   const m=csPayDraft;
@@ -81,7 +85,9 @@ function csPaySave(){
 
 /* ── Advance Payment Request on an ADT deal ─────────────────────────────── */
 const AP_RCV='Advance Payment · Received';
-const AP_OPEN=['Proposal Approved','Contract Approval','Contract Change Request'];   // after proposal approval, before contract approval
+const AP_OPEN=['Proposal Approved','Advance Payment','Contract Approval','Contract Change Request'];   // after proposal approval, before contract approval
+const AP_LOG='Advance Payment';   // the deal stage / log after Proposal Approved (FR-07.3)
+const AP_REQ='Advance Payment · Request';   // later, up to contract approval: raise one (none active) without moving the stage
 const AP_CURRENCIES=['INR','USD','GBP','EUR','SEK','AED'];
 const AP_PAY_INSTR='Bank: ICIC · A/c 223445565666 · IFSC ICFHDE123 · SWIFT ICFHDE123 · Payee: Opendhi';   // Company Settings › Banking Details
 let apReqSeq=0;
@@ -129,11 +135,10 @@ function apBlocked(r){
 }
 function apCanReceive(r){const q=apActive(r);return !!(q&&q.stage==='Sent'&&!q.paid);}
 
-/* The request form: create, or edit while it is still a Draft. */
-function apFormHTML(r,q){
+/* The request's fields - shown in the Logs form (Advance Payment → Yes) and when editing a Draft. */
+function apFieldsHTML(r){
   const s=FIN.adt.st,d=s.apDraft,c=adtClient(r),days=apTermDays(d.term);
-  return '<div class="fin-kid-form"><div class="ep-form-grid">'
-    +cliGrp('Contract / Deal Reference','<div class="ep-form-input fin-calc">'+r.keyStr+' · '+sbEsc(r.title)+'</div>')
+  return cliGrp('Contract / Deal Reference','<div class="ep-form-input fin-calc">'+r.keyStr+' · '+sbEsc(r.title)+'</div>')
     +cliGrp('Client','<div class="ep-form-input fin-calc">'+(c?sbEsc(c.company):'—')+'</div>')
     +cliGrp('Billing Entity','<div class="ep-form-input fin-calc">'+sbEsc(apEntity())+'</div>')
     +cliGrp('Advance Amount','<input class="ep-form-input" id="ap-amt" type="number" min="0" step="0.01" placeholder="e.g. 50000" value="'+attrSafe(d.amount)+'">',true)
@@ -142,7 +147,11 @@ function apFormHTML(r,q){
     +cliGrp('Payment Terms','<div class="ep-form-input fin-calc">'+sbEsc(d.term)+(days!=null?' <span class="ax-sub">'+days+' days</span>':'')+'</div>')
     +(d.term==='Custom'?cliGrp('Due Date',apCD('ap-due',d.due,'Pick the due date','apPickDue'),true)
       :cliGrp('Due Date','<div class="ep-form-input fin-calc" id="ap-due-calc">'+apDate(d.date?finAddDays(d.date,days):'')+'</div>'))
-    +cliGrp('Payment Instructions','<div class="ep-form-input fin-calc">'+AP_PAY_INSTR+'</div>',false,true)
+    +cliGrp('Payment Instructions','<div class="ep-form-input fin-calc">'+AP_PAY_INSTR+'</div>',false,true);
+}
+/* The request form: edit while it is still a Draft. */
+function apFormHTML(r,q){
+  return '<div class="fin-kid-form"><div class="ep-form-grid">'+apFieldsHTML(r)
     +'</div><div class="fin-kid-btns"><button class="btn-outline" onclick="apCloseForm()">Cancel</button>'
     +'<button class="btn-primary" onclick="apSaveDraft('+r.id+')">'+(q?'Save Draft':'Save as Draft')+'</button></div></div>';
 }
@@ -157,27 +166,43 @@ function apOpenForm(id){
   FIN.adt.st.inline='apr';renderADTPage();
 }
 function apCloseForm(){FIN.adt.st.inline='';FIN.adt.st.apDraft=null;renderADTPage();}
-function apSaveDraft(id){
-  const r=finRec('adt',id),d=FIN.adt.st.apDraft;if(!r||!d)return;
+/* Read the fields into the draft, then the request's validations (one copy, for the Draft form and the Logs form). */
+function apReadDraft(d){
   d.amount=((document.getElementById('ap-amt')||{}).value||'').trim();
   d.currency=getCSValue('ap-cur');
   d.date=(document.getElementById('ap-date')||{}).value||d.date;
   if(d.term==='Custom')d.due=(document.getElementById('ap-due')||{}).value||d.due;
+}
+function apDraftOK(d){
   const amt=parseFloat(d.amount);
-  if(!(amt>0)){showToast('Advance Amount must be more than zero','error');return;}
-  if(!d.currency){showToast('Pick the currency','error');return;}
-  if(!d.date){showToast('Pick the request date','error');return;}
-  if(d.term==='Custom'&&!d.due){showToast('Pick the Due Date','error','The entity uses a Custom payment term.');return;}
-  if(d.term==='Custom'&&d.due<d.date){showToast('Due Date cannot be before the request date','error');return;}
+  if(!(amt>0)){showToast('Advance Amount must be more than zero','error');return false;}
+  if(!d.currency){showToast('Pick the currency','error');return false;}
+  if(!d.date){showToast('Pick the request date','error');return false;}
+  if(d.term==='Custom'&&!d.due){showToast('Pick the Due Date','error','The entity uses a Custom payment term.');return false;}
+  if(d.term==='Custom'&&d.due<d.date){showToast('Due Date cannot be before the request date','error');return false;}
+  return true;
+}
+function apNewRequest(r){
+  const q={id:Date.now(),no:'',type:'Advance Payment',category:'Prepayment',dealKey:r.key,clientId:r.clientId,entity:apEntity(),stage:'Draft',pay:'',paid:false,hist:[],createdBy:CURRENT_USER,createdAt:apStamp()};
+  apList(r).unshift(q);apHist(q,'Advance Payment Request created','Draft');
+  return q;
+}
+function apFillDraft(q,d){
+  Object.assign(q,{amount:parseFloat(d.amount),currency:d.currency,date:d.date,term:d.term,dueDays:apTermDays(d.term),due:d.term==='Custom'?d.due:finAddDays(d.date,apTermDays(d.term))});
+}
+function apSaveDraft(id){
+  const r=finRec('adt',id),d=FIN.adt.st.apDraft;if(!r||!d)return;
+  apReadDraft(d);
+  if(!apDraftOK(d))return;
+  const amt=parseFloat(d.amount);
   let q=apActive(r);
   if(q&&q.stage!=='Draft')return;
   if(!q){
     const b=apBlocked(r);if(b){showToast('Advance Payment Request not available','error',b.replace(/<[^>]+>/g,''));return;}
-    q={id:Date.now(),no:'',type:'Advance Payment',category:'Prepayment',dealKey:r.key,clientId:r.clientId,entity:apEntity(),stage:'Draft',pay:'',paid:false,hist:[],createdBy:CURRENT_USER,createdAt:apStamp()};
-    apList(r).unshift(q);apHist(q,'Advance Payment Request created','Draft');
+    q=apNewRequest(r);
     apLog(r,'Advance Payment · Request Created','Draft for '+ordMoney(amt,d.currency)+'.');
   }else apHist(q,'Draft updated');
-  Object.assign(q,{amount:amt,currency:d.currency,date:d.date,term:d.term,dueDays:apTermDays(d.term),due:d.term==='Custom'?d.due:finAddDays(d.date,apTermDays(d.term))});
+  apFillDraft(q,d);
   FIN.adt.st.inline='';FIN.adt.st.apDraft=null;renderADTPage();
   showToast('Advance Payment Request saved','success','Draft · '+ordMoney(amt,d.currency)+' · due '+apDate(q.due)+'. Generate it to issue the number.');
 }
@@ -240,10 +265,90 @@ function apReceive(id){
   renderADTPage();
   showToast('Advance Payment received','success',q.no+' is Paid. The client and Finance/Admin have been notified.');
 }
+/* ── FR-07.3: Advance Payment is the log after Proposal Approved ─────────────
+   Proposal Approved → Advance Payment (Yes / No + mandatory comment) → Contract
+   Approval. Yes shows the request's existing fields and raises the Draft with
+   the same eligibility and validations as before; Generate / Send / Cancel and
+   the rest stay on the Advance Payment tab. Only the placement changed. */
+/* Does picking v in the deal's Logs ask the question? The step itself after
+   Proposal Approved; or later, up to contract approval and with none active,
+   raising one (e.g. a replacement after a cancel) - the stage stays where it is. */
+function apLogAsks(r,v){
+  if(!r)return false;
+  if(v===AP_LOG)return r.status==='Proposal Approved';
+  return v===AP_REQ&&r.status!=='Proposal Approved'&&AP_OPEN.indexOf(r.status)>=0&&!apActive(r);
+}
+function apLogStart(r,yn){FIN.adt.st.apDraft={yn:yn||'',amount:'',currency:r.currency||'INR',date:finToday(),due:'',term:csPay.term};}
+function apLogDraft(){const d=FIN.adt.st.apDraft;return d&&('yn' in d)?d:null;}
+function apLogFieldsHTML(r){
+  const d=apLogDraft();if(!d||d.yn!=='Yes')return '';
+  const b=apBlocked(r);
+  return b?'<div class="fin-lock ap-log-gap">'+b+'</div>':'<div class="ep-form-grid ap-log-gap">'+apFieldsHTML(r)+'</div>';
+}
+function apLogBoxHTML(r){
+  const d=apLogDraft();if(!d)return '';
+  return '<div class="lp-logs-form-label">Advance Payment <span class="lp-logs-form-req">*</span></div>'
+    +apCS('ap-log-yn',['Yes','No'],d.yn,'Select Yes / No','apLogYnHook')
+    +'<div id="ap-log-fields">'+apLogFieldsHTML(r)+'</div>';
+}
+/* Status picked in the deal's Logs form. */
+function apLogHook(v){
+  const r=finRec('adt',FIN.adt.st.sel),box=document.getElementById('ap-log-box');
+  if(apLogAsks(r,v))apLogStart(r,v===AP_REQ?'Yes':'');else if(apLogDraft())FIN.adt.st.apDraft=null;
+  if(box)box.innerHTML=apLogAsks(r,v)?apLogBoxHTML(r):'';
+}
+function apLogYnHook(v){
+  const r=finRec('adt',FIN.adt.st.sel),d=apLogDraft(),el=document.getElementById('ap-log-fields');
+  if(!r||!d)return;d.yn=v;if(el)el.innerHTML=apLogFieldsHTML(r);
+}
+function apLogSave(id,v){
+  const r=finRec('adt',id),d=apLogDraft();if(!r)return;
+  if(!d||!document.getElementById('csw-ap-log-yn')){finOpen('adt',id,'logs');return;}
+  const yn=getCSValue('ap-log-yn'),inp=document.getElementById('adt-log-comment-inp'),note=inp?inp.value.trim():'';
+  const flash=function(el){if(el){el.style.borderColor='#b83a3a';setTimeout(function(){el.style.borderColor='';},1500);}};
+  if(!yn){flash(csTrigger('ap-log-yn'));showToast('Pick Yes or No for Advance Payment','error');return;}
+  if(!note){flash(inp);showToast('A comment is required','error');return;}
+  let q=null;
+  if(yn==='Yes'){
+    const b=apBlocked(r);if(b){showToast('Advance Payment Request not available','error',b.replace(/<[^>]+>/g,''));return;}
+    apReadDraft(d);
+    if(!apDraftOK(d))return;
+    q=apNewRequest(r);apFillDraft(q,d);
+  }
+  const text='Advance Payment: '+yn+'. '+note+(q?' (Draft request for '+apMoney(q,q.amount)+', due '+apDate(q.due)+'.)':'');
+  if(v===AP_LOG){
+    finSeedLogs('adt',r);const s=stampNow();
+    r.logs.unshift({date:s.date,time:s.time,user:CURRENT_USER,status:AP_LOG,action:text});r.status=AP_LOG;
+  }else apLog(r,'Advance Payment · '+yn,text);
+  FIN.adt.st.apDraft=null;renderADTPage();
+  if(q)showToast('Advance Payment Request saved','success','Draft · '+apMoney(q,q.amount)+' · due '+apDate(q.due)+'. Generate it from the Advance Payment tab.');
+  else showToast('Log added','success',r.keyStr+' is now '+r.status+'.');
+}
 (function(){
-  const moves=finMoves,save=finSaveLog;
-  window.finMoves=function(p,r){const m=moves(p,r);return p==='adt'&&apCanReceive(r)?m.concat([AP_RCV]):m;};
-  window.finSaveLog=function(p,id){if(p==='adt'&&getCSValue('adt-log-status-sel')===AP_RCV){apReceive(id);return;}return save(p,id);};
+  const moves=finMoves,save=finSaveLog,form=skLogFormHTML;
+  window.finMoves=function(p,r){
+    let m=moves(p,r);if(p!=='adt')return m;
+    /* Up to contract approval, with none active, a request can still be raised from Logs. */
+    if(csPay.allowAdvance&&apLogAsks(r,AP_REQ))m=m.concat([AP_REQ]);
+    return apCanReceive(r)?m.concat([AP_RCV]):m;
+  };
+  window.finSaveLog=function(p,id){
+    if(p==='adt'){const v=getCSValue('adt-log-status-sel');
+      if(v===AP_RCV){apReceive(id);return;}
+      if(apLogAsks(finRec('adt',id),v)){apLogSave(id,v);return;}}
+    return save(p,id);
+  };
+  /* The deal's Logs form: the same form, its Status hooked to show the Advance Payment question. */
+  window.skLogFormHTML=function(pre,r,mv,sub,sv,nav){
+    const h=form(pre,r,mv,sub,sv,nav);if(pre!=='adt')return h;
+    const id=pre+'-log-status-sel',opts=[r.status].concat(mv);
+    if(apLogDraft())FIN.adt.st.apDraft=null;   // a fresh form asks afresh
+    return h.replace(lpLogStatusField(id,r.status,opts),function(){
+      return lpLogStatusField(id,r.status,opts,'apLogHook')+'<div id="ap-log-box"></div>';});
+  };
+  FIN.adt.labels[AP_REQ]='Raise Advance Payment';
+  /* From the listing's Update Status popup, Advance Payment opens the deal's Logs tab for its fields. */
+  FIN.adt.needsPanel=function(r,to){return apLogAsks(r,to);};
 })();
 
 /* Client-facing document: no Type / Category (5.1). */
@@ -269,9 +374,9 @@ function apTabHTML(r){
   const head=function(btn){return '<div class="lp-sb-view-header"><span class="lp-sb-section-title">Advance Payment Request</span>'+(btn||'')+'</div>';};
   let out='';
   if(!q){
-    const b=apBlocked(r),open=s.inline==='apr';
-    out=head(!b&&!open?'<button class="btn-outline" onclick="apOpenForm('+r.id+')">'+AX_ICO.plus+'Create Request</button>':'')
-      +(open?apFormHTML(r,null):'<div class="fin-lock">'+(b||'Optional. Raise one only if the client must pay in advance - without it the deal goes on to contract approval and order as usual.')+'</div>');
+    /* FR-07.3: raised from Logs (Advance Payment → Yes), no longer from this tab. */
+    const b=apBlocked(r);
+    out=head('')+'<div class="fin-lock">'+(b||'Optional. Raise one only if the client must pay in advance - from <a class="rb-link" onclick="finNav(\'adt\',\'logs\')">Logs</a>: <b>'+AP_LOG+'</b> → Yes after Proposal Approved, or <b>'+FIN.adt.labels[AP_REQ]+'</b> later, up to contract approval. Without it the deal goes on to contract approval and order as usual.')+'</div>';
   }else{
     const pay=apPayStatus(q),c=adtClient(r),days=q.dueDays;
     let btns='';
