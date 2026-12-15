@@ -1952,7 +1952,7 @@ function setAppRole(r){
   showToast('Logged in as '+r,'info',r==='Super Admin'?'Every lifecycle and contract step can be recorded.'
     :r==='Employee'?'You can cancel your own leave requests from their Logs.'
     // Contract roles - what each records is pages.js CT_STAGE_OWNER.
-    :r==='Account Manager'?'You record Quotation Approved, Proposal Sent and Contract Sent on contracts.'
+    :r==='Account Manager'?'You record Quotation Approved, Proposal Sent, Advance Payment and Contract Sent on contracts.'
     :r==='Client'?'You approve proposals and contracts, and see only client-facing log entries.'
     :r==='Ops'?'You record Onboarding and Ready for Payroll on contracts.'
     :'Only the steps '+r+' owns can be recorded. Contracts are view only.');
