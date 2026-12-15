@@ -65,6 +65,7 @@ function renderPageContent(target){
   if(page==='asset-allocation'){el.innerHTML=buildAssetAllocationHTML();return;}
   if(page==='it-access'){el.innerHTML=buildItAccessHTML();return;}
   if(page==='hr-docs'){el.innerHTML=buildHrDocsHTML();return;}
+  if(page==='hr-docs-all'){el.innerHTML=buildHrDocsAllHTML();return;}
   if(page==='expenses'){el.innerHTML=buildExpensesHTML();return;}
   if(page==='capping-limit'){el.innerHTML=buildCappingLimitHTML();return;}
   if(page==='rbac-templates'){el.innerHTML=buildRbacTemplatesHTML();return;}
@@ -246,7 +247,7 @@ function renderADTPage(){
   // Show/hide + button in topbar based on current page
   const addBtn=document.getElementById('tb-page-add-btn');
   if(addBtn){
-    const noAddPages=['dashboard','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','salary-calc','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
+    const noAddPages=['dashboard','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','hr-docs-all','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','salary-calc','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
     const show=!noAddPages.includes(page);
     addBtn.style.display=show?'':'none';
     if(show){
