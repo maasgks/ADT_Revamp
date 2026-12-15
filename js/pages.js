@@ -5446,7 +5446,7 @@ function buildApplicableEmpSection(){
   const filtered=getFilteredAvailEmps();
   const sel=[...selectedEmps].map(id=>empPool.find(e=>e.id===id)).filter(Boolean);
   const availHTML=filtered.length?filtered.map(e=>`<button type="button" class="employee-option" onclick="addApEmp('${e.id}')"><div><div class="employee-name">${e.name}</div><div class="employee-key">${e.key}</div></div><span class="employee-add">+</span></button>`).join(''):'<div class="empty-selection">No employees match the filter.</div>';
-  const selHTML=sel.length?sel.map(e=>`<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar">${e.name[0]}</div><span class="lp-sb-emp-name">${e.name} &mdash; ${e.key}</span><button type="button" class="lp-sb-emp-remove" onclick="removeApEmp('${e.id}')">&times;</button></div>`).join(''):'<div class="empty-selection">No employees added yet.</div>';
+  const selHTML=sel.length?sel.map(e=>`<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar ${avatarClass(e.name)}">${e.name[0]}</div><span class="lp-sb-emp-name">${e.name} &mdash; ${e.key}</span><button type="button" class="lp-sb-emp-remove" onclick="removeApEmp('${e.id}')">&times;</button></div>`).join(''):'<div class="empty-selection">No employees added yet.</div>';
   return `<div class="policy-form-section">
     <div class="policy-section-title">Applicable Employees</div>
     <div class="ap-filter-section">
@@ -5493,7 +5493,7 @@ function renderApEmpLists(){
   const selEl=document.querySelector('.employee-selected .ep-emp-tags');
   const countEl=document.getElementById('ap-sel-count');
   if(avail)avail.innerHTML=filtered.length?filtered.map(e=>`<button type="button" class="employee-option" onclick="addApEmp('${e.id}')"><div><div class="employee-name">${e.name}</div><div class="employee-key">${e.key}</div></div><span class="employee-add">+</span></button>`).join(''):'<div class="empty-selection">No employees match.</div>';
-  if(selEl)selEl.innerHTML=sel.length?sel.map(e=>`<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar">${e.name[0]}</div><span class="lp-sb-emp-name">${e.name} &mdash; ${e.key}</span><button type="button" class="lp-sb-emp-remove" onclick="removeApEmp('${e.id}')">&times;</button></div>`).join(''):'<div class="empty-selection">No employees added yet.</div>';
+  if(selEl)selEl.innerHTML=sel.length?sel.map(e=>`<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar ${avatarClass(e.name)}">${e.name[0]}</div><span class="lp-sb-emp-name">${e.name} &mdash; ${e.key}</span><button type="button" class="lp-sb-emp-remove" onclick="removeApEmp('${e.id}')">&times;</button></div>`).join(''):'<div class="empty-selection">No employees added yet.</div>';
   if(countEl)countEl.textContent=sel.length+' Selected';
 }
 function addApEmp(id){selectedEmps.add(id);renderApEmpLists();}

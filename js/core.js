@@ -1849,7 +1849,7 @@ document.addEventListener('click',function(e){
 const AVATAR_TONES=8;
 const AVATAR_NON_PERSON=/^(adt |opendhi )?system$|\bteam$|\bbot$|^notifications?$/;
 function avatarKey(v){
-  return String(v||'').normalize('NFKD').replace(/[̀-ͯ]/g,'')
+  return String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
     .replace(/[^\p{L}\p{N}@.\s'-]/gu,'').trim().replace(/\s+/g,' ').toLowerCase();
 }
 function avatarHash(s){   // FNV-1a, 32-bit
