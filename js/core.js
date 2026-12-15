@@ -3683,7 +3683,7 @@ const tmWorkflowData={
 };
 let tmSelectedId=null,tmTab='basic-details';
 let tmDeptFilter='',tmStatusFilter='';
-const ctFlow=['Submitted','Quotation Approved','Proposal Sent','Proposal Approved','Contract Sent','Contract Approved','Onboarding','Ready for Payroll'];
+const ctFlow=['Submitted','Quotation Approved','Proposal Sent','Proposal Approved','Advance Payment','Contract Sent','Contract Approved','Onboarding','Ready for Payroll'];
 const contractsData=[
   {id:1,contractId:'94135',empName:'TestEmp Antar',empDesig:'Business Analyst',country:'Netherlands',type:'EOR',serviceType:'Permanent',date:'2026-06-11 15:17:26',status:'Submitted',
    nationality:'India',countryOfOp:'Netherlands',workPermit:false,gender:'MALE',email:'antar@testemp.com',contact:'+91 9999999996',dob:'2010-01-01',jobTitle:'Business Analyst',skill:'JIRA',empDuration:'2026-06-11 – 2026-12-15',empType:'EOR',workSchedule:'7',payAmount:'100000',currency:'INR',jobDesc:'job desc',payFrequency:'Monthly',

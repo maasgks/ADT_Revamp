@@ -67,6 +67,7 @@ const WF_CT_STAGE={
   'Quotation Approved':{title:'Quotation Approval',owner:'Client'},
   'Proposal Sent':     {title:'Send Proposal',owner:'Account Manager'},
   'Proposal Approved': {title:'Proposal Approval',owner:'Client'},
+  'Advance Payment':   {title:'Advance Payment',owner:'Account Manager'},
   'Contract Sent':     {title:'Send Contract',owner:'Legal'},
   'Contract Approved': {title:'Contract Approval',owner:'Client'},
   'Onboarding':        {title:'Onboarding',owner:'HR Operations'},

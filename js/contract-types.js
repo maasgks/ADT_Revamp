@@ -27,14 +27,16 @@ const CT_TYPE_ALL='ALL';
    lifecycle. The moment PEO grows a stage EOR doesn't have, give it its own
    list here; nothing else has to change. */
 const CT_FLOWS={
-  EOR:['Submitted','Quotation Approved','Proposal Sent','Proposal Approved','Contract Sent','Contract Approved','Onboarding','Ready for Payroll'],
-  PEO:['Submitted','Quotation Approved','Proposal Sent','Proposal Approved','Contract Sent','Contract Approved','Onboarding','Ready for Payroll'],
+  EOR:['Submitted','Quotation Approved','Proposal Sent','Proposal Approved','Advance Payment','Contract Sent','Contract Approved','Onboarding','Ready for Payroll'],
+  PEO:['Submitted','Quotation Approved','Proposal Sent','Proposal Approved','Advance Payment','Contract Sent','Contract Approved','Onboarding','Ready for Payroll'],
   /* Immigration and Contractor have no "Quotation Approved": the PRD keeps
      "Proposal" for both and standardises on "Quote" for EOR/PEO only. Do not
      push that rename across - a Mobility Specialist does not send quotes. */
-  IMMIGRATION:['Submitted','Proposal Sent','Proposal Approved','Contract Sent','Contract Approved','Pending Kickoff','Ready for Filing','Filed'],
-  CONTRACTOR:['Submitted','Proposal Sent','Proposal Approved','Contract Sent','Contract Approved','Pending Onboarding','Onboarding','Active']
+  IMMIGRATION:['Submitted','Proposal Sent','Proposal Approved','Advance Payment','Contract Sent','Contract Approved','Pending Kickoff','Ready for Filing','Filed'],
+  CONTRACTOR:['Submitted','Proposal Sent','Proposal Approved','Advance Payment','Contract Sent','Contract Approved','Pending Onboarding','Onboarding','Active']
 };
+/* FR-07.3: "Advance Payment" is the log after Proposal Approved in every flow -
+   Yes / No + mandatory comment; Yes shows the request's fields (js/contract-advance.js). */
 
 /* ── Lifecycle grouping ──────────────────────────────────────────────────────────
    NOT a vocabulary anything on screen speaks. It is the sort key that orders
@@ -50,7 +52,7 @@ const CT_PHASE_ORDER=['Request','Quote','Agreement','Delivery','Active','Closed'
 
 const CT_STATUS_PHASE={
   'Submitted':'Request',
-  'Quotation Approved':'Quote','Proposal Sent':'Quote','Proposal Approved':'Quote',
+  'Quotation Approved':'Quote','Proposal Sent':'Quote','Proposal Approved':'Quote','Advance Payment':'Quote',
   'Contract Sent':'Agreement','Contract Approved':'Agreement',
   'Onboarding':'Delivery','Pending Kickoff':'Delivery','Ready for Filing':'Delivery','Pending Onboarding':'Delivery',
   'Ready for Payroll':'Active','Filed':'Active','Active':'Active',

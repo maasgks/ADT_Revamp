@@ -1830,7 +1830,8 @@ function buildCtStatusModalHTML(){
     })())
     +'<div class="ep-form-grid">'
     +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Status <span class="req">*</span></label>'
-      +apCS('ct-sm-status-sel',opts,preset,'Select Status')+'</div>'
+      +apCS('ct-sm-status-sel',opts,preset,'Select Status','ctApStatusHook')+'</div>'
+    +'<div class="ep-form-group ep-form-full" id="ct-sm-ap-box">'+(typeof ctApBoxHTML==='function'&&preset===CT_AP_STAGE&&c.status!==CT_AP_STAGE?ctApBoxHTML(c,'ct-sm-status-sel'):'')+'</div>'
     +'<div class="ep-form-group ep-form-full"><label class="ep-form-label">Comment <span class="req">*</span></label>'
       +'<textarea id="ct-sm-comment-inp" class="ep-form-input" rows="4" placeholder="'+(changes?'What needs to change in this '+(dk||'document').toLowerCase()+'?':'Why is this contract moving?')+'" style="resize:vertical;min-height:90px;height:auto;line-height:1.5"></textarea></div>'
     +'</div>'
@@ -2157,7 +2158,8 @@ function ctLogsTabHTML(c){
    performs it - and only that role (or Super Admin) can move a contract INTO
    that stage:
 
-     Account Manager   Quotation Approved, Proposal Sent, Contract Sent
+     Account Manager   Quotation Approved, Proposal Sent, Advance Payment,
+                       Contract Sent
                        (the AM builds and sends the proposal and the contract)
      Client            Proposal Approved, Contract Approved
                        (the Employer Admin approves both)
@@ -2178,13 +2180,14 @@ const CT_STAGE_OWNER={
   'Quotation Approved':'Account Manager',
   'Proposal Sent':'Account Manager',
   'Proposal Approved':'Client',
+  'Advance Payment':'Account Manager',   // FR-07.3: Yes / No + comment, after Proposal Approved
   'Contract Sent':'Account Manager',
   'Contract Approved':'Client',
   'Onboarding':'Ops','Pending Onboarding':'Ops','Pending Kickoff':'Ops',
   'Ready for Filing':'Ops','Filed':'Ops','Ready for Payroll':'Ops','Active':'Ops'
 };
 /* Stages signed off inside Opendhi before the client sees anything. */
-const CT_INTERNAL_STAGES=['Quotation Approved'];
+const CT_INTERNAL_STAGES=['Quotation Approved','Advance Payment'];
 function ctRole(){return typeof currentRole==='string'?currentRole:'Super Admin';}
 function ctRoleIsExternal(r){r=r||ctRole();return r==='Client'||r==='Employee';}
 function ctStageOwner(stage){return CT_STAGE_OWNER[stage]||'Super Admin';}
@@ -2781,7 +2784,8 @@ function ctLogFormHTML(c){
   return '<div class="lp-logs-form">'
     +'<div class="lp-logs-form-header"><span class="lp-log-dot lp-log-dot--'+statusTone(c.status)+'"></span>'+c.status+'</div>'
     +'<p class="lp-logs-form-sub">'+sub+'</p>'
-    +lpLogStatusField('ct-log-status-sel',c.status,ctMoveOptions(c))
+    +lpLogStatusField('ct-log-status-sel',c.status,ctMoveOptions(c),'ctApStatusHook')
+    +'<div id="ct-log-ap-box"></div>'
     +'<div class="lp-logs-form-label">Comment <span class="lp-logs-form-req">*</span></div>'
     +'<textarea class="lp-logs-form-textarea" id="ct-log-comment-inp" placeholder="Enter comment"></textarea>'
     +'<div style="display:flex;gap:10px;margin-top:12px">'
@@ -2839,6 +2843,11 @@ function ctSaveLog(id,selId,inpId){
     :(!back&&to!==from&&ctDocKindForStage(to)&&CT_DOC_KINDS[ctDocKindForStage(to)].sent===to?ctDocKindForStage(to):null);
   if(sendKind){ctStatusModal=null;ctBuilderOpen(c.id,sendKind);return;}
 
+  /* FR-07.3: entering Advance Payment needs Yes / No, and on Yes the request's
+     fields with their existing validations (js/contract-advance.js). */
+  const ap=to===CT_AP_STAGE&&!back&&to!==from?ctApCheck(c,selId):null;
+  if(to===CT_AP_STAGE&&!back&&to!==from&&!ap)return;
+
   /* Three outcomes, and the DIRECTION picks between them - not the button:
      no move is a note, backwards is an override, forwards is the stage event
      the registry holds for the stage being entered. Who sees it is
@@ -2861,12 +2870,14 @@ function ctSaveLog(id,selId,inpId){
   }
 
   c.status=to;
-  const row=emitContractEvent(c,key,{prevStatus:from,newStatus:to,comment:comment,visibility:visibility,role:ctRole()});
+  const q=ap?ctApCommit(c,ap):null;
+  const row=emitContractEvent(c,key,{prevStatus:from,newStatus:to,comment:ap?ctApLogText(ap,q,comment):comment,visibility:visibility,role:ctRole()});
   if(doc)row.doc=doc;
   delete window._ctPendingStatus;
   ctStatusModal=null;
   renderADTPage();
-  if(to===from&&changes&&doc)showToast('Changes requested','success',CT_DOC_KINDS[doc.kind].title+' v'+doc.ver+' on '+c.contractId+' goes back to '+ctStageOwner(CT_DOC_KINDS[doc.kind].sent)+' to revise and resend.');
+  if(q)showToast('Advance Payment Request saved','success',c.contractId+' &rarr; '+to+'. Draft &middot; '+apMoney(q,q.amount)+' &middot; due '+apDate(q.due)+'.');
+  else if(to===from&&changes&&doc)showToast('Changes requested','success',CT_DOC_KINDS[doc.kind].title+' v'+doc.ver+' on '+c.contractId+' goes back to '+ctStageOwner(CT_DOC_KINDS[doc.kind].sent)+' to revise and resend.');
   else if(to===from)showToast('Comment saved','success','Added to '+c.contractId+'.');
   else if(back)showToast('Contract reverted','info',c.contractId+' moved back to '+to+'.');
   else showToast('Contract updated','success',c.contractId+' &rarr; '+to+'.');

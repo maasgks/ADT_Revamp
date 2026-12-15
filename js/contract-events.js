@@ -173,12 +173,18 @@ const CT_EVENTS={
      and quietly corrupt any count of intake activity. */
   COMMENT_ADDED:ctEv('Note',{
     EOR:['COMMENT_ADDED','Comment added'],PEO:['COMMENT_ADDED','Comment added'],
-    IMMIGRATION:['COMMENT_ADDED','Comment added'],CONTRACTOR:['COMMENT_ADDED','Comment added']})
+    IMMIGRATION:['COMMENT_ADDED','Comment added'],CONTRACTOR:['COMMENT_ADDED','Comment added']}),
+
+  /* ADVANCE_PAYMENT_RECORDED - FR-07.3's "Advance Payment" log after Proposal
+     Approved (Yes / No + comment). Section 6 has no key for it. */
+  ADVANCE_PAYMENT_RECORDED:ctEv('Billing',{
+    EOR:['ADVANCE_PAYMENT_RECORDED','Advance payment recorded'],PEO:['ADVANCE_PAYMENT_RECORDED','Advance payment recorded'],
+    IMMIGRATION:['ADVANCE_PAYMENT_RECORDED','Advance payment recorded'],CONTRACTOR:['ADVANCE_PAYMENT_RECORDED','Advance payment recorded']})
 };
 
 /* Keys that are not from the PRD, listed once so a test can assert the spec'd
    set stayed clean and an export can decide what to do with them. */
-const CT_EVENTS_NON_SPEC=['STATUS_REVERTED','CONTRACT_DEACTIVATED','COMMENT_ADDED'];
+const CT_EVENTS_NON_SPEC=['STATUS_REVERTED','CONTRACT_DEACTIVATED','COMMENT_ADDED','ADVANCE_PAYMENT_RECORDED'];
 
 /* ── Which event a status change emits ─────────────────────────────────────
    Keyed by type, then by the status being ENTERED.
@@ -193,17 +199,17 @@ const CT_EVENTS_NON_SPEC=['STATUS_REVERTED','CONTRACT_DEACTIVATED','COMMENT_ADDE
 const CT_STATUS_EVENT={
   EOR:{
     'Submitted':'REQUEST_SUBMITTED','Quotation Approved':'QUOTE_CREATED',
-    'Proposal Sent':'QUOTE_SENT','Proposal Approved':'QUOTE_APPROVED',
+    'Proposal Sent':'QUOTE_SENT','Proposal Approved':'QUOTE_APPROVED','Advance Payment':'ADVANCE_PAYMENT_RECORDED',
     'Contract Sent':'AGREEMENT_SENT','Contract Approved':'AGREEMENT_SIGNED',
     'Onboarding':'DELIVERY_OBJECT_CREATED','Ready for Payroll':'READY_FOR_PAYROLL',
     'Inactive':'CONTRACT_DEACTIVATED'},
   IMMIGRATION:{
-    'Submitted':'REQUEST_SUBMITTED','Proposal Sent':'QUOTE_SENT','Proposal Approved':'QUOTE_APPROVED',
+    'Submitted':'REQUEST_SUBMITTED','Proposal Sent':'QUOTE_SENT','Proposal Approved':'QUOTE_APPROVED','Advance Payment':'ADVANCE_PAYMENT_RECORDED',
     'Contract Sent':'AGREEMENT_SENT','Contract Approved':'AGREEMENT_SIGNED',
     'Pending Kickoff':'DELIVERY_OBJECT_CREATED','Ready for Filing':'READY_FOR_FILING','Filed':'FILED',
     'Inactive':'CONTRACT_DEACTIVATED'},
   CONTRACTOR:{
-    'Submitted':'REQUEST_SUBMITTED','Proposal Sent':'QUOTE_SENT','Proposal Approved':'QUOTE_APPROVED',
+    'Submitted':'REQUEST_SUBMITTED','Proposal Sent':'QUOTE_SENT','Proposal Approved':'QUOTE_APPROVED','Advance Payment':'ADVANCE_PAYMENT_RECORDED',
     'Contract Sent':'AGREEMENT_SENT','Contract Approved':'AGREEMENT_SIGNED',
     'Pending Onboarding':'DELIVERY_OBJECT_CREATED','Onboarding':'ONBOARDING_INVITED','Active':'ONBOARDING_COMPLETED',
     'Inactive':'CONTRACT_DEACTIVATED'}
