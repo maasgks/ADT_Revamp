@@ -60,7 +60,7 @@ function annSwap(){
   },170);
 }
 function annSorted(){
-  if(!annShow)return [];
+  if(!annShow||(typeof dpEmptyOn!=='undefined'&&dpEmptyOn))return [];   // dpEmptyOn: Dashboard preview › Empty states
   // Pinned first (FR-05.5), then newest. What is in the list at all — Active,
   // inside its validity window, for this reader — is decided by anmSync().
   return (typeof empAnnouncements!=='undefined'?empAnnouncements:[]).slice()

@@ -80,7 +80,23 @@ tr.dp-row-out>td{opacity:0;transition:opacity .22s ease}
 .ann-scroll.is-in .ann-disc{animation:dp-pop .5s var(--e-spring) backwards .15s}
 .ann-scroll.is-in .ann-badge{animation:dp-pop .45s var(--e-spring) backwards .4s}
 
+/* ── On the dashboard: Empty states (dpEmptyMark, js/dash-preview.js) ──
+   Each value has an empty twin beside it; the body class picks which shows. */
+body:not(.dp-empty) .dp-zero{display:none!important}
+body.dp-empty .dp-real,body.dp-empty .dp-hide{display:none!important}
+body.dp-empty #oca-dash>.oca-tiles~*{display:none!important}   /* the Compliance listing: full width */
+/* At 0 nothing is urgent: no alert tint, and the line under the number is neutral. */
+body.dp-empty .hr-stat-card.is-alert{background:var(--card);border-color:var(--border)}
+body.dp-empty .hr-stat-card.is-alert .hr-stat-ico{background:#f1f3f5;color:#64748b}
+body.dp-empty .hr-stat-sub.dp-zero{color:var(--gray)}
+/* The empty state fills the section, so the pair stays the same height. */
+.hr-section>.dp-empty-box,.csm-panel>.dp-empty-box{flex:1;min-height:200px;padding:32px 20px}
+body.dp-empty .hr-section:has(>.dp-empty-box),body.dp-empty .csm-panel:has(>.dp-empty-box){display:flex;flex-direction:column}
+@keyframes dp-empty-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body.dp-empty .dp-zero{animation:dp-empty-in .32s var(--e-out) backwards}
+
 @media (prefers-reduced-motion:reduce){
+  body.dp-empty .dp-zero{animation:none}
   #emp-life-dash,.emp-life-clip>.emp-trk,.dp-knob,.dp-sub>span{transition:none}
 }
 
