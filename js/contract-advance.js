@@ -3,7 +3,7 @@
    (contract-types.js CT_FLOWS). Moving a contract into "Advance Payment" - from
    the listing's Update Status popup or from the contract's Logs tab - asks:
 
-     Advance Payment *   Yes / No
+     Advance Payment *   toggle: off = No (the default), on = Yes
      Comment *           mandatory, as on every contract log
 
    Yes shows the existing Advance Payment Request fields (the same fields,
@@ -24,10 +24,10 @@ function ctApActive(c){return ctApList(c).find(function(q){return q.stage!=='Can
 /* Why a Yes cannot be saved right now, or '' when it can. */
 function ctApBlocked(c){
   if(ctApActive(c))return 'One Advance Payment Request is already active on this contract.';
-  if(!csPay.allowAdvance)return 'Advance Payment is disabled for '+sbEsc(apEntity())+' (Company Settings › Payments). Pick No - the contract continues through the normal process.';
+  if(!csPay.allowAdvance)return 'Advance Payment is disabled for '+sbEsc(apEntity())+' (Company Settings › Payments). Switch Advance Payment off - the contract continues through the normal process.';
   return '';
 }
-function ctApStart(c){ctApDraft={cid:c.id,yn:'',amount:'',currency:c.currency&&AP_CURRENCIES.indexOf(c.currency)>=0?c.currency:'INR',date:finToday(),due:'',term:csPay.term};}
+function ctApStart(c){ctApDraft={cid:c.id,yn:'No',amount:'',currency:c.currency&&AP_CURRENCIES.indexOf(c.currency)>=0?c.currency:'INR',date:finToday(),due:'',term:csPay.term};}
 function ctApWhere(id){return /^ct-sm-/.test(id)?'sm':'log';}
 function ctApRec(w){
   const id=w==='sm'?(ctStatusModal&&ctStatusModal.id):ctSelectedId;
@@ -61,7 +61,7 @@ function ctApBoxHTML(c,selId){
   if(!ctApDraft||ctApDraft.cid!==c.id)ctApStart(c);
   const lbl=w==='sm'?'<label class="ep-form-label">Advance Payment <span class="req">*</span></label>'
     :'<div class="lp-logs-form-label">Advance Payment <span class="lp-logs-form-req">*</span></div>';
-  return lbl+apCS('ct-'+w+'-ap-yn',['Yes','No'],ctApDraft.yn,'Select Yes / No','ctApYnHook')
+  return lbl+apYnToggle('ct-'+w+'-ap-yn',ctApDraft.yn,'ctApYnHook')
     +'<div id="ct-'+w+'-ap-fields">'+ctApFieldsBlock(c)+'</div>';
 }
 /* Status picked (popup or Logs): show the question only for a move INTO Advance Payment. */
@@ -80,8 +80,8 @@ function ctApYnHook(v,id){
 /* Called by ctSaveLog before anything moves: null (with the reason shown) or {yn, d}. */
 function ctApCheck(c,selId){
   const w=ctApWhere(selId||'ct-log-status-sel'),ynId='ct-'+w+'-ap-yn';
-  const yn=document.getElementById('csw-'+ynId)?getCSValue(ynId):'';
-  if(!yn){ctFlashField(csTrigger(ynId));showToast('Pick Yes or No for Advance Payment','error');return null;}
+  const yn=apYnValue(ynId);
+  if(!yn){showToast('Answer Advance Payment before saving','error');return null;}   // the toggle is not on screen
   const d=ctApDraft&&ctApDraft.cid===c.id?ctApDraft:null;
   if(yn==='Yes'){
     const b=ctApBlocked(c);if(b){showToast('Advance Payment Request not available','error',b.replace(/<[^>]+>/g,''));return null;}

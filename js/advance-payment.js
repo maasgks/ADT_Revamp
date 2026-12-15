@@ -278,7 +278,25 @@ function apLogAsks(r,v){
   if(v===AP_LOG)return r.status==='Proposal Approved';
   return v===AP_REQ&&r.status!=='Proposal Approved'&&AP_OPEN.indexOf(r.status)>=0&&!apActive(r);
 }
-function apLogStart(r,yn){FIN.adt.st.apDraft={yn:yn||'',amount:'',currency:r.currency||'INR',date:finToday(),due:'',term:csPay.term};}
+/* The Advance Payment question as a toggle (off = No, on = Yes). A toggle always
+   holds an answer, so it starts at No and the form never has to ask "pick one".
+   Shared by the deal's Logs form and the contract flow (js/contract-advance.js). */
+function apYnState(v){
+  return v==='Yes'?'<b>Yes</b> - raise an Advance Payment Request':'<b>No</b> - continue without an advance payment';
+}
+function apYnToggle(id,yn,hook){
+  return '<div class="ap-yn"><label class="cs-toggle"><input type="checkbox" id="'+id+'"'+(yn==='Yes'?' checked':'')
+    +' aria-label="Advance Payment" onchange="apYnFlip(this,\''+hook+'\')"><span class="cs-toggle-slider"></span></label>'
+    +'<span class="ap-yn-state" id="'+id+'-state">'+apYnState(yn)+'</span></div>';
+}
+function apYnFlip(el,hook){
+  const v=el.checked?'Yes':'No',s=document.getElementById(el.id+'-state');
+  if(s)s.innerHTML=apYnState(v);
+  if(hook&&typeof window[hook]==='function')window[hook](v,el.id);
+}
+/* 'Yes' / 'No', or '' when the toggle is not on screen. */
+function apYnValue(id){const el=document.getElementById(id);return el?(el.checked?'Yes':'No'):'';}
+function apLogStart(r,yn){FIN.adt.st.apDraft={yn:yn||'No',amount:'',currency:r.currency||'INR',date:finToday(),due:'',term:csPay.term};}
 function apLogDraft(){const d=FIN.adt.st.apDraft;return d&&('yn' in d)?d:null;}
 function apLogFieldsHTML(r){
   const d=apLogDraft();if(!d||d.yn!=='Yes')return '';
@@ -288,7 +306,7 @@ function apLogFieldsHTML(r){
 function apLogBoxHTML(r){
   const d=apLogDraft();if(!d)return '';
   return '<div class="lp-logs-form-label">Advance Payment <span class="lp-logs-form-req">*</span></div>'
-    +apCS('ap-log-yn',['Yes','No'],d.yn,'Select Yes / No','apLogYnHook')
+    +apYnToggle('ap-log-yn',d.yn,'apLogYnHook')
     +'<div id="ap-log-fields">'+apLogFieldsHTML(r)+'</div>';
 }
 /* Status picked in the deal's Logs form. */
@@ -303,10 +321,9 @@ function apLogYnHook(v){
 }
 function apLogSave(id,v){
   const r=finRec('adt',id),d=apLogDraft();if(!r)return;
-  if(!d||!document.getElementById('csw-ap-log-yn')){finOpen('adt',id,'logs');return;}
-  const yn=getCSValue('ap-log-yn'),inp=document.getElementById('adt-log-comment-inp'),note=inp?inp.value.trim():'';
+  if(!d||!document.getElementById('ap-log-yn')){finOpen('adt',id,'logs');return;}
+  const yn=apYnValue('ap-log-yn'),inp=document.getElementById('adt-log-comment-inp'),note=inp?inp.value.trim():'';
   const flash=function(el){if(el){el.style.borderColor='#b83a3a';setTimeout(function(){el.style.borderColor='';},1500);}};
-  if(!yn){flash(csTrigger('ap-log-yn'));showToast('Pick Yes or No for Advance Payment','error');return;}
   if(!note){flash(inp);showToast('A comment is required','error');return;}
   let q=null;
   if(yn==='Yes'){

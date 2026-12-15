@@ -19,6 +19,10 @@
 .fin-top{row-gap:14px}
 /* ADT deal Logs → Advance Payment → Yes: the request's fields sit under the Yes / No pick (js/advance-payment.js). */
 .ap-log-gap{margin:12px 0 14px}
+/* The Advance Payment Yes / No toggle (apYnToggle, js/advance-payment.js). */
+.ap-yn{display:flex;align-items:center;gap:10px;min-height:38px}
+.ap-yn-state{font-size:13px;color:var(--gray);line-height:1.35}
+.ap-yn-state b{color:var(--navy);font-weight:600}
 
 /* Money reads right-aligned, in tabular figures, never wrapped. */
 .fin-num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
