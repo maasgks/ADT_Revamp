@@ -373,9 +373,9 @@ function skTxRender(k){
   const s=skTxState[k],K=SK_TX[k],r=skTxRec(k,s.sel);if(!r)return '';
   const pre=K.pre,kids=skTxChildren(k,r),skills=skTxSkills(k,r),main=skTxMainOf(k,r);
   const nav='skTxNav(\''+k+'\'',close='skTxClose(\''+k+'\')';
-  const tabs=[{id:'basic-details',label:'Basic Details'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'}];
   if(K.childK)tabs.push({id:'children',label:SK_TX[K.childK].noun.replace('Category','Categories')});
-  tabs.push({id:'skills',label:'Skills'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'});
+  tabs.push({id:'skills',label:'Skills'},{id:'workflow',label:'Workflow'});
   /* axTabBar calls navFn('tab'); a wrapper per level keeps that a plain name. */
   const tabBar=axTabBar(pre,tabs,s.tab,pre+'NavTab',pre+'CloseSb');
   const hero=function(editing,edit){return sbHero({icon:EC_ICO[K.hero],name:sbEsc(r.name),
@@ -827,8 +827,8 @@ function skSectionHead(title,edit){
 function skRender(){
   const r=skRec(skSel);if(!r)return '';
   const vend=skVendors(r);
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'education',label:'Education'},{id:'sub-contracting',label:'Sub Contracting'},
-    {id:'vendors',label:'Vendors'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},
+    {id:'education',label:'Education'},{id:'sub-contracting',label:'Sub Contracting'},{id:'vendors',label:'Vendors'},{id:'workflow',label:'Workflow'}];
   const tabBar=axTabBar('sk',tabs,skTab,'navSkTab','closeSkSidebar');
   const hero=function(editing,edit){return sbHero({icon:SK_ICO.award,name:sbEsc(r.name),
     meta:[skKey(r),skTxName('main',r.m),skPri(r.pri)||null],
@@ -1259,7 +1259,7 @@ function ssSetsHTML(r){
 }
 function ssRender(){
   const r=ssRec(ssSel);if(!r)return '';
-  const tabs=[{id:'sets',label:'Sets'},{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'sets',label:'Sets'},{id:'workflow',label:'Workflow'}];
   const tabBar=axTabBar('ss',tabs,ssTab,'navSsTab','closeSsSidebar');
   const hero=function(editing,edit){return sbHero({icon:SK_ICO.layers,name:sbEsc(r.name),
     meta:['Course ID '+r.courseId,skPri(r.pri)||null,skPlural(r.sets.length,'set','sets')],

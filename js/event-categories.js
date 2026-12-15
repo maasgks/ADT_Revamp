@@ -224,7 +224,7 @@ function ecWorkflow(k,r){
 function ecRender(k){
   const s=ecState[k],K=EC_KIND[k],r=ecRec(k,s.sel);if(!r)return '';
   const u=ecUsed(k,r),used=u.rows,subs=k==='cat'?ecSubsOf(r.id):[];
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'events',label:u.tab},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'events',label:u.tab},{id:'workflow',label:'Workflow'}];
   const tabBar=axTabBar(K.pre,tabs,s.tab,K.nav,K.close);
   const hero=function(editing,edit){return sbHero({icon:EC_ICO[K.hero],name:sbEsc(r.name),
     meta:[ecKey(k,r),k==='sub'?ecCatName(r.catId):null,ecPlural(used.length,u.one,u.many)],

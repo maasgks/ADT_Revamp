@@ -177,8 +177,8 @@ function wsMoves(w){
 function renderWsSidebar(){
   const w=wsRec(wsSelectedId);if(!w)return '';
   const members=wsMembers(w);
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'teams',label:'Teams ('+w.teams.length+')'},{id:'members',label:'Members ('+members.length+')'},
-    {id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},
+    {id:'teams',label:'Teams ('+w.teams.length+')'},{id:'members',label:'Members ('+members.length+')'},{id:'workflow',label:'Workflow'}];
   const tabBar=axTabBar('ws',tabs,wsTab,'navWsTab','closeWsSidebar');
   const hero=function(editing,edit){return sbHero({icon:WS_ICO.hero,name:w.name,meta:[wsKey(w),wsEntity(w),w.module],
     status:axBadge(statusTone(w.status),w.status),editing:editing,onEdit:edit});};

@@ -290,8 +290,8 @@ function expOpenProof(id,lineId){
 
 function renderExpSidebar(){
   const r=expRec(expSelectedId);if(!r)return '';
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'summary',label:'Expense Summary'},{id:'logs',label:'Logs'},
-    {id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},
+    {id:'summary',label:'Expense Summary'},{id:'workflow',label:'Workflow'}];
   const tabBar=axTabBar('exp',tabs,expTab,'navExpTab','closeExpSidebar');
   const hero=function(editing,edit){return sbHero({icon:EXP_ICO.hero,name:r.title,meta:[expKey(r),r.category,r.claimFor],
     status:axBadge(statusTone(r.status),r.status),editing:editing,onEdit:edit});};

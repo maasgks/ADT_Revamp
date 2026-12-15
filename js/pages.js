@@ -5766,7 +5766,7 @@ function phDeleteSlab(i){
 }
 function renderPhSidebar(){
   const p=payheadsData.find(function(x){return x.id===phSelectedId;});if(!p)return'';
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'slabs',label:'Slab Configuration'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'slabs',label:'Slab Configuration'},{id:'workflow',label:'Workflow'}];
   const tabBar='<div class="lp-isb-tabbar">'
     +'<div class="lp-isb-tabs" id="ph-isb-tabs">'+tabs.map(function(t){
       return '<button class="lp-isb-tab'+(phTab===t.id?' active':'')+'" onclick="navPhTab(\''+t.id+'\')">'+t.label+'</button>';

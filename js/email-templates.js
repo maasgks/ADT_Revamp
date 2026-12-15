@@ -176,7 +176,7 @@ function etMoves(t){
 function renderEtSidebar(){
   const t=etRec(etSelectedId);if(!t)return '';
   const used=etEvents(t);
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'template',label:'Template'},{id:'events',label:'Events'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'template',label:'Template'},{id:'events',label:'Events'},{id:'workflow',label:'Workflow'}];
   const tabBar=axTabBar('et',tabs,etTab,'navEtTab','closeEtSidebar');
   const hero=function(editing,edit){return sbHero({icon:ET_ICO.hero,name:sbEsc(t.name),meta:[etKey(t),t.aud,t.type],
     status:axBadge(statusTone(t.status),t.status),editing:editing,onEdit:edit});};

@@ -214,7 +214,7 @@ function rbMoves(t){
 
 function renderRbSidebar(){
   const t=rbRec(rbSelectedId);if(!t)return '';
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'permissions',label:'Permissions'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'permissions',label:'Permissions'},{id:'workflow',label:'Workflow'}];
   const tabBar=axTabBar('rb',tabs,rbTab,'navRbTab','closeRbSidebar');
   const hero=function(editing,edit){return sbHero({icon:RB_ICO.hero,name:t.name,meta:[rbKey(t),t.module,rbPlural(t.perms.length,'permission')],
     status:axBadge(statusTone(t.status),t.status),editing:editing,onEdit:edit});};

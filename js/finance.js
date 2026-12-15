@@ -275,7 +275,8 @@ function finSeedLogs(p,r){
 function finRender(p){
   const c=FIN[p],s=c.st,r=finRec(p,s.sel);if(!r)return '';
   const extra=(c.tabs||[]).filter(function(t){return !t.show||t.show(r);}).map(function(t){return {id:t.id,label:typeof t.label==='function'?t.label(r):t.label};});
-  const tabs=[{id:'basic-details',label:'Basic Details'}].concat(extra,[{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}]);
+  // Standard order: Basic Details, Logs, History, then the module's own tabs, Workflow last.
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'}].concat(extra,[{id:'workflow',label:'Workflow'}]);
   if(!tabs.some(function(t){return t.id===s.tab;}))s.tab='basic-details';
   const tabBar=axTabBar(p,tabs,s.tab,'finNav_'+p,'finClose_'+p);
   const h=c.hero(r),canEdit=!c.canEdit||c.canEdit(r);

@@ -706,10 +706,11 @@ function vnAddress(r){return [r.address,r.city,r.state,r.zip,r.country].filter(B
 
 function renderVnSidebar(){
   const r=vnRec(vnSelectedId);if(!r)return '';
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'professional',label:'Professional'},{id:'skills',label:'Skills'},
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},
+    {id:'professional',label:'Professional'},{id:'skills',label:'Skills'},
     {id:'attachments',label:'Attachments'},
     {id:'verification',label:'Verification'},{id:'banks',label:'Bank Accounts'},{id:'calls',label:'Calls'},{id:'events',label:'Events'},{id:'deals',label:'Deals'},
-    {id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+    {id:'workflow',label:'Workflow'}];
   const tabBar=axTabBar('vn',tabs,vnTab,'navVnTab','closeVnSidebar');
   const hero=function(editing,edit){return sbHero({icon:VN_ICO.hero,name:sbEsc(vnName(r)),meta:[vnKey(r),r.cat,r.position],
     status:axBadge(statusTone(r.status),r.status),editing:editing,onEdit:edit});};

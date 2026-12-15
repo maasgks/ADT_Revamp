@@ -240,7 +240,7 @@ function evMoves(e){return EV_MOVES[e.status]||[];}
 function renderEvSidebar(){
   const e=evRec(evSelectedId);if(!e)return '';
   const tpl=evTemplate(e);
-  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'email',label:'Email'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'workflow',label:'Workflow'}];
+  const tabs=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'},{id:'email',label:'Email'},{id:'workflow',label:'Workflow'}];
   const tabBar=axTabBar('ev',tabs,evTab,'navEvTab','closeEvSidebar');
   const hero=function(editing,edit){return sbHero({icon:EV_ICO.hero,name:sbEsc(evName(e)),meta:[evKey(e),'No. '+e.number,'For '+e.aud],
     status:axBadge(statusTone(e.status),e.status),editing:editing,onEdit:edit});};
