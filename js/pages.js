@@ -4713,7 +4713,7 @@ function buildApplicableEmpSection(){
   const filtered=getFilteredAvailEmps();
   const sel=[...selectedEmps].map(id=>empPool.find(e=>e.id===id)).filter(Boolean);
   const availHTML=filtered.length?filtered.map(e=>`<button type="button" class="employee-option" onclick="addApEmp('${e.id}')"><div><div class="employee-name">${e.name}</div><div class="employee-key">${e.key}</div></div><span class="employee-add">+</span></button>`).join(''):'<div class="empty-selection">No employees match the filter.</div>';
-  const selHTML=sel.length?sel.map(e=>`<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar">${e.name[0]}</div><span class="lp-sb-emp-name">${e.name} &mdash; ${e.key}</span><button type="button" class="lp-sb-emp-remove" onclick="removeApEmp('${e.id}')">&times;</button></div>`).join(''):'<div class="empty-selection">No employees added yet.</div>';
+  const selHTML=sel.length?sel.map(e=>`<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar ${avatarClass(e.name)}">${e.name[0]}</div><span class="lp-sb-emp-name">${e.name} &mdash; ${e.key}</span><button type="button" class="lp-sb-emp-remove" onclick="removeApEmp('${e.id}')">&times;</button></div>`).join(''):'<div class="empty-selection">No employees added yet.</div>';
   return `<div class="policy-form-section">
     <div class="policy-section-title">Applicable Employees</div>
     <div class="ap-filter-section">
@@ -4760,7 +4760,7 @@ function renderApEmpLists(){
   const selEl=document.querySelector('.employee-selected .ep-emp-tags');
   const countEl=document.getElementById('ap-sel-count');
   if(avail)avail.innerHTML=filtered.length?filtered.map(e=>`<button type="button" class="employee-option" onclick="addApEmp('${e.id}')"><div><div class="employee-name">${e.name}</div><div class="employee-key">${e.key}</div></div><span class="employee-add">+</span></button>`).join(''):'<div class="empty-selection">No employees match.</div>';
-  if(selEl)selEl.innerHTML=sel.length?sel.map(e=>`<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar">${e.name[0]}</div><span class="lp-sb-emp-name">${e.name} &mdash; ${e.key}</span><button type="button" class="lp-sb-emp-remove" onclick="removeApEmp('${e.id}')">&times;</button></div>`).join(''):'<div class="empty-selection">No employees added yet.</div>';
+  if(selEl)selEl.innerHTML=sel.length?sel.map(e=>`<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar ${avatarClass(e.name)}">${e.name[0]}</div><span class="lp-sb-emp-name">${e.name} &mdash; ${e.key}</span><button type="button" class="lp-sb-emp-remove" onclick="removeApEmp('${e.id}')">&times;</button></div>`).join(''):'<div class="empty-selection">No employees added yet.</div>';
   if(countEl)countEl.textContent=sel.length+' Selected';
 }
 function addApEmp(id){selectedEmps.add(id);renderApEmpLists();}
@@ -6194,7 +6194,7 @@ function renderLPSidebar(){
         +'<button class="ep-save-btn" style="padding:6px 14px;font-size:12px" onclick="lpEmpEditMode=true;refreshLPSidebar()">Manage</button></div></div>'
         +(emps.length?'<div class="lp-sb-emp-list">'+emps.map(function(name){
           var initials=name.split(' ').map(function(w){return w[0];}).join('').toUpperCase().slice(0,2);
-          return '<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar">'+initials+'</div><span class="lp-sb-emp-name">'+name+'</span><button class="lp-sb-emp-remove" onclick="removeLPEmployee(\''+name.replace(/'/g,"\\'")+'\')">&times;</button></div>';
+          return '<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar '+avatarClass(name)+'">'+initials+'</div><span class="lp-sb-emp-name">'+name+'</span><button class="lp-sb-emp-remove" onclick="removeLPEmployee(\''+name.replace(/'/g,"\\'")+'\')">&times;</button></div>';
         }).join('')+'</div>':'<div class="lp-sb-empty">No employees assigned yet.</div>');
     }
   }else if(lpSidebarTab==='history'){
@@ -6277,7 +6277,7 @@ function lpSidebarEmpSelectorHTML(policyEmps){
     +'<span class="lp-ae-add">+</span></button>').join(''):'<div class="lp-sb-empty">All employees already added.</div>';
   const selHTML=(policyEmps||[]).length?(policyEmps||[]).map(function(name){
     var initials=name.split(' ').map(function(w){return w[0];}).join('').toUpperCase().slice(0,2);
-    return '<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar">'+initials+'</div><span class="lp-sb-emp-name">'+name+'</span><button class="lp-sb-emp-remove" onclick="removeLPEmployee(\''+name.replace(/'/g,"\\'")+'\')">&times;</button></div>';
+    return '<div class="lp-sb-emp-item"><div class="lp-sb-emp-avatar '+avatarClass(name)+'">'+initials+'</div><span class="lp-sb-emp-name">'+name+'</span><button class="lp-sb-emp-remove" onclick="removeLPEmployee(\''+name.replace(/'/g,"\\'")+'\')">&times;</button></div>';
   }).join(''):'<div class="lp-sb-empty">No employees added.</div>';
   // Done takes the exact slot Manage occupied in view mode: same place,
   // same weight, only the label flips. It used to float alone above the
@@ -6831,7 +6831,7 @@ function buildMyTimesheetHTML(viewingOther) {
 
   // ── User bar ──
   const userBar = '<div class="ts-user-bar">'
-    + '<div class="ts-user-left"><div class="ts-user-av">'+emp.initials+'</div>'
+    + '<div class="ts-user-left"><div class="ts-user-av '+avatarClass(emp.name)+'">'+emp.initials+'</div>'
     + '<div><div class="ts-user-name">'+emp.name+'</div><div class="ts-user-role">'+emp.role+'</div></div></div>'
     + '<div class="ts-user-right">'
     + '<button class="ts-refresh-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>'
@@ -10632,7 +10632,7 @@ function aiPayrollRenderMatchCard(emp,parsed){
   res.innerHTML='<div class="ep-form-card">'
     +'<div style="font-size:11.5px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:12px">&#10003; Employee fetched from ADT</div>'
     +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">'
-    +'<div class="user-avatar-sm" style="width:40px;height:40px;font-size:14px">'+initials+'</div>'
+    +'<div class="user-avatar-sm '+avatarClass(emp.name)+'" style="width:40px;height:40px;font-size:14px">'+initials+'</div>'
     +'<div><div style="font-size:14px;font-weight:700;color:var(--navy)">'+emp.name+'</div><div style="font-size:12px;color:var(--gray)">'+(emp.jobTitle||'—')+' &middot; '+(emp.dept||'—')+'</div></div>'
     +'</div>'
     +'<div class="review-grid">'
@@ -10968,7 +10968,7 @@ function aiCtRenderMatchCard(emp,parsed){
   res.innerHTML='<div class="ep-form-card">'
     +'<div style="font-size:11.5px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:12px">&#10003; Match found in ADT</div>'
     +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">'
-    +'<div class="user-avatar-sm" style="width:40px;height:40px;font-size:14px">'+initials+'</div>'
+    +'<div class="user-avatar-sm '+avatarClass(emp.name)+'" style="width:40px;height:40px;font-size:14px">'+initials+'</div>'
     +'<div><div style="font-size:14px;font-weight:700;color:var(--navy)">'+emp.name+'</div><div style="font-size:12px;color:var(--gray)">'+(emp.jobTitle||'—')+' &middot; '+(emp.dept||'—')+'</div></div>'
     +'</div>'
     +'<div class="review-grid">'

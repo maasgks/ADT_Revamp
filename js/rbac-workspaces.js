@@ -235,7 +235,7 @@ function wsTeamsHTML(w){
 }
 function wsInitials(n){
   const p=String(n).split(' ');
-  return '<span class="ws-av">'+((p[0]||'')[0]||'')+((p[1]||'')[0]||'')+'</span>';
+  return '<span class="ws-av '+avatarClass(n)+'">'+((p[0]||'')[0]||'')+((p[1]||'')[0]||'')+'</span>';
 }
 /* Members tab: each person once, with their teams and what that adds up to. */
 function wsMembersHTML(w,members){

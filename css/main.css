@@ -364,7 +364,20 @@ body{font-family:'Inter',sans-serif;background:var(--light);color:var(--navy);ov
 .np-item{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid #f1f3f5;align-items:flex-start}
 .np-item:last-child{border-bottom:0}
 .np-item:hover{background:#fafbfc}
-.np-avatar{width:32px;height:32px;border-radius:50%;background:#dbeafe;color:#3b82f6;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+/* Person avatars - THE standard (avatarTone, js/core.js): one muted tint per
+   person, soft background, deeper ink (>= 4.5:1). Every initials avatar takes
+   one of these; components set size and shape only. The class is doubled so it
+   wins over a component's own single-class rule wherever that file loads. */
+.av-tone-0.av-tone-0{background:#e8eef9;color:#3b5b9a}   /* blue */
+.av-tone-1.av-tone-1{background:#e6f3ee;color:#2f6f57}   /* green */
+.av-tone-2.av-tone-2{background:#f6eee3;color:#8a5a22}   /* sand */
+.av-tone-3.av-tone-3{background:#f6e9ee;color:#984462}   /* rose */
+.av-tone-4.av-tone-4{background:#eeebf8;color:#5b4b9a}   /* violet */
+.av-tone-5.av-tone-5{background:#e5f2f4;color:#2c6b78}   /* teal */
+.av-tone-6.av-tone-6{background:#eef1e2;color:#56622a}   /* olive */
+.av-tone-7.av-tone-7{background:#f5ebe6;color:#8a4b33}   /* clay */
+.av-tone-sys.av-tone-sys{background:#eef1f5;color:#475569}   /* not a person: System, a team, a bot */
+.np-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
 .np-body{flex:1;min-width:0}
 .np-row1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
 .np-text{font-size:13px;font-weight:600;color:var(--navy)}

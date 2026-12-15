@@ -77,13 +77,7 @@
 .ann-row:is(:hover,:focus-visible) .ann-body{transform:translateX(2px)}
 .ann-av{width:34px;height:34px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:#f1f3f5;color:#475569;font-size:11px;font-weight:700;letter-spacing:.2px}
-/* Muted tints (annTone, js/announcements.js): soft background, deeper ink. */
-.ann-av.tone-0{background:#e8eef9;color:#3b5b9a}
-.ann-av.tone-1{background:#e6f3ee;color:#2f6f57}
-.ann-av.tone-2{background:#f6eee3;color:#8a5a22}
-.ann-av.tone-3{background:#f6e9ee;color:#984462}
-.ann-av.tone-4{background:#eeebf8;color:#5b4b9a}
-.ann-av.tone-5{background:#e5f2f4;color:#2c6b78}
+/* Colour: the shared .av-tone-N palette (css/main.css, avatarTone in js/core.js). */
 .ann-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .ann-head{display:flex;align-items:center;gap:7px;min-width:0}
 .ann-title{min-width:0;font-size:13px;font-weight:600;color:var(--navy);

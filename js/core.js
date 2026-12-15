@@ -1703,6 +1703,70 @@ document.addEventListener('click',function(e){
   if(txt==='Submit for Approval'){showToast('Submitted for approval');return;}
 });
 
+/* ══ PERSON AVATAR COLOURS - THE STANDARD ═══════════════════════════════════
+   Every initials avatar in the product (notifications, announcements,
+   birthdays, approvals, chats, side panels, pickers, the header) is coloured
+   here and nowhere else. Nobody picks or stores a colour:
+
+     tone = FNV-1a-32( key ) % 8          key = the person's stable identity
+
+   · The same person gets the same colour on every screen, for every viewer.
+   · Production: key = the user's immutable ID (UUID), so a rename or a typo
+     fix never changes it. The API sends {initials, tone, photoUrl} with every
+     person reference; a photo, when there is one, always wins. The backend
+     runs this exact function (FNV-1a is a few lines in any language), so web,
+     mobile, e-mails and PDFs agree. Only the tone INDEX travels - the hex
+     values live in CSS, so the palette can be retuned (or a dark theme added)
+     without touching a single record.
+   · This prototype has no shared user IDs across modules, so the key is the
+     person's normalised full name ("Shaun J", "shaun  j" -> "shaun j").
+   · Not a person - "ADT System", "Finance Team", a bot - gets the neutral
+     slate tone ('sys'), so a system message never looks like someone's.
+   · Tones are identity, not meaning: they never stand for a status. Avatars
+     that DO carry a status (the Logs timeline's dots) keep the status tones.
+   Palette: .av-tone-0..7 and .av-tone-sys in css/main.css - eight muted tints,
+   each ink at least 4.5:1 on its tint, all quieter than the status colours. */
+const AVATAR_TONES=8;
+const AVATAR_NON_PERSON=/^(adt |opendhi )?system$|\bteam$|\bbot$|^notifications?$/;
+function avatarKey(v){
+  return String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^\p{L}\p{N}@.\s'-]/gu,'').trim().replace(/\s+/g,' ').toLowerCase();
+}
+function avatarHash(s){   // FNV-1a, 32-bit
+  let h=0x811c9dc5;
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+  return h>>>0;
+}
+function avatarTone(v){
+  const k=avatarKey(v);
+  if(!k||AVATAR_NON_PERSON.test(k))return 'sys';
+  return avatarHash(k)%AVATAR_TONES;
+}
+function avatarClass(v){return 'av-tone-'+avatarTone(v);}
+function avatarInitials(name){
+  return avatarKey(name).split(' ').filter(Boolean).slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase();
+}
+/* Static markup (index.html) names its person in data-av; this colours it -
+   on load, and again whenever a dashboard drops such markup into the page. */
+function avPaintOne(el){
+  const want=avatarClass(el.getAttribute('data-av'));
+  if(el.classList.contains(want))return;
+  el.className=(el.className.replace(/(^|\s)av-tone-\S+/g,'')+' '+want).trim();
+}
+function avPaint(root){
+  root=root||document;
+  if(root.nodeType===1&&root.hasAttribute('data-av'))avPaintOne(root);
+  if(root.querySelectorAll)root.querySelectorAll('[data-av]').forEach(avPaintOne);
+}
+function avWatch(){
+  avPaint(document);
+  if(typeof MutationObserver==='undefined')return;
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)avPaint(n);});});
+  }).observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',avWatch);
+else avWatch();
 const notifData=[
   {name:'Your Invoice is ready for review',cid:'234',time:'22 sec ago',pending:true},
   {name:'Your contract is created',cid:'544',time:'1 min ago',pending:false},
@@ -1744,7 +1808,7 @@ function notifListHTML(){
     const detail=r?`<div class="np-req-who"><b>${r.who}</b> · ${r.kind}</div>`
       +`<div class="np-req-facts"><span class="np-req-fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${r.day}</span>`
       +`<span class="np-req-fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${r.to}</span></div>`:'';
-    return `<div class="np-item${n.pending?' is-unread':''}${go}${r?' is-req':''}" data-i="${i}"><div class="np-avatar">${n.ini||'N'}</div><div class="np-body"><div class="np-row1"><div class="np-text">${n.name}</div><div class="np-time">${n.time}</div></div>${detail}<div class="np-row2">${r?'':(n.sub||'Contract ID - '+n.cid)}${n.pending?'<span class="np-pending">Pending</span><button type="button" class="np-read" title="Mark as read" aria-label="Mark as read" onclick="event.stopPropagation();notifMarkRead('+i+',this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Mark as read</span></button>':''}</div></div></div>`;
+    return `<div class="np-item${n.pending?' is-unread':''}${go}${r?' is-req':''}" data-i="${i}">${(()=>{const src=n.from||(r&&r.who)||'';return '<div class="np-avatar '+avatarClass(src||'ADT System')+'">'+(src?avatarInitials(src):(n.ini||'N'))+'</div>';})()}<div class="np-body"><div class="np-row1"><div class="np-text">${n.name}</div><div class="np-time">${n.time}</div></div>${detail}<div class="np-row2">${r?'':(n.sub||'Contract ID - '+n.cid)}${n.pending?'<span class="np-pending">Pending</span><button type="button" class="np-read" title="Mark as read" aria-label="Mark as read" onclick="event.stopPropagation();notifMarkRead('+i+',this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Mark as read</span></button>':''}</div></div></div>`;
   }).join('')||'<div style="padding:24px;text-align:center;color:var(--gray);font-size:12px">No unread notifications</div>';
 }
 /* One notification read. With "Only Show Unread" on, the row slides out
@@ -1837,7 +1901,7 @@ function buildTopbar(id,m){
     <button class="tb-icon" onclick="openSearch()" title="Search (Ctrl+K)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
     <button class="tb-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
     <div class="company-sel" style="font-size:12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg> Dhi Hyperlocal <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
-    <div class="user-sel" style="font-size:12px"><div class="user-avatar-sm" style="width:24px;height:24px;font-size:9px">MI</div> Meera Iyer</div>
+    <div class="user-sel" style="font-size:12px"><div class="user-avatar-sm ${avatarClass('Meera Iyer')}" style="width:24px;height:24px;font-size:9px">MI</div> Meera Iyer</div>
     <button class="close-btn" onclick="closeAgent()" title="Exit Agent Mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Close</button>
   </div>`;
 }

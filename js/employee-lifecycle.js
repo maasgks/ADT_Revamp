@@ -1595,7 +1595,7 @@ function empReturnBarHTML(){
   var emp=empFind(empReturn.kind,empReturn.id),first=empReturn.name.split(' ')[0];
   var step=empReturn.type&&EMP_LOG[empReturn.type]?EMP_LOG[empReturn.type].label:'';
   return '<div class="emp-return-bar">'
-    +'<span class="emp-return-av">'+empLifeHtml(empInitials(empReturn.name))+'</span>'
+    +'<span class="emp-return-av '+avatarClass(empReturn.name)+'">'+empLifeHtml(empInitials(empReturn.name))+'</span>'
     +'<span class="emp-return-txt"><span class="emp-return-title">Working on <b>'+empLifeHtml(empReturn.name)+'</b>’s lifecycle log'
         +(emp&&emp.empId?' <span class="emp-return-id">'+empLifeHtml(emp.empId)+'</span>':'')+'</span>'
       +'<span class="emp-return-sub">'+(step?'Step: <b>'+empLifeHtml(step)+'</b> · ':'')+'Make the changes here, then go back to record the step.</span></span>'

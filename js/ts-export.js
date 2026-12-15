@@ -895,7 +895,7 @@ function tsxSecEmpHTML(){
     const e=s.fixedEmp;
     if(!e)return '<p class="tsx-hint">No employee on this view.</p>';
     return '<div class="tsx-emp-fixed">'
-      +'<span class="tsx-emp-av">'+tsxHtml(tsxInitials(e.name))+'</span>'
+      +'<span class="tsx-emp-av '+avatarClass(e.name)+'">'+tsxHtml(tsxInitials(e.name))+'</span>'
       +'<span class="tsx-emp-fixed-txt"><span class="tsx-emp-name">'+tsxHtml(e.name)+'</span>'
         +'<span class="tsx-emp-meta">'+tsxHtml(e.role||'Employee')+' · '+tsxHtml(e.empId)+'</span></span>'
     +'</div>'
@@ -950,7 +950,7 @@ function tsxEmpOptionsHTML(){
     return '<button type="button" class="tsx-emp-opt'+(on?' is-on':'')+'" '
       +'onclick="tsxToggleEmp(\''+tsxAttr(e.empId)+'\')">'
       +'<span class="tsx-box">'+TSX_ICO.check+'</span>'
-      +'<span class="tsx-emp-av sm">'+tsxHtml(tsxInitials(e.name))+'</span>'
+      +'<span class="tsx-emp-av sm '+avatarClass(e.name)+'">'+tsxHtml(tsxInitials(e.name))+'</span>'
       +'<span class="tsx-emp-opt-txt"><span class="tsx-emp-name">'+tsxHtml(e.name)+'</span>'
         +'<span class="tsx-emp-meta">'+tsxHtml(e.empId)+' · '+tsxHtml(e.role||'Employee')+'</span></span>'
       +'<span class="tsx-emp-state '+(e.tsStatus==='Filled'?'ok':'bad')+'">'+tsxHtml(e.tsStatus||'')+'</span>'
