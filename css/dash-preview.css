@@ -92,6 +92,12 @@ body.dp-empty .hr-stat-sub.dp-zero{color:var(--gray)}
 /* The empty state fills the section, so the pair stays the same height. */
 .hr-section>.dp-empty-box,.csm-panel>.dp-empty-box{flex:1;min-height:200px;padding:32px 20px}
 body.dp-empty .hr-section:has(>.dp-empty-box),body.dp-empty .csm-panel:has(>.dp-empty-box){display:flex;flex-direction:column}
+/* The icon: a soft tile with a faint halo, so it reads as a picture of the
+   thing that is missing rather than a generic placeholder. */
+.dp-empty-box .dp-empty-ico{width:56px;height:56px;border-radius:16px;margin-bottom:4px;
+  background:linear-gradient(180deg,#f4f6f9 0%,#eceff4 100%);color:#64748b;
+  box-shadow:0 0 0 6px #f8fafc,inset 0 0 0 1px #e5e9ef}
+.dp-empty-box .lp-empty-title{font-size:14px}
 @keyframes dp-empty-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 body.dp-empty .dp-zero{animation:dp-empty-in .32s var(--e-out) backwards}
 
