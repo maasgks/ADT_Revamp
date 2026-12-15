@@ -86,3 +86,6 @@ tr.dp-row-out>td{opacity:0;transition:opacity .22s ease}
 
 /* The rows need a little more room than the menu's 240px default. */
 #user-dd{min-width:300px}
+/* Taller than a short screen once the preview switches are in: scroll inside
+   the menu instead of running off the bottom of the window. */
+#user-dd.open{max-height:calc(100vh - 84px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
