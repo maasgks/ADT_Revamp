@@ -100,7 +100,7 @@ const sidebarItems=[
     {id:'teams',label:'Teams',color:'blue',icon:sbIco.users}
   ]},
   {dropdown:'Contracts',color:'teal',icon:sbIco.fileCheck,children:[
-    {id:'contracts',label:'Overview',color:'teal',icon:sbIco.fileCheck},
+    {id:'contracts',label:'All Contracts',color:'teal',icon:sbIco.fileCheck},
     {id:'contract-templates',label:'Templates',color:'teal',icon:sbIco.fileText}
   ]},
   {id:'hr-docs',label:'HR Docs',color:'blue',icon:sbIco.folderDoc},
