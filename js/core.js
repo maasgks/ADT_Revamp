@@ -2035,12 +2035,11 @@ function syncSidebarDropdown(pg){
 }
 function navigatePage(pg,fromDashboard){
   if(sbLeaveGuard(sbAnyDraft(),function(){navigatePage(pg,fromDashboard);}))return;
-  /* Entering Contracts from the sidebar starts at the type chooser. Arriving
-     from a dashboard tile does not: openDashCard has already applied a status
-     filter and cleared this flag, and re-raising the gate here would throw
-     that choice away - apply() runs before navigatePage(), so this guard is
-     what keeps the two in the right order. */
-  if(pg==='contracts'&&!fromDashboard)ctLandingOpen=true;
+  /* Entering Contracts from the sidebar lands on the all-types listing
+     (FR-07.1). Arriving from a dashboard tile keeps the type and status that
+     openDashCard has already applied - apply() runs before navigatePage(), so
+     this guard is what keeps the two in the right order. */
+  if(pg==='contracts'&&!fromDashboard){ctLandingOpen=false;ctTypeFilter=CT_TYPE_ALL;}
   /* HR Docs opens on its cards, not on whichever type was open last. */
   if(pg==='hr-docs'&&typeof hdocReset==='function')hdocReset();
   ctStatusModal=null;   // a half-made status move never follows you to another page
@@ -3011,14 +3010,11 @@ let ctQuickStatusFilter='',atTsQuickFilter='',tkQuickStatusFilter='',chatQuickSt
    not one this type can be in. Country and Search survive a type change; both
    apply to all four types. */
 let ctTypeFilter=CT_TYPE_ALL,ctCountryFilter='',ctSearchQuery='';
-/* Contracts opens on a four-card type chooser rather than straight into the
-   table, and returns to it every time the section is entered afresh. The type
-   band still sits above the list once you are inside, All included, so
-   cross-type work stays reachable and switching type does not cost a trip back
-   out to the cards. Anything that arrives with a type or a status already
-   decided - a dashboard tile, a search result, a deep link - sets this false
-   and lands on the rows, because that choice has already been made. */
-let ctLandingOpen=true;
+/* Contracts opens straight on the all-types listing (FR-07.1, FR-07.2); the
+   four-card type choice lives on Add Contract. The old landing cards are kept
+   (buildContractsLandingHTML, ctOpenType, ctBackToTypes) so this can be rolled
+   back by setting this to true again. */
+let ctLandingOpen=false;
 /* One Tickets module, two filters: the status quick-filter above and the
    channel it came in on. Channel is what used to split this into two pages;
    it is a filter now, not a separate module. */

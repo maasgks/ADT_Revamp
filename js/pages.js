@@ -4307,29 +4307,38 @@ function ctStartIntake(key,from){
   if(key==='CONTRACTOR'){cnrOpenIntake();return;}
 }
 function buildContractTypeSelectHTML(){
+  /* The whole card is the button, in the same card style the old Contracts
+     landing used (.ct-land-*): icon and existing-contract count on top, the
+     type name with an arrow on hover, one line on what it is. Clicking opens
+     that type's intake. A disabled type shows no number, only a chip. */
   const card=function(key){
     const cfg=CT_TYPES[key];
     const on=ctTypeEnabled(key);
-    return '<div class="ct-choose-card'+(on?'':' is-disabled')+'"'
-      +(on?'':' title="'+cfg.label+' is not enabled for this account. Talk to your account manager to add it."')+'>'
-      +'<div class="ct-choose-ico">'+sbIco[cfg.icon]+'</div>'
-      +'<div class="ct-choose-body">'
-      +'<div class="ct-choose-title">'+cfg.cardTitle+'</div>'
-      +'<div class="ct-choose-desc">'+cfg.desc+'</div>'
-      +'</div>'
-      +'<div class="ct-choose-foot">'
-      +(on
-        ? '<button type="button" class="ct-choose-btn" onclick="ctStartIntake(\''+key+'\')">Create '+cfg.label+' contract</button>'
-        : '<span class="ct-choose-off">Not enabled for this account</span>')
-      +'</div></div>';
+    const n=on?ctFilteredRows(key,'').length:0;
+    const metric=on
+      ? '<span class="ct-land-metric"><span class="ct-land-count">'+n+'</span>'
+        +'<span class="ct-land-unit">existing</span></span>'
+      : '<span class="ct-land-chip">Not enabled</span>';
+    return '<button type="button" class="ct-land-card'+(on?'':' is-disabled')+'"'
+      +(on?' onclick="ctStartIntake(\''+key+'\')"'
+          :' aria-disabled="true" title="'+cfg.label+' is not enabled for this account. Talk to your account manager to add it."')+'>'
+      +'<span class="ct-land-top">'
+      +'<span class="ct-land-ico">'+sbIco[cfg.icon]+'</span>'
+      +metric
+      +'</span>'
+      +'<span class="ct-land-label">'+cfg.label
+      +(on?'<span class="ct-land-go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>':'')
+      +'</span>'
+      +'<span class="ct-land-desc">'+(on?cfg.blurb:'Not enabled for this account.')+'</span>'
+      +'</button>';
   };
-  return '<div class="ep-page" style="max-width:880px;margin:0 auto">'
+  return '<div class="ep-page" style="max-width:none">'
     +'<div><button class="ep-back" onclick="page=\'contracts\';renderADTPage()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to Contracts</button></div>'
     +'<div class="ep-header">'
     +'<div class="ep-title-wrap"><span class="ep-title">Create Contract</span></div>'
     +'</div>'
     +'<div class="ct-choose-sub">Pick the type of engagement. Each one has its own intake, its own statuses and its own compliance checks.</div>'
-    +'<div class="ct-choose-grid">'+CT_TYPE_ORDER.map(card).join('')+'</div>'
+    +'<div class="ct-land-grid">'+CT_TYPE_ORDER.map(card).join('')+'</div>'
     +'</div>';
 }
 /* Where the open intake was started from, so step one's Back returns there.
@@ -4624,9 +4633,6 @@ function buildContractsListingHTML(){
   const typeHdr=isAll?'Type':cfg.typeCol;
   return '<div class="lp-page">'
     +dashboardBackHTML()
-    /* Having entered through the type cards, the gate needs a visible door
-       back or that first screen becomes unreachable. */
-    +'<button class="ep-back" style="margin:0 0 14px" onclick="ctBackToTypes()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Contract types</button>'
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
