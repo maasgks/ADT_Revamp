@@ -81,10 +81,8 @@ const DP_ITEMS={
    Compliance tiles, the tracker) are re-marked whenever they redraw. */
 let dpEmptyOn=false;
 const DP_EMPTY_TITLES={
-  'Payroll':'No payslips yet',
   'Leave Requests':'No leave requests',
   'Team Leave Requests':'No leave requests from your team',
-  'Documents & Compliance':'No documents yet',
   'Upcoming':'Nothing coming up',
   'Holidays':'No upcoming holidays',
   'Pending Expense Claims':'No pending expense claims',
@@ -97,13 +95,11 @@ const DP_EMPTY_TITLES={
   'Chats':'No chats yet'
 };
 /* Each empty state carries the icon of what it would list - the same glyphs
-   the product already uses for those things (Payroll Management's banknote,
+   the product already uses for those things (Leave's calendar,
    the Holidays palm, the Birthdays gift, the Tickets stub...). */
 const DP_EMPTY_ICONS={
   doc:'<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/>',
-  banknote:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01"/><path d="M18 12h.01"/>',
   leave:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/>',
-  fileCheck:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/>',
   upcoming:'<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/>',
   palm:'<path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35z"/><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/>',
   receipt:'<path d="M4 2v20l2.5-1.5L9 22l2.5-1.5L14 22l2.5-1.5L19 22V2l-2.5 1.5L14 2l-2.5 1.5L9 2 6.5 3.5z"/><line x1="8" y1="8" x2="15" y2="8"/><line x1="8" y1="12" x2="15" y2="12"/>',
@@ -115,8 +111,8 @@ const DP_EMPTY_ICONS={
   chat:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'
 };
 const DP_EMPTY_ICON_FOR={
-  'Payroll':'banknote','Leave Requests':'leave','Team Leave Requests':'leave',
-  'Documents & Compliance':'fileCheck','Upcoming':'upcoming','Holidays':'palm',
+  'Leave Requests':'leave','Team Leave Requests':'leave',
+  'Upcoming':'upcoming','Holidays':'palm',
   'Pending Expense Claims':'receipt','Birthdays & Work Anniversaries':'gift',
   'Invoice Overview':'receipt','Paid Invoices':'receiptPaid','Active Contracts':'contract',
   'Compliance Items':'shield','Tickets':'ticket','Chats':'chat'

@@ -728,6 +728,11 @@ tr.lp-row-selected>td:first-child,
   position:sticky;bottom:-28px;z-index:20;
   margin:0 -28px -28px;padding:16px 28px;
   background:#fff;border-top:1px solid var(--border);border-radius:0 0 16px 16px}
+/* Room between a popup's last block and the footer line, whatever that block
+   is - without it a Comment box sat right on the line. It is on the footer, so
+   no popup has to remember it. Create / edit forms are pages with their own
+   spacing (css/form-page.css); the asset picker is a form that stays a popup. */
+.ct-modal:not(.ct-modal--form)>.ct-modal-foot,.ct-modal.emp-asg>.ct-modal-foot{margin-top:26px}
 .ct-modal-btns{display:flex;gap:10px;flex-shrink:0;margin-left:auto}
 /* The leave-policy form is sectioned, so its sections lose the outer card's
    padding and rely on their own. */

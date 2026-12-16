@@ -1226,58 +1226,42 @@ function refreshDeSidebar(){const el=document.getElementById('de-isb-inner');if(
 // ── EMPLOYEE DETAIL EDIT FORMS ──
 // One spec per panel drives both the inputs and the save, so a field can never
 // be present in the form and forgotten on save.
-const GE_EDIT_FIELDS=[
-  {k:'name',     label:'Name',           type:'text'},
-  {k:'dept',     label:'Department',     type:'select', opts:['Engineering','Finance','HR','Operations']},
-  {k:'empId',    label:'Employee ID',    type:'text',   readonly:true, hint:'System generated'},
-  {k:'country',  label:'Country',        type:'select', opts:['Germany','France','Italy','United Kingdom']},
-  {k:'jobTitle', label:'Job Title',      type:'text'},
-  {k:'workerType',label:'Worker Type',   type:'select', opts:['EOR','Contractor']},
-  {k:'joinDate', label:'Joining Date',   type:'date'},
-  {k:'desc',     label:'Description',    type:'text'},
-  {k:'contact',  label:'Contact Number', type:'tel'},
-  {k:'email',    label:'Email',          type:'email'}
-];
-const DE_EDIT_FIELDS=[
-  {k:'name',     label:'Name',           type:'text'},
-  {k:'dept',     label:'Department',     type:'select', opts:['Engineering','HR','Product']},
-  {k:'empId',    label:'Employee ID',    type:'text',   readonly:true, hint:'System generated'},
-  {k:'branch',   label:'Branch',         type:'select', opts:['Punjab','Hyderabad','Mumbai','Delhi']},
-  {k:'jobTitle', label:'Job Title',      type:'text'},
-  {k:'joinDate', label:'Joining Date',   type:'date'},
-  {k:'desc',     label:'Description',    type:'text'},
-  {k:'contact',  label:'Contact Number', type:'tel'},
-  {k:'email',    label:'Email',          type:'email'}
-];
 function sbEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 /* Field types: text / email / tel / number, select (opts: a list, or a function
    of the record), bool (a Yes/No select over true/false), date (a 'dd Mon yyyy'
    value), isodate (a 'yyyy-mm-dd' value) and textarea. readonly shows the value
    greyed with its hint; req marks it required; full spans both columns. */
+/* One control of an edit form, its value filled in. */
+function sbEditCtl(prefix,f,rec){
+  const id=prefix+'-'+f.k;
+  const raw=rec[f.k]==null||rec[f.k]==='--'?'':rec[f.k];
+  let ctl;
+  if(f.type==='select'){
+    const opts=(typeof f.opts==='function'?f.opts(rec):f.opts).slice();
+    if(raw&&opts.indexOf(raw)<0)opts.unshift(raw);   // never drop an unlisted existing value
+    ctl=sbSelect(id,opts,raw);
+    if(f.hints)ctl=csWithHints(ctl,f.hints);         // a description under each option
+  }else if(f.type==='bool'){
+    ctl=sbSelect(id,['Yes','No'],rec[f.k]?'Yes':'No');
+  }else if(f.type==='date'){
+    // apCD still carries the value on an <input id> — sbCollect reads .value unchanged.
+    ctl=apCD(id,sbDateToISO(raw),'Select date');
+  }else if(f.type==='isodate'){
+    ctl=apCD(id,/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw:'','Select date');
+  }else if(f.type==='textarea'){
+    ctl='<textarea class="ep-form-input" id="'+id+'" rows="3"'+(f.ph?' placeholder="'+f.ph+'"':'')+'>'+sbEsc(raw)+'</textarea>';
+  }else{
+    ctl='<input class="ep-form-input" id="'+id+'" type="'+(f.type||'text')+'" value="'+sbEsc(raw)+'"'+(f.ph?' placeholder="'+f.ph+'"':'')
+      +(f.readonly?' disabled':'')+'>';
+  }
+  return ctl;
+}
 function buildSbEditForm(prefix,fields,rec,onCancel,onSave){
   const call=s=>s.indexOf('(')<0?s+'()':s;
   const inputs=fields.map(f=>{
-    const id=prefix+'-'+f.k;
-    const raw=rec[f.k]==null||rec[f.k]==='--'?'':rec[f.k];
-    let ctl;
-    if(f.type==='select'){
-      const opts=(typeof f.opts==='function'?f.opts(rec):f.opts).slice();
-      if(raw&&opts.indexOf(raw)<0)opts.unshift(raw);   // never drop an unlisted existing value
-      ctl=sbSelect(id,opts,raw);
-      if(f.hints)ctl=csWithHints(ctl,f.hints);         // a description under each option
-    }else if(f.type==='bool'){
-      ctl=sbSelect(id,['Yes','No'],rec[f.k]?'Yes':'No');
-    }else if(f.type==='date'){
-      // apCD still carries the value on an <input id> — sbCollect reads .value unchanged.
-      ctl=apCD(id,sbDateToISO(raw),'Select date');
-    }else if(f.type==='isodate'){
-      ctl=apCD(id,/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw:'','Select date');
-    }else if(f.type==='textarea'){
-      ctl='<textarea class="ep-form-input" id="'+id+'" rows="3">'+sbEsc(raw)+'</textarea>';
-    }else{
-      ctl='<input class="ep-form-input" id="'+id+'" type="'+(f.type||'text')+'" value="'+sbEsc(raw)+'"'
-        +(f.readonly?' disabled':'')+'>';
-    }
+    /* {section:'Title'} heads the fields after it. */
+    if(f.section)return '<div class="lp-sb-section-title ep-sb-sec is-form">'+f.section+'</div>';
+    const ctl=sbEditCtl(prefix,f,rec);
     return '<div class="lp-sb-field"'+(f.full?' style="grid-column:1/-1"':'')+'><label>'+f.label
       +(f.req?' <span class="req">*</span>':'')
       +(f.readonly&&f.hint?' <span class="sb-field-hint">'+f.hint+'</span>':'')+'</label>'+ctl+'</div>';
@@ -1291,7 +1275,7 @@ function buildSbEditForm(prefix,fields,rec,onCancel,onSave){
 }
 function applySbEdit(prefix,fields,rec){
   fields.forEach(f=>{
-    if(f.readonly)return;
+    if(f.readonly||f.section)return;
     const val=sbVal(prefix+'-'+f.k);
     if(val===null)return;
     rec[f.k]=f.type==='bool'?val==='Yes'
@@ -1658,7 +1642,7 @@ function sbSaveEdit(key){
 function saveGeEdit(){
   const emp=globalEmpData.find(e=>e.id===geSelectedId);
   if(!emp)return;
-  applySbEdit('gesb',GE_EDIT_FIELDS,emp);
+  if(!epPanelSave('ge',emp,'gesb'))return;
   geEditMode=false;
   const id=geSelectedId;
   renderADTPage();          // the listing row shows name/dept/country too
@@ -1668,7 +1652,7 @@ function saveGeEdit(){
 function saveDeEdit(){
   const emp=directEmpData.find(e=>e.id===deSelectedId);
   if(!emp)return;
-  applySbEdit('desb',DE_EDIT_FIELDS,emp);
+  if(!epPanelSave('de',emp,'desb'))return;
   deEditMode=false;
   const id=deSelectedId;
   renderADTPage();
@@ -2912,11 +2896,11 @@ function resetListingFilters(pg){
    moment after each keystroke, so results narrow as the user types. The page
    repaints in place (patchDom), so the box keeps its focus and caret. */
 function lpSearchField(id,value,placeholder,applyCall,liveCall,suggest){
-  /* suggest = {rows:'fnName',pick:'fnName'}: type-ahead employee list under the
+  /* suggest = {rows:'fnName',pick:'fnName',none:'empty text'}: type-ahead list under the
      box (FR-05.3). Enter with nothing highlighted still runs applyCall. */
   if(suggest){
     return '<span class="lp-suggest-wrap"><input class="lp-search-input" id="'+id+'" type="text" placeholder="'+(placeholder||'Search')+'"'
-      +' value="'+attrSafe(value||'')+'" autocomplete="off"'
+      +' value="'+attrSafe(value||'')+'" autocomplete="off"'+(suggest.none?' data-none="'+attrSafe(suggest.none)+'"':'')
       +' oninput="lpSuggestInput(this,\''+suggest.rows+'\',\''+suggest.pick+'\')"'
       +' onkeydown="if(!lpSuggestKey(event,this)&&event.key===\'Enter\')'+applyCall+'"></span>';
   }
@@ -2930,7 +2914,7 @@ function lpSearchField(id,value,placeholder,applyCall,liveCall,suggest){
 let lpSuggestTimer=null,lpSuggestState=null;
 function lpSuggestWords(q){return String(q||'').toLowerCase().split(/\s+/).filter(Boolean);}
 function lpSuggestHits(words,e){
-  const hay=[e.name,e.empId,e.dept,e.email].map(function(v){return String(v||'').toLowerCase();}).join(' ');
+  const hay=[e.name,e.empId,e.dept,e.email,e.hay].map(function(v){return String(v||'').toLowerCase();}).join(' ');
   return words.every(function(w){return hay.indexOf(w)!==-1;});
 }
 function lpSuggestBold(text,words){
@@ -2960,8 +2944,8 @@ function lpSuggestOpen(el,rowsFn,pickFn){
   panel.innerHTML=list.length?list.map(function(e,i){
     return '<div class="lp-suggest-item" role="option" data-i="'+i+'" onmousedown="event.preventDefault();lpSuggestPick('+i+')">'
       +'<div class="lp-suggest-name">'+lpSuggestBold(e.name,words)+'</div>'
-      +'<div class="lp-suggest-sub">'+attrSafe(e.empId||'—')+' · '+attrSafe(e.dept||e.country||'—')+'</div></div>';
-  }).join(''):'<div class="lp-suggest-empty">No matching employees</div>';
+      +'<div class="lp-suggest-sub">'+(e.sub?lpSuggestBold(e.sub,words):attrSafe(e.empId||'—')+' · '+attrSafe(e.dept||e.country||'—'))+'</div></div>';
+  }).join(''):'<div class="lp-suggest-empty">'+(el.dataset.none||'No matching employees')+'</div>';
 }
 function lpSuggestClose(){
   clearTimeout(lpSuggestTimer);

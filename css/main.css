@@ -1949,23 +1949,37 @@ tr.lp-row-new>td{animation:lp-row-new-in 1.9s ease-out both}
 .prof-edit-btn{display:flex;align-items:center;gap:6px;padding:8px 18px;font-size:13px;margin-left:auto;flex-shrink:0}
 .prof-body{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
 @media(max-width:900px){.prof-body{grid-template-columns:1fr}}
-.prof-left,.prof-right{display:flex;flex-direction:column;gap:18px}
 /* Basic Details: the cards sit in the grid directly, two to a row, and each
    pair stretches to the taller of the two - so the left and right cards start
    and end on the same line instead of drifting apart down the page. */
 .prof-body--rows{align-items:stretch}
 .prof-body--rows>.ep-form-card{margin:0}
-.prof-body--rows .prof-stats-grid{height:calc(100% - 38px);grid-auto-rows:1fr}
-.prof-body--rows .prof-stat{display:flex;flex-direction:column;justify-content:center}
 .prof-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .prof-section-hdr .policy-section-title{margin-bottom:0}
 .prof-section-hdr svg{color:var(--gray)}
 .prof-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-/* Two columns is right inside the narrow left column of Basic Details. A card
-   that spans the full page - Bank Details - would stretch the same two columns
-   to twice the width of every other field in the profile, so it fills by size
-   instead and its fields end up the same width as the ones next door. */
-.prof-field-grid-wide{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+/* A card that spans the page takes three fields to a row, to read and to
+   edit; two where the page narrows, one on a phone (responsive.css). */
+.prof-field-grid-3,.ep-form-grid.prof-form-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1100px){.prof-field-grid-3,.ep-form-grid.prof-form-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.prof-page .prof-field-grid,.prof-page .ep-form-grid,.prof-page .ep-form-grid.prof-form-grid-3{grid-template-columns:minmax(0,1fr)}}
+.prof-stack{display:flex;flex-direction:column;gap:18px}
+.prof-stack>.ep-form-card{margin:0}
+.prof-bar{margin:0}
+.prof-form-foot{display:flex;justify-content:flex-end;gap:10px}
+.prof-inline-link{border:none;background:none;padding:0;margin-left:6px;font:inherit;font-size:12px;color:var(--btn-accent);cursor:pointer}
+.prof-inline-link:hover{text-decoration:underline}
+.hd-check.ep-second{width:auto;margin-top:18px;padding:0 14px}
+.ep-none{color:#9ca3af;font-weight:500}
+.ep-link{color:var(--btn-accent);text-decoration:none;overflow-wrap:anywhere}
+.ep-link:hover{text-decoration:underline}
+/* Employees panel: Basic Details in titled sections */
+.ep-sb-sec{margin:20px 0 10px}
+.ep-sb-sec.is-form{grid-column:1/-1;margin:10px 0 0}
+.ep-sb-sec.is-form:first-child{margin-top:0}
+/* One control height down the form, as form-system.css sets everywhere else. */
+.lp-sb-form-grid:has(.ep-sb-sec) input.ep-form-input{height:42px}
+.ep-sb-val span{min-width:0;overflow-wrap:anywhere}
 /* ── Profile → Change Password ── */
 .cp-sub{margin:-8px 0 18px;font-size:12.5px;color:var(--gray);line-height:1.5}
 .cp-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
@@ -2006,20 +2020,6 @@ tr.lp-row-new>td{animation:lp-row-new-in 1.9s ease-out both}
 .prof-field-body{min-width:0}
 .prof-field-label{font-size:10.5px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
 .prof-field-val{font-size:13px;font-weight:600;color:var(--navy);line-height:1.4;word-break:break-word}
-.prof-stats-card{}
-.prof-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.prof-stat{background:var(--light);border:1px solid var(--border);border-radius:10px;padding:14px 16px;text-align:center}
-.prof-stat-num{font-size:26px;font-weight:800;line-height:1.1;margin-bottom:4px}
-.prof-stat-lbl{font-size:11px;font-weight:500;color:var(--gray)}
-.prof-notif-list{display:flex;flex-direction:column;gap:0}
-.prof-notif-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #f1f5f9}
-.prof-notif-row:last-child{border-bottom:none;padding-bottom:0}
-.prof-notif-label{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:2px}
-.prof-notif-desc{font-size:11.5px;color:var(--gray)}
-.prof-toggle{width:38px;height:21px;border-radius:99px;background:#d1d5db;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s}
-.prof-toggle::after{content:'';position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.prof-toggle.on{background:var(--st-ok-fg)}
-.prof-toggle.on::after{transform:translateX(17px)}
 .prof-activity-list{display:flex;flex-direction:column;gap:0}
 .prof-activity-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}
 .prof-activity-row:last-child{border-bottom:none;padding-bottom:0}
