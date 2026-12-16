@@ -1846,6 +1846,12 @@ function avatarTone(v){
   return avatarHash(k)%AVATAR_TONES;
 }
 function avatarClass(v){return 'av-tone-'+avatarTone(v);}
+/* Feeds - Announcements and Notifications - are the one exception: there the
+   colour is the ROW's, not the person's. Four tones (blue, green, sand, rose)
+   in order, so any four rows running differ and the 5th starts again at the
+   1st. Nothing to store or send: the position is the colour. */
+const FEED_TONES=4;
+function feedToneClass(i){return 'av-tone-'+(i%FEED_TONES);}
 function avatarInitials(name){
   return avatarKey(name).split(' ').filter(Boolean).slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase();
 }
@@ -1870,7 +1876,7 @@ function avWatch(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',avWatch);
 else avWatch();
-const annTone=avatarTone,annInitials=avatarInitials;
+const annInitials=avatarInitials;
 const notifData=[
   {name:'Your Invoice is ready for review',cid:'234',time:'22 sec ago',pending:true,from:'Finance Team'},
   {name:'Your contract is created',cid:'544',time:'1 min ago',pending:false,from:'Karan Mehta'},
@@ -1904,7 +1910,7 @@ function notifListHTML(){
   /* Each unread row carries its own "Mark as read" (a tick, under the time).
      Index into notifData, not into the filtered list, so the button still
      points at the right notification while "Only Show Unread" is on. */
-  return list.map(n=>{const i=notifData.indexOf(n);
+  return list.map((n,row)=>{const i=notifData.indexOf(n);
     const go=n.go?` is-link" role="button" tabindex="0" onclick="atReqOpenFromNotif(${i})" onkeydown="if(event.key==='Enter')atReqOpenFromNotif(${i})`:'';
     const r=n.req;
     /* A correction request reads as: what it is, who asked for which kind,
@@ -1912,7 +1918,7 @@ function notifListHTML(){
     const detail=r?`<div class="np-req-who"><b>${r.who}</b> · ${r.kind}</div>`
       +`<div class="np-req-facts"><span class="np-req-fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${r.day}</span>`
       +`<span class="np-req-fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${r.to}</span></div>`:'';
-    return `<div class="np-item${n.pending?' is-unread':''}${go}${r?' is-req':''}" data-i="${i}">${(()=>{const src=n.from||(r&&r.who)||'ADT System';return '<div class="np-avatar av-tone-'+avatarTone(src)+'">'+avatarInitials(src)+'</div>';})()}<div class="np-body"><div class="np-row1"><div class="np-text">${n.name}</div><div class="np-time">${n.time}</div></div>${detail}<div class="np-row2">${r?'':(n.sub||'Contract ID - '+n.cid)}${n.pending?'<span class="np-pending">Pending</span><button type="button" class="np-read" title="Mark as read" aria-label="Mark as read" onclick="event.stopPropagation();notifMarkRead('+i+',this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Mark as read</span></button>':''}</div></div></div>`;
+    return `<div class="np-item${n.pending?' is-unread':''}${go}${r?' is-req':''}" data-i="${i}">${(()=>{const src=n.from||(r&&r.who)||'ADT System';return '<div class="np-avatar '+feedToneClass(row)+'">'+avatarInitials(src)+'</div>';})()}<div class="np-body"><div class="np-row1"><div class="np-text">${n.name}</div><div class="np-time">${n.time}</div></div>${detail}<div class="np-row2">${r?'':(n.sub||'Contract ID - '+n.cid)}${n.pending?'<span class="np-pending">Pending</span><button type="button" class="np-read" title="Mark as read" aria-label="Mark as read" onclick="event.stopPropagation();notifMarkRead('+i+',this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Mark as read</span></button>':''}</div></div></div>`;
   }).join('')||'<div style="padding:24px;text-align:center;color:var(--gray);font-size:12px">No unread notifications</div>';
 }
 /* One notification read. With "Only Show Unread" on, the row slides out

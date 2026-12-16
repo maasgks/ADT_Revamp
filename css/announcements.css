@@ -75,7 +75,7 @@
 .ann-row:is(:hover,:focus-visible) .ann-av{box-shadow:0 0 0 3px #fff,0 0 0 4px currentColor}
 .ann-row .ann-body{transition:transform var(--t-fast,170ms) var(--e-out)}
 .ann-row:is(:hover,:focus-visible) .ann-body{transform:translateX(2px)}
-/* Colour comes from .av-tone-0..5 in css/main.css (avatarTone, js/core.js),
+/* Colour comes from .av-tone-0..3 in css/main.css (feedToneClass, js/core.js),
    shared with the notification avatars. Only the size and shape live here. */
 .ann-av{width:34px;height:34px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:11px;font-weight:700;letter-spacing:.2px}

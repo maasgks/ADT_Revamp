@@ -38,8 +38,8 @@ function annAgo(iso){
   if(days<31){const w=Math.floor(days/7);return w+' week'+(w===1?'':'s')+' ago';}
   return cdLabel(iso.slice(0,10));
 }
-/* annTone / annInitials now live in js/core.js as avatarTone / avatarInitials
-   (aliased there), so notification avatars use the same tints. */
+/* annInitials lives in js/core.js as avatarInitials; avatar colours come from
+   feedToneClass there, shared with Notifications. */
 /* The profile menu's announcements switch (js/dash-preview.js). Off shows the
    empty state, so both states can be demoed without editing empAnnouncements. */
 let annShow=true;
@@ -71,11 +71,10 @@ function annSorted(){
    said it and when. The text itself is read in the drawer. Clicking one opens the
    reading drawer at that post; "View all" opens it at the top.
 
-   NO COLOUR PER PERSON. Every avatar is the same neutral chip; who someone is
-   is said in words ("Priya Sharma · HR"), not by a hue a reader has to learn
-   and that runs out as soon as there are more posters than colours. Colour is
-   left for the two things that are states: a blue dot for New, a pin for
-   Pinned. */
+   THE COLOUR IS THE ROW, NOT THE PERSON. Four tones in order, the 5th row as
+   the 1st (feedToneClass), only to keep neighbouring rows apart. Who someone
+   is, is said in words ("Priya Sharma · HR"). New is a blue dot, Pinned a
+   pin. */
 const ANN_VISIBLE=3;
 const ANN_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24z"/></svg>';
 const ANN_ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
@@ -86,10 +85,10 @@ function annMarks(a){
   return (a.pinned?'<span class="ann-pin" title="Pinned" aria-label="Pinned">'+ANN_PIN+'</span>':'');
 }
 function annListHTML(list){
-  return '<ul class="ann-list">'+list.slice(0,ANN_VISIBLE).map(function(a){
+  return '<ul class="ann-list">'+list.slice(0,ANN_VISIBLE).map(function(a,i){
     const from=a.from==='manager'?'manager':'hr';
     return '<li><button type="button" class="ann-row" onclick="annOpen('+annId(a)+')">'
-      +'<span class="ann-av av-tone-'+annTone(a.author)+'" aria-hidden="true">'+sbEsc(annInitials(a.author))+'</span>'
+      +'<span class="ann-av '+feedToneClass(i)+'" aria-hidden="true">'+sbEsc(annInitials(a.author))+'</span>'
       +'<span class="ann-body">'
         +'<span class="ann-head">'+annMarks(a)+'<span class="ann-title">'+sbEsc(a.title)+'</span></span>'
         +'<span class="ann-meta"><b>'+sbEsc(a.author)+'</b><span>'+ANN_ROLE[from]+'</span>'
@@ -204,7 +203,7 @@ function annCardHTML(a,i){
   const full=isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
   return '<article class="ann-card'+(id===annFocus?' is-focus':'')+(a.pinned?' is-pinned':'')+'" style="animation-delay:'+Math.min(i,6)*45+'ms">'
     +'<div class="ann-card-top">'
-      +'<span class="ann-av av-tone-'+annTone(a.author)+'" aria-hidden="true">'+sbEsc(annInitials(a.author))+'</span>'
+      +'<span class="ann-av '+feedToneClass(i)+'" aria-hidden="true">'+sbEsc(annInitials(a.author))+'</span>'
       +'<div class="ann-card-who"><b>'+sbEsc(a.author)+'</b><span>'+ANN_ROLE[annFromKey(a)]+'</span></div>'
       +'<time class="ann-card-when" datetime="'+sbEsc(a.when)+'">'+annAgo(a.when)+'</time>'
     +'</div>'
