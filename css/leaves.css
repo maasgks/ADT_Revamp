@@ -243,7 +243,7 @@ tr.lp-row-selected>td:first-child,
 .ep-form-full{grid-column:1/-1}
 /* CUSTOM SELECT (apCS) */
 .cs-wrap{position:relative;width:100%}
-.cs-trigger{width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r-control);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer;font-size:13px;color:var(--navy);font-family:inherit;outline:none;transition:.15s;box-sizing:border-box;text-align:left;gap:8px}
+.cs-trigger{width:100%;height:42px;border:1px solid var(--border);border-radius:var(--r-control);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer;font-size:13px;color:var(--navy);font-family:inherit;outline:none;transition:.15s;box-sizing:border-box;text-align:left;gap:8px}
 .cs-trigger.cs-placeholder .cs-value{color:#b0b8c4}
 .cs-trigger.cs-open{border-color:var(--orange);box-shadow:0 0 0 2px rgba(26,26,26,.08)}
 .cs-chevron{transition:transform .2s;flex-shrink:0;color:#6b7280}
@@ -286,7 +286,7 @@ tr.lp-row-selected>td:first-child,
    sharing the trigger geometry and the shadow/radius language of .cs-* above so
    a date filter and a status filter read as one row of controls. */
 .cd-wrap{position:relative;width:100%}
-.cd-trigger{width:100%;height:42px;border:1.5px solid var(--border);border-radius:var(--r-control);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer;font-size:13px;color:var(--navy);font-family:inherit;outline:none;transition:.15s;box-sizing:border-box;text-align:left;gap:8px}
+.cd-trigger{width:100%;height:42px;border:1px solid var(--border);border-radius:var(--r-control);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer;font-size:13px;color:var(--navy);font-family:inherit;outline:none;transition:.15s;box-sizing:border-box;text-align:left;gap:8px}
 .cd-trigger.cd-placeholder .cd-value{color:#b0b8c4}
 .cd-trigger.cd-open{border-color:var(--orange);box-shadow:0 0 0 2px rgba(26,26,26,.08)}
 .cd-trigger:hover:not(.cd-open){border-color:#cbd5e1}
