@@ -7766,41 +7766,18 @@ function buildMyProfileHTML(){
    card and the tab bar stay in the DOM, which is what lets the underline
    marker travel between tabs instead of being rebuilt under it. */
 function buildProfTabContent(){
-  const iShield='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
-  const iCal='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-  const iLock='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
-  const iKey='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>';
   const iCheck='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
   const iPaperclip='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
   const iUpload='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
   const iDl='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 
-  const fc=(ico,label,val)=>`<div class="prof-field"><div class="prof-field-icon">${ico}</div><div class="prof-field-body"><div class="prof-field-label">${label}</div><div class="prof-field-val">${val}</div></div></div>`;
 
   let tabContent='';
   const pe=typeof empProfPerson==='function'?empProfPerson():null;
 
   /* Basic Details, Bank Details and Assigned Assets come from the field list
      shared with the Employees panels: js/emp-profile.js. */
-  if(profTab==='basic-details'){
-    const activities=pe?empLogs(pe).slice(0,5).map(a=>({action:sbEsc(a.status),time:a.date+', '+a.time})):[
-      {action:'Logged in',time:'Today, 9:41 AM'},
-      {action:'Updated leave policy — Casual Leave',time:'Yesterday, 3:15 PM'},
-      {action:'Added contract for Antar Testemp',time:'Jun 24, 11:02 AM'},
-      {action:'Approved payroll for Jun 2026',time:'Jun 22, 9:00 AM'},
-      {action:'Created new team — Engineering',time:'Jun 20, 2:30 PM'},
-    ];
-    const recent=epCard('Recent Activity',`<div class="prof-activity-list">
-            ${activities.map((a,i)=>`<div class="prof-activity-row"><div class="prof-activity-dot${i===0?' active':''}"></div><div class="prof-activity-body"><div class="prof-activity-action">${a.action}</div><div class="prof-activity-time">${a.time}</div></div></div>`).join('')}
-          </div>`);
-    const security=epCard('Security',`<div class="prof-field-grid">
-            ${fc(iLock,'Password','••••••••••  <button class="prof-inline-link" onclick="setProfTab(\'change-password\')">Change</button>')}
-            ${fc(iKey,'Two-Factor Auth','<span class="lp-status-badge tone-ok">Enabled</span>')}
-            ${fc(iCal,'Last Password Change','15 May 2026')}
-            ${fc(iShield,'Active Sessions','1 device')}
-          </div>`);
-    tabContent=epBasicHTML(pe?recent:`<div class="prof-body prof-body--rows">${security}${recent}</div>`);
-  }
+  if(profTab==='basic-details')tabContent=epBasicHTML();
 
   else if(profTab==='bank-details')tabContent=epBankHTML();
 
