@@ -244,9 +244,6 @@
 .emp-sm .emp-sm-inputs:not(:has(.emp-log-input:not([hidden]):not(:empty))){display:none}
 .emp-sm .lp-logs-form-textarea{margin-bottom:0}
 .emp-sm .emp-log-note{margin:0}
-/* The Contracts popup this one borrows (.ct-sm) zeroes the form's bottom
-   margin, which put the Comment box flush against the footer. */
-.ct-modal.emp-sm>.ep-form-grid{margin-bottom:26px}
 
 /* Cancel Onboarding blocking popup */
 .emp-block-overlay{z-index:600}
@@ -259,7 +256,6 @@
 .emp-block-sec{border:1px solid #eef0f3;border-radius:10px;padding:9px 12px;margin-bottom:10px}
 .emp-block-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px}
 .emp-block-list{margin:0;padding-left:20px;font-size:12px;color:#475569;line-height:1.6}
-.emp-block .ct-modal-foot{margin-top:26px}
 
 /* Return-to-employee bar on the Assets / IT Access listings */
 /* The way back to the employee's log: a card at the top of Assets / IT

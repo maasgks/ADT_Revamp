@@ -1614,7 +1614,7 @@ function empReturnTo(){
    sidebar click drops it. Also the moment to catch an LWD that has passed. */
 function empNavHook(pg){
   var keep=empNavKeep;empNavKeep=false;
-  empLogModal=null;empAxCtx=null;empCloseCancelBlock();
+  empLogModal=null;empAxCtx=null;empCloseCancelBlock();epDrop();
   empSweepLwd();
   if(!keep){
     empReturn=null;

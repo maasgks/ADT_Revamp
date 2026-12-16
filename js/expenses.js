@@ -156,7 +156,7 @@ const EXP_ICO={
 
 /* ── State ─────────────────────────────────────────────────────────────── */
 let expSelectedId=null,expTab='basic-details';
-let expCatF='',expStatusF='',expDateF='',expQ='';
+let expEmpF='',expCatF='',expStatusF='',expDateF='',expQ='';
 let expLogScope='expense',expLogLineId=null;
 /* One edit at a time: the claim's basic details, or one line item ('new' for
    + Add Line Item). The draft is read back from the form on every repaint. */
@@ -167,6 +167,7 @@ let expModalOpen=false;
    Only the filters someone actually reaches for:
      Search        - a claim is looked up by what you know: title, key,
                      employee name, ID or email.
+     Employee      - "everything Prem has claimed".
      Category      - "all travel claims this month".
      Expense Date  - "what was spent on the 2nd".
      Status        - every status; the three quick tiles set the same
@@ -175,6 +176,7 @@ let expModalOpen=false;
    queue by either, and both are on the panel. */
 function expRows(){
   return expensesData.filter(function(r){
+    if(expEmpF&&r.name!==expEmpF)return false;
     if(expCatF&&r.category!==expCatF)return false;
     if(expStatusF&&r.status!==expStatusF)return false;
     /* Expense Date: any claim with a line item spanning that day. */
@@ -182,20 +184,43 @@ function expRows(){
     return true;
   });
 }
+/* Who the Employee filter offers: everyone with a claim, A to Z. A name with
+   no claims would only ever empty the table. */
+function expEmpNames(){
+  return expensesData.map(function(r){return r.name;}).filter(function(n,i,a){return n&&a.indexOf(n)===i;}).sort();
+}
+/* One rule for the table and the suggestions: every typed word is somewhere in
+   the claim, so "prem travel" and "EXP-293" both find it. */
+function expHay(r){
+  return Object.keys(r).map(function(k){return typeof r[k]==='string'||typeof r[k]==='number'?r[k]:'';}).concat(expKey(r)).join(' ').toLowerCase();
+}
+function expSearchRows(){
+  const words=lpSuggestWords(expQ);
+  return expRows().filter(function(r){const h=expHay(r);return words.every(function(w){return h.indexOf(w)>=0;});});
+}
+/* Type-ahead under the search box (lpSuggest, js/core.js). Picking a claim
+   narrows the table to it and opens its panel, as on Employees. */
+function expSuggestRows(){
+  return expRows().map(function(r){
+    return {id:r.id,name:r.title,sub:expKey(r)+' · '+r.name+' · '+r.category,hay:expHay(r)};
+  });
+}
+function expPickSuggest(e){expQ=e.name;expSelectedId=null;renderADTPage();openExpSidebar(e.id);}
 function expToggleStat(v){expStatusF=expStatusF===v?'':v;expSelectedId=null;renderADTPage();}
 function applyExpFilters(){
   const pick=function(id,all){const v=getCSValue(id);return v&&v!==all?v:'';};
+  expEmpF=pick('exp-f-emp','All Employees');
   expCatF=pick('exp-f-cat','All Categories');
   expStatusF=pick('exp-f-status','All Statuses');
   expDateF=getCDValue('exp-f-date');
   expQ=lpSearchValue('exp-f-q');
   expSelectedId=null;renderADTPage();
 }
-function resetExpFilters(){expCatF='';expStatusF='';expDateF='';expQ='';expSelectedId=null;renderADTPage();}
+function resetExpFilters(){expEmpF='';expCatF='';expStatusF='';expDateF='';expQ='';expSelectedId=null;renderADTPage();}
 
 /* Export Filtered: exactly the rows the filters leave, as a CSV. */
 function expExport(){
-  const rows=lpSearchRows(expRows(),expQ);
+  const rows=expSearchRows();
   if(!rows.length){showToast('Nothing to export','info','No expense matches the current filters.');return;}
   const head=['S.No','Key','Title','Claim For','Employee Id','Employee Email','Expense Category','Total Amount','Currency',
     'Date Of Exp.','Status','Application Type','Applied On','Reimbursed On'];
@@ -603,9 +628,9 @@ function expSaveLine(){
 /* ── Listing ───────────────────────────────────────────────────────────── */
 function buildExpensesHTML(){
   const count=function(s){return expensesData.filter(function(r){return r.status===s;}).length;};
-  const shown=lpSearchRows(expRows(),expQ);
+  const shown=expSearchRows();
   if(expSelectedId&&!shown.some(function(r){return r.id===expSelectedId;}))expSelectedId=null;
-  const pgn=listPage('expenses',[expCatF,expStatusF,expDateF,expQ].join('|'),shown.map(function(r,i){
+  const pgn=listPage('expenses',[expEmpF,expCatF,expStatusF,expDateF,expQ].join('|'),shown.map(function(r,i){
     /* The listing answers "which claim, whose, how much, where is it". Email,
        Employee Id, Claim For, Application Type, the expense dates, Applied On
        and Reimbursed On are all in the panel's Basic Details. */
@@ -629,11 +654,12 @@ function buildExpensesHTML(){
     +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
-    +lpSearchField('exp-f-q',expQ,'Search expenses','applyExpFilters()')
+    +lpSearchField('exp-f-q',expQ,'Search expenses','applyExpFilters()',null,{rows:'expSuggestRows',pick:'expPickSuggest',none:'No matching expenses'})
+    +axCS('exp-f-emp',expEmpNames(),expEmpF,'All Employees')
     +apCS('exp-f-cat',EXP_CATEGORIES,expCatF,'All Categories')
     +apCS('exp-f-status',EXP_STATUSES,expStatusF,'All Statuses')
     +apCD('exp-f-date',expDateF,'Expense Date')
-    +clearFiltersBtn([expCatF,expStatusF,expDateF,expQ],'resetExpFilters()')
+    +clearFiltersBtn([expEmpF,expCatF,expStatusF,expDateF,expQ],'resetExpFilters()')
     +'<button class="lp-pill-search" onclick="applyExpFilters()">Search</button>'
     +'</div></div>'
     /* Three tiles: the standard strip, equal widths, sharing the filter row. */

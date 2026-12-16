@@ -515,19 +515,6 @@ td > .hr-action-btn:only-child{width:100%;justify-content:center}
 .csm-chat-name{font-size:var(--ds-body);font-weight:600;color:var(--navy);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .csm-chat-time{font-size:var(--ds-caption);color:var(--gray)}
 .csm-chat-chevron{width:16px;height:16px;color:#94a3b8;flex-shrink:0}
-.emp-payslip-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f3f5}
-.emp-payslip-row:last-child{border-bottom:0;padding-bottom:0}
-.emp-payslip-month{font-size:var(--ds-body);font-weight:600;color:var(--navy);margin-bottom:2px}
-.emp-payslip-sub{font-size:var(--ds-caption);color:var(--gray)}
-.emp-payslip-amount{font-size:var(--ds-title);font-weight:700;color:var(--navy);text-align:right;margin-bottom:3px}
-.emp-doc-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f3f5}
-.emp-doc-row:last-child{border-bottom:0;padding-bottom:0}
-/* uniform action column: every row button matches the widest label ("Download") */
-.emp-doc-row .hr-action-btn{min-width:92px;flex-shrink:0}
-.emp-doc-icon{width:30px;height:30px;border-radius:7px;background:#f1f3f5;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.emp-doc-icon svg{width:13px;height:13px;stroke:var(--navy);fill:none;stroke-width:1.8}
-.emp-doc-name{font-size:var(--ds-body);font-weight:600;color:var(--navy);margin-bottom:1px}
-.emp-doc-date{font-size:var(--ds-caption);color:var(--gray)}
 .emp-upcoming-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f1f3f5}
 .emp-upcoming-row:last-child{border-bottom:0;padding-bottom:0}
 .emp-upcoming-date{width:36px;height:36px;border-radius:8px;background:#f8f9fb;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
@@ -974,6 +961,3 @@ td > .hr-action-btn:only-child{width:100%;justify-content:center}
    one height, so the two read as the same kind of control from across the
    page - the icon in Apply Leave used to make it 22px wider. */
 .dash-cta{min-width:140px}
-/* Documents & Compliance row actions: the standard 34px button (not the 28px
-   in-row size), one width for all, so Download and Sign line up as a column. */
-.emp-doc-btn{min-width:104px;flex-shrink:0}

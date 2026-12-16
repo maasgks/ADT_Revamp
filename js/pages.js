@@ -223,30 +223,13 @@ function renderDeSidebar(){
     +'<div class="lp-isb-right"><button class="lp-isb-close" onclick="closeDeSidebar()" title="Close"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
     +'</div>';
   const d='<span style="color:#9ca3af">--</span>';
-  const v=(x)=>x&&x!=='--'?x:d;
-  const iP='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-  const iB='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>';
-  const iI='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h.01M10 12h4"/></svg>';
-  const iPin='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
-  const iBag='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>';
-  const iCal='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-  const iDoc='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
-  const iPhone='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.2.73.43 1.44.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.9-.87a2 2 0 0 1 2.11-.45c1.37.27 2.08.5 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg>';
-  const iMail='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
-  const fc=(ico,label,val)=>'<div class="lp-sb-field-card"><div class="lp-sb-field-icon">'+ico+'</div><div class="lp-sb-field-content"><div class="lp-sb-field-label">'+label+'</div><div class="lp-sb-field-value">'+val+'</div></div></div>';
   let body='';
   if(deTab==='basic-details'&&deEditMode){
     body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.dept],status:empLifeBadge(emp.status),editing:true})
-      +buildSbEditForm('desb',DE_EDIT_FIELDS,emp,'cancelDeEdit','saveDeEdit');
+      +buildSbEditForm('desb',epPanelFields('de',emp),emp,'cancelDeEdit','saveDeEdit');
   }else if(deTab==='basic-details'){
     body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.dept],status:empLifeBadge(emp.status),edit:editBtn})
-      +'<div class="lp-sb-detail-grid">'
-      +fc(iP,'Name',v(emp.name))+fc(iB,'Department',v(emp.dept))
-      +fc(iI,'Employee ID',v(emp.empId))+fc(iPin,'Branch',v(emp.branch))
-      +fc(iBag,'Job Title',v(emp.jobTitle))+fc(iCal,'Joining Date',v(emp.joinDate))
-      +fc(iDoc,'Description',v(emp.desc))+fc(iPhone,'Contact Number',v(emp.contact))
-      +fc(iMail,'Email',v(emp.email))
-      +'</div>';
+      +epPanelHTML('de',emp);
   }else if(deTab==='bank-details'){
     const bankData=[
       {loc:'INDIA',pay:'',bank:'ICICI'},
@@ -415,32 +398,13 @@ function renderGeSidebar(){
     +'<div class="lp-isb-right"><button class="lp-isb-close" onclick="closeGeSidebar()" title="Close"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
     +'</div>';
   const d='<span style="color:#9ca3af">--</span>';
-  const v=(x)=>x&&x!=='--'?x:d;
-  const iP='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-  const iB='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>';
-  const iI='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h.01M10 12h4"/></svg>';
-  const iPin='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 6.9 8 11.7z"/></svg>';
-  const iGlobe='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
-  const iBag='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>';
-  const iCal='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-  const iDoc='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
-  const iPhone='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.2.73.43 1.44.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.9-.87a2 2 0 0 1 2.11-.45c1.37.27 2.08.5 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg>';
-  const iMail='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
-  const iTag='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
-  const fc=(ico,label,val)=>'<div class="lp-sb-field-card"><div class="lp-sb-field-icon">'+ico+'</div><div class="lp-sb-field-content"><div class="lp-sb-field-label">'+label+'</div><div class="lp-sb-field-value">'+val+'</div></div></div>';
   let body='';
   if(geTab==='basic-details'&&geEditMode){
     body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.country],status:empLifeBadge(emp.status),editing:true})
-      +buildSbEditForm('gesb',GE_EDIT_FIELDS,emp,'cancelGeEdit','saveGeEdit');
+      +buildSbEditForm('gesb',epPanelFields('ge',emp),emp,'cancelGeEdit','saveGeEdit');
   }else if(geTab==='basic-details'){
     body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.country],status:empLifeBadge(emp.status),edit:editBtn})
-      +'<div class="lp-sb-detail-grid">'
-      +fc(iP,'Name',v(emp.name))+fc(iB,'Department',v(emp.dept))
-      +fc(iI,'Employee ID',v(emp.empId))+fc(iGlobe,'Country',v(emp.country))
-      +fc(iBag,'Job Title',v(emp.jobTitle))+fc(iTag,'Worker Type',v(emp.workerType))
-      +fc(iCal,'Joining Date',v(emp.joinDate))+fc(iDoc,'Description',v(emp.desc))
-      +fc(iPhone,'Contact Number',v(emp.contact))+fc(iMail,'Email',v(emp.email))
-      +'</div>';
+      +epPanelHTML('ge',emp);
   }else if(geTab==='bank-details'){
     const bankData=[
       {loc:'Germany',pay:'Emma Schmidt',bank:'Deutsche Bank'},
@@ -7673,6 +7637,7 @@ function buildSwitchEntityHTML(){
    scroll position is left where the user put it. */
 function setProfTab(tab){
   if(profTab===tab)return;
+  epCollect();epBankAdd=false;          // keep an open Edit Profile draft
   profTab=tab;
   const body=profTabBody();
   if(!body){refreshProfile();return;}
@@ -7767,6 +7732,7 @@ function buildMyProfileHTML(){
   const profTabs=[
     {id:'basic-details',label:'Basic Details'},
     {id:'bank-details',label:'Bank Details'},
+    {id:'assigned-assets',label:'Assigned Assets'},
     {id:'attachments',label:'Attachments'},
     {id:'salary-slip',label:'Salary Slip'},
     {id:'leaves-holidays',label:'Leaves'},
@@ -7777,18 +7743,19 @@ function buildMyProfileHTML(){
   /* An employee arriving from their dashboard (Upload Documents) sees their
      own profile; everyone else sees the signed-in admin's. */
   const pe=typeof empProfPerson==='function'?empProfPerson():null;
+  const who=epPerson();
   const heroCard=`
     <div class="prof-hero-card">
       <div class="prof-avatar-wrap">
-        <div class="prof-avatar">${pe?empInitials(pe.name):'MI'}</div>
+        <div class="prof-avatar">${empInitials(who.name)}</div>
         <div class="prof-avatar-badge">${iCheck}</div>
       </div>
       <div class="prof-hero-info">
-        <div class="prof-hero-name">${pe?sbEsc(pe.name):'Meera Iyer'}</div>
+        <div class="prof-hero-name">${sbEsc(who.name)}</div>
         <div class="prof-hero-role"><span class="prof-role-badge">${pe?'Employee':'Admin'}</span><span class="prof-hero-entity"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Dhi Hyperlocal</span></div>
         <div class="prof-hero-meta">${pe?sbEsc(pe.empId)+' &nbsp;·&nbsp; '+sbEsc(pe.jobTitle||'')+' &nbsp;·&nbsp; Employee Status: '+sbEsc(pe.status):'Last login: Today, 9:41 AM &nbsp;·&nbsp; Member since Jan 2024'}</div>
       </div>
-      <button class="ep-save-btn prof-edit-btn">${iEdit} Edit Profile</button>
+      ${epEdit?'':`<button class="ep-save-btn prof-edit-btn" onclick="epStartEdit()">${iEdit} Edit Profile</button>`}
     </div>`;
 
   return `<div class="ep-page prof-page">${heroCard}${tabBar}<div class="prof-tab-body">${buildProfTabContent()}</div></div>`;
@@ -7799,20 +7766,13 @@ function buildMyProfileHTML(){
    card and the tab bar stay in the DOM, which is what lets the underline
    marker travel between tabs instead of being rebuilt under it. */
 function buildProfTabContent(){
-  const iUser='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-  const iMail='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
-  const iPhone='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.2.73.43 1.44.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.9-.87a2 2 0 0 1 2.11-.45c1.37.27 2.08.5 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
   const iShield='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
-  const iGlobe='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
   const iCal='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
   const iLock='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
   const iKey='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>';
-  const iBell='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
   const iCheck='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
   const iPaperclip='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
   const iUpload='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
-  const iBank='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
-  const iHash='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>';
   const iDl='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 
   const fc=(ico,label,val)=>`<div class="prof-field"><div class="prof-field-icon">${ico}</div><div class="prof-field-body"><div class="prof-field-label">${label}</div><div class="prof-field-val">${val}</div></div></div>`;
@@ -7820,131 +7780,31 @@ function buildProfTabContent(){
   let tabContent='';
   const pe=typeof empProfPerson==='function'?empProfPerson():null;
 
-  if(profTab==='basic-details'&&pe){
-    const v=x=>x&&x!=='--'?sbEsc(x):'<span style="color:#9ca3af">—</span>';
-    const recent=empLogs(pe).slice(0,5);
-    tabContent=`<div class="prof-body">
-      <div class="prof-left">
-        <div class="ep-form-card">
-          <div class="prof-section-hdr"><span class="policy-section-title">Personal Information</span></div>
-          <div class="prof-field-grid">
-            ${fc(iUser,'Full Name',v(pe.name))}
-            ${fc(iMail,'Email Address',v(pe.email))}
-            ${fc(iPhone,'Phone Number',v(pe.contact))}
-            ${fc(iGlobe,'Country',v(pe.country||'India'))}
-          </div>
-        </div>
-        <div class="ep-form-card">
-          <div class="prof-section-hdr"><span class="policy-section-title">Work Details</span></div>
-          <div class="prof-field-grid">
-            ${fc(iShield,'Job Title',v(pe.jobTitle))}
-            ${fc(iUser,'Department',v(pe.dept))}
-            ${fc(iGlobe,'Entity','Dhi Hyperlocal')}
-            ${fc(iCal,'Joining Date',v(pe.joinDate))}
-            ${fc(iUser,'Employee ID',v(pe.empId))}
-            ${fc(iShield,'Employee Status',empLifeBadge(pe.status))}
-          </div>
-        </div>
-      </div>
-      <div class="prof-right">
-        <div class="ep-form-card">
-          <div class="prof-section-hdr"><span class="policy-section-title">Recent Activity</span></div>
-          <div class="prof-activity-list">
-            ${recent.map((a,i)=>`<div class="prof-activity-row"><div class="prof-activity-dot${i===0?' active':''}"></div><div class="prof-activity-body"><div class="prof-activity-action">${sbEsc(a.status)}</div><div class="prof-activity-time">${a.date}, ${a.time}</div></div></div>`).join('')}
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
-
-  else if(profTab==='basic-details'){
-    const activities=[
+  /* Basic Details, Bank Details and Assigned Assets come from the field list
+     shared with the Employees panels: js/emp-profile.js. */
+  if(profTab==='basic-details'){
+    const activities=pe?empLogs(pe).slice(0,5).map(a=>({action:sbEsc(a.status),time:a.date+', '+a.time})):[
       {action:'Logged in',time:'Today, 9:41 AM'},
       {action:'Updated leave policy — Casual Leave',time:'Yesterday, 3:15 PM'},
       {action:'Added contract for Antar Testemp',time:'Jun 24, 11:02 AM'},
       {action:'Approved payroll for Jun 2026',time:'Jun 22, 9:00 AM'},
       {action:'Created new team — Engineering',time:'Jun 20, 2:30 PM'},
     ];
-    const notifRows=[
-      {label:'Contract updates',desc:'Notify when a contract status changes',on:true},
-      {label:'Payroll processed',desc:'Notify when payroll run is completed',on:true},
-      {label:'Leave requests',desc:'Notify on new leave approvals or rejections',on:false},
-      {label:'System alerts',desc:'Critical platform and security alerts',on:true},
-    ];
-    const toggle=(on)=>`<div class="prof-toggle${on?' on':''}"></div>`;
-    tabContent=`<div class="prof-body prof-body--rows">
-      <!-- Paired rows, not two free columns: each left card shares a row
-           with the right card beside it, so their tops and bottoms line up. -->
-        <div class="ep-form-card">
-          <div class="prof-section-hdr"><span class="policy-section-title">Personal Information</span></div>
-          <div class="prof-field-grid">
-            ${fc(iUser,'Full Name','Meera Iyer')}
-            ${fc(iMail,'Email Address','meera@testemp.com')}
-            ${fc(iPhone,'Phone Number','+91 98765 43210')}
-            ${fc(iGlobe,'Country','India')}
-            ${fc(iCal,'Date of Birth','15 Mar 1990')}
-            ${fc(iUser,'Gender','Female')}
-          </div>
-        </div>
-        <div class="ep-form-card prof-stats-card">
-          <div class="prof-section-hdr"><span class="policy-section-title">Activity Overview</span></div>
-          <div class="prof-stats-grid">
-            <div class="prof-stat"><div class="prof-stat-num" style="color:var(--orange)">24</div><div class="prof-stat-lbl">Contracts Managed</div></div>
-            <div class="prof-stat"><div class="prof-stat-num" style="color:#16a34a">8</div><div class="prof-stat-lbl">Policies Configured</div></div>
-            <div class="prof-stat"><div class="prof-stat-num" style="color:#2563eb">142</div><div class="prof-stat-lbl">Actions This Month</div></div>
-            <div class="prof-stat"><div class="prof-stat-num" style="color:#7c3aed">3</div><div class="prof-stat-lbl">Teams Managed</div></div>
-          </div>
-        </div>
-        <div class="ep-form-card">
-          <div class="prof-section-hdr"><span class="policy-section-title">Work Details</span></div>
-          <div class="prof-field-grid">
-            ${fc(iShield,'Role','Admin')}
-            ${fc(iUser,'Department','Human Resources')}
-            ${fc(iGlobe,'Entity','Dhi Hyperlocal')}
-            ${fc(iCal,'Joined','01 Jan 2024')}
-            ${fc(iUser,'Employee ID','EMP-00211')}
-            ${fc(iUser,'Reports To','Rahul Mehta')}
-          </div>
-        </div>
-        <div class="ep-form-card">
-          <div class="prof-section-hdr"><span class="policy-section-title">Notification Preferences</span>${iBell}</div>
-          <div class="prof-notif-list">
-            ${notifRows.map(n=>`<div class="prof-notif-row"><div><div class="prof-notif-label">${n.label}</div><div class="prof-notif-desc">${n.desc}</div></div>${toggle(n.on)}</div>`).join('')}
-          </div>
-        </div>
-        <div class="ep-form-card">
-          <div class="prof-section-hdr"><span class="policy-section-title">Security</span></div>
-          <div class="prof-field-grid">
-            ${fc(iLock,'Password','••••••••••  <span style="font-size:11px;color:var(--orange);cursor:pointer;font-weight:600;margin-left:6px">Change</span>')}
-            ${fc(iKey,'Two-Factor Auth','<span style="color:#16a34a;font-weight:600;font-size:12px">Enabled</span>')}
-            ${fc(iCal,'Last Password Change','15 May 2026')}
-            ${fc(iShield,'Active Sessions','<span style="font-size:12px">1 device &nbsp;<span style="color:var(--orange);cursor:pointer;font-weight:600">Manage</span></span>')}
-          </div>
-        </div>
-        <div class="ep-form-card">
-          <div class="prof-section-hdr"><span class="policy-section-title">Recent Activity</span></div>
-          <div class="prof-activity-list">
+    const recent=epCard('Recent Activity',`<div class="prof-activity-list">
             ${activities.map((a,i)=>`<div class="prof-activity-row"><div class="prof-activity-dot${i===0?' active':''}"></div><div class="prof-activity-body"><div class="prof-activity-action">${a.action}</div><div class="prof-activity-time">${a.time}</div></div></div>`).join('')}
-          </div>
-        </div>
-    </div>`;
+          </div>`);
+    const security=epCard('Security',`<div class="prof-field-grid">
+            ${fc(iLock,'Password','••••••••••  <button class="prof-inline-link" onclick="setProfTab(\'change-password\')">Change</button>')}
+            ${fc(iKey,'Two-Factor Auth','<span class="lp-status-badge tone-ok">Enabled</span>')}
+            ${fc(iCal,'Last Password Change','15 May 2026')}
+            ${fc(iShield,'Active Sessions','1 device')}
+          </div>`);
+    tabContent=epBasicHTML(pe?recent:`<div class="prof-body prof-body--rows">${security}${recent}</div>`);
   }
 
-  else if(profTab==='bank-details'){
-    tabContent=`<div class="ep-form-card">
-      <div class="prof-section-hdr"><span class="policy-section-title">Bank Account Details</span></div>
-      <div class="prof-field-grid prof-field-grid-wide">
-        ${fc(iGlobe,'Country / Location','India')}
-        ${fc(iUser,'Account Holder Name','Meera Iyer')}
-        ${fc(iBank,'Bank Name','ICICI Bank')}
-        ${fc(iHash,'Account Number','3456 7890 1234')}
-        ${fc(iKey,'IFSC Code','ICIC0001234')}
-        ${fc(iShield,'Swift Code','ICICINBB')}
-        ${fc(iGlobe,'Currency','INR')}
-        ${fc(iMail,'Linked Email','pallavi@dhihyperlocal.com')}
-      </div>
-    </div>`;
-  }
+  else if(profTab==='bank-details')tabContent=epBankHTML();
+
+  else if(profTab==='assigned-assets')tabContent=epAssetsHTML();
 
   else if(profTab==='attachments'){
     const iTrash='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
@@ -7998,8 +7858,8 @@ function buildProfTabContent(){
     const rows=months.map((m,i)=>`<tr>
       <td class="csag-td csag-num">${i+1}</td>
       <td class="csag-td"><div class="lp-c-main">${m}</div></td>
-      <td class="csag-td">Meera Iyer</td>
-      <td class="csag-td">EMP-00211</td>
+      <td class="csag-td">${sbEsc(epPerson().name)}</td>
+      <td class="csag-td">${sbEsc(epPerson().empId)}</td>
       <td class="csag-td"><span class="lp-status-badge tone-ok">Generated</span></td>
       <td class="csag-td csag-act"><button class="att-row-btn" title="Download ${m}">${iDl}</button></td>
     </tr>`).join('');

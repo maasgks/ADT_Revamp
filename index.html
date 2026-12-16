@@ -9,9 +9,9 @@
 
 <link rel="stylesheet" href="css/fonts.css?v=20261106f">
 <link rel="stylesheet" href="css/cost-calc.css?v=20261106f">
-<link rel="stylesheet" href="css/main.css?v=20261215av">
-<link rel="stylesheet" href="css/leaves.css?v=20261209a">
-<link rel="stylesheet" href="css/dashboard-multiview.css?v=20261106f">
+<link rel="stylesheet" href="css/main.css?v=20261216m">
+<link rel="stylesheet" href="css/leaves.css?v=20261216m">
+<link rel="stylesheet" href="css/dashboard-multiview.css?v=20261216m">
 <!-- Loaded last: the button system is authoritative over every legacy button rule. -->
 <link rel="stylesheet" href="css/buttons.css?v=20261211a">
 <!-- After buttons.css on purpose. These two add motion and inline row actions
@@ -59,7 +59,7 @@
 <!-- Employee lifecycle: log blocks, document picker, Asset / IT sections,
      the dashboard tracker and Requested Docs. After leaves.css, whose shared
      row-menu rules it extends. -->
-<link rel="stylesheet" href="css/employee-lifecycle.css?v=20261211a">
+<link rel="stylesheet" href="css/employee-lifecycle.css?v=20261216m">
 <link rel="stylesheet" href="css/announcements.css?v=20261215av">
 <link rel="stylesheet" href="css/announcement-admin.css?v=20261106f">
 <link rel="stylesheet" href="css/dash-preview.css?v=20261106f">
@@ -77,12 +77,12 @@
 <link rel="stylesheet" href="css/timesheet-calendar.css?v=20261106f">
 <!-- Timesheet billing: week lock states, submission, approval, invoice drafts.
      After timesheet-calendar.css so the rail chips win on load order. -->
-<link rel="stylesheet" href="css/ts-billing.css?v=20261106f">
+<link rel="stylesheet" href="css/ts-billing.css?v=20261216m">
 <!-- LAST: settles control height and button shape across every creation form,
      popup and page alike. Must win over the per-screen sheets above. -->
 <link rel="stylesheet" href="css/form-system.css?v=20261106f">
 <!-- Small screens (tablet / phone). Last, so it only ever narrows the rules above. -->
-<link rel="stylesheet" href="css/responsive.css?v=20261106f">
+<link rel="stylesheet" href="css/responsive.css?v=20261216m">
 <!-- No bold text in listing rows; loaded last so it wins over per-cell weights. -->
 <link rel="stylesheet" href="css/login.css?v=20261214t">
 <link rel="stylesheet" href="css/listing-weight.css?v=20261106f"></head>
@@ -466,44 +466,8 @@
           </table>
         </div>
 
-        <!-- Payroll + Leave Requests -->
+        <!-- Leave Requests + Upcoming -->
         <div class="hr-grid-2">
-          <div class="hr-section">
-            <div class="hr-section-header">
-              <div class="hr-section-title">Payroll</div>
-              <a class="hr-section-link" href="javascript:void(0)" onclick="navigatePage('payroll',true)">View All</a>
-            </div>
-            <div class="emp-payslip-row" style="cursor:pointer" title="View payslip" onclick="atSalViewSlip(empSelfRec().empId,'Apr',2025)">
-              <div>
-                <div class="emp-payslip-month">April 2025</div>
-                <div class="emp-payslip-sub">Processed 01 May 2025</div>
-              </div>
-              <div style="text-align:right">
-                <div class="emp-payslip-amount">&#8377;1,25,000</div>
-                <span class="lp-status-badge approved">Paid</span>
-              </div>
-            </div>
-            <div class="emp-payslip-row" style="cursor:pointer" title="View payslip" onclick="atSalViewSlip(empSelfRec().empId,'Mar',2025)">
-              <div>
-                <div class="emp-payslip-month">March 2025</div>
-                <div class="emp-payslip-sub">Processed 01 Apr 2025</div>
-              </div>
-              <div style="text-align:right">
-                <div class="emp-payslip-amount">&#8377;1,25,000</div>
-                <span class="lp-status-badge approved">Paid</span>
-              </div>
-            </div>
-            <div class="emp-payslip-row" style="cursor:pointer" title="View payslip" onclick="atSalViewSlip(empSelfRec().empId,'Feb',2025)">
-              <div>
-                <div class="emp-payslip-month">February 2025</div>
-                <div class="emp-payslip-sub">Processed 01 Mar 2025</div>
-              </div>
-              <div style="text-align:right">
-                <div class="emp-payslip-amount">&#8377;1,25,000</div>
-                <span class="lp-status-badge approved">Paid</span>
-              </div>
-            </div>
-          </div>
           <!-- Column flex so the Apply Leave footer sits on the card's bottom
                edge, in the space the grid row leaves under a three-row table. -->
           <div class="hr-section" style="display:flex;flex-direction:column">
@@ -547,48 +511,6 @@
             <div style="margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
               <span style="font-size:var(--ds-caption);color:var(--gray)">Planning time off? Request it here.</span>
               <button type="button" class="btn-primary dash-cta" onclick="openApplyApplication()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Apply Leave</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Documents & Compliance + Upcoming -->
-        <div class="hr-grid-2">
-          <div class="hr-section">
-            <div class="hr-section-header">
-              <div class="hr-section-title">Documents &amp; Compliance</div>
-              <a class="hr-section-link" href="javascript:void(0)" onclick="navigatePage('compliance',true)">View All</a>
-            </div>
-            <div class="emp-doc-row">
-              <div class="emp-doc-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-              <div style="flex:1">
-                <div class="emp-doc-name">Form 16 — FY 2024–25</div>
-                <div class="emp-doc-date">Issued 15 Apr 2025</div>
-              </div>
-              <button type="button" class="btn-outline emp-doc-btn" onclick="event.stopPropagation()">Download</button>
-            </div>
-            <div class="emp-doc-row">
-              <div class="emp-doc-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-              <div style="flex:1">
-                <div class="emp-doc-name">Offer Letter</div>
-                <div class="emp-doc-date">Issued 10 Jan 2022</div>
-              </div>
-              <button type="button" class="btn-outline emp-doc-btn" onclick="event.stopPropagation()">Download</button>
-            </div>
-            <div class="emp-doc-row">
-              <div class="emp-doc-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-              <div style="flex:1">
-                <div class="emp-doc-name">IT Policy Acknowledgement</div>
-                <div class="emp-doc-date" style="color:var(--orange)">Action needed by 20 May</div>
-              </div>
-              <button type="button" class="btn-outline emp-doc-btn" onclick="event.stopPropagation()">Sign</button>
-            </div>
-            <div class="emp-doc-row" style="cursor:pointer" title="View payslip" onclick="atSalViewSlip(empSelfRec().empId,'Apr',2025)">
-              <div class="emp-doc-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
-              <div style="flex:1">
-                <div class="emp-doc-name">Apr 2025 Payslip</div>
-                <div class="emp-doc-date">Generated 01 May 2025</div>
-              </div>
-              <button type="button" class="btn-outline emp-doc-btn" onclick="event.stopPropagation();atSalViewSlip(empSelfRec().empId,'Apr',2025)">Download</button>
             </div>
           </div>
           <div class="hr-section">
@@ -2276,7 +2198,7 @@
 <script src="js/contract-types.js?v=20261106f"></script>
 <!-- Ding toasts (MIT). Loads before core.js, whose showToast() drives it. -->
 <script src="vendor/ding/ding.js?v=0.0.7"></script>
-<script src="js/core.js?v=20261215av"></script>
+<script src="js/core.js?v=20261216m"></script>
 <script src="js/logs-view.js?v=20261211a"></script>
 <script src="js/form-page.js?v=20261106f"></script>
 <script src="js/workflow-plan.js?v=20261106f"></script>
@@ -2284,7 +2206,7 @@
 <!-- After core.js: it registers its log tones into SB_STATUS_TONE and settles
      every employee onto its log at parse time. Before pages.js, which renders
      both employee Logs tabs through renderEmpLogsTab(). -->
-<script src="js/employee-lifecycle.js?v=20261215av"></script>
+<script src="js/employee-lifecycle.js?v=20261216m"></script>
 <script src="js/announcements.js?v=20261215av"></script>
 <!-- Governance → Announcements: the admin module that writes what the dashboard
      panel above reads. Before history.js, which wraps its save. -->
@@ -2315,7 +2237,9 @@
 <script src="js/leaves-holidays.js?v=20261214v"></script>
 <!-- Reads csAtt (the shift and its grace) and the entity holiday calendar. -->
 <script src="js/day-status.js?v=20261208a"></script>
-<script src="js/pages.js?v=20261215av"></script>
+<!-- A person's details, one field list for My Profile and the Employees panels. -->
+<script src="js/emp-profile.js?v=20261216m"></script>
+<script src="js/pages.js?v=20261216m"></script>
 <!-- All Timesheet Salary tab + payslip. Reads atPeriod/atEmp (pages.js, core.js)
      and payheadsData for the PF / PT slabs. -->
 <script src="js/at-salary.js?v=20261215av"></script>
@@ -2339,7 +2263,7 @@
 <script src="js/esign-settings.js?v=20261106f"></script>
 <script src="js/admin-access.js?v=20261106f"></script>
 <script src="js/hr-docs.js?v=20261215av"></script>
-<script src="js/expenses.js?v=20261106f"></script>
+<script src="js/expenses.js?v=20261216m"></script>
 <script src="js/capping-limit.js?v=20261106f"></script>
 <!-- Pay structures (AT_PAY, from at-salary.js) per employee; uses the ax* helpers. -->
 <script src="js/pay-structure.js?v=20261214s"></script>

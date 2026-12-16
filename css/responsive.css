@@ -103,7 +103,6 @@
 @media (max-width:640px){
   .lp-split-sb.open{width:100%}
   .lp-sb-detail-grid,.lp-sb-form-grid,.prof-field-grid{grid-template-columns:minmax(0,1fr)}
-  .prof-field-grid-wide{grid-template-columns:minmax(0,1fr)}
   /* Dashboard widgets: a table inside a card scrolls inside the card. */
   .hr-leave-table{display:block;overflow-x:auto;white-space:nowrap}
 }
