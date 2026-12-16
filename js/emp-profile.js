@@ -180,8 +180,8 @@ function epPerson(){const p=empProfPerson();return p?epFill(p):epAdmin;}
 function epField(ico,label,val){
   return '<div class="prof-field"><div class="prof-field-icon">'+ico+'</div><div class="prof-field-body"><div class="prof-field-label">'+label+'</div><div class="prof-field-val">'+val+'</div></div></div>';
 }
-function epCard(title,inner,right){
-  return '<div class="ep-form-card"><div class="prof-section-hdr"><span class="policy-section-title">'+title+'</span>'+(right||'')+'</div>'+inner+'</div>';
+function epCard(title,inner){
+  return '<div class="ep-form-card"><div class="prof-section-hdr"><span class="policy-section-title">'+title+'</span></div>'+inner+'</div>';
 }
 function epViewCard(title,fields,rec,two){
   return epCard(title,'<div class="prof-field-grid'+(two?'':' prof-field-grid-3')+'">'+fields.map(function(f){return epField(EP_ICO[f.ico],f.label,epVal(f,rec));}).join('')+'</div>');
@@ -197,7 +197,7 @@ function epWorkCard(p,isEmp){
     +(isEmp?epField(EP_ICO.shield,'Employee Status',empLifeBadge(p.status)):epField(EP_ICO.users,'Reports To',t(p.reportsTo)))
     +'</div>');
 }
-function epBasicHTML(extra){
+function epBasicHTML(){
   const p=epPerson(),isEmp=p!==epAdmin;
   if(epEdit)return epEditHTML(p,isEmp);
   return '<div class="prof-stack">'
@@ -207,7 +207,7 @@ function epBasicHTML(extra){
     +epViewCard('Emergency Contact',EP_EMERGENCY,p)
     +(EP_HAS2(p)?epViewCard('Second Emergency Contact',EP_EMERGENCY2,p):'')
     +epViewCard('Family Details',EP_FAMILY,p)
-    +extra+'</div>';
+    +'</div>';
 }
 
 /* Edit Profile: the same cards, as a form. Work Details stays to read - HR
@@ -269,7 +269,7 @@ const EP_BANK=[
   {k:'phone',      label:'Phone No.',              ico:'phone', type:'tel'},
   {k:'attachment', label:'Attachment Name',        ico:'doc', type:'select', opts:['Cancelled Cheque','Bank Passbook','Bank Statement']}
 ];
-epAdmin.banks=[{country:'India',bank:'ICICI Bank',payName:'Meera Iyer',account:'3456 7890 1234',ifsc:'ICIC0001234',currency:'INR',phone:'+91 98765 43210',attachment:'Cancelled Cheque',status:'Verified'}];
+epAdmin.banks=[{country:'India',bank:'ICICI Bank',payName:'Meera Iyer',account:'3456 7890 1234',ifsc:'ICIC0001234',currency:'INR',phone:'+91 98765 43210',attachment:'Cancelled Cheque'}];
 function epBankHTML(){
   const p=epPerson(),list=p.banks||(p.banks=[]);
   const form=epBankAdd?epCard('Add Bank Detail','<div class="ep-form-grid prof-form-grid-3">'+EP_BANK.map(function(f){return epFormGroup('epb',f,{});}).join('')+'</div>'
@@ -277,18 +277,17 @@ function epBankHTML(){
   const bar='<div class="att-bar prof-bar"><span class="att-count">'+list.length+' account'+(list.length===1?'':'s')+'</span>'
     +(epBankAdd?'':'<div class="att-bar-actions"><button class="att-link" onclick="epBankToggle(true)">'+EP_ICO.plus+'Add Bank Detail</button></div>')+'</div>';
   return '<div class="prof-stack">'+bar+form+(list.length?list.map(function(b){
-      return epCard(sbEsc(b.bank),'<div class="prof-field-grid prof-field-grid-3">'+EP_BANK.map(function(f){return epField(EP_ICO[f.ico],f.label,epVal(f,b));}).join('')+'</div>',
-        '<span class="lp-status-badge tone-'+(b.status==='Verified'?'ok':'wait')+'">'+b.status+'</span>');
+      return epCard(sbEsc(b.bank),'<div class="prof-field-grid prof-field-grid-3">'+EP_BANK.map(function(f){return epField(EP_ICO[f.ico],f.label,epVal(f,b));}).join('')+'</div>');
     }).join(''):epBankAdd?'':'<div class="ep-form-card">'+lpEmpty('none',{thing:'bank accounts'})+'</div>')+'</div>';
 }
 function epBankToggle(on){epBankAdd=on;const b=profTabBody();if(b)b.innerHTML=buildProfTabContent();}
 function epBankSave(){
-  const r={status:'Pending Verification'};
+  const r={};
   applySbEdit('epb',EP_BANK,r);
   const miss=EP_BANK.find(function(f){return f.req&&!epHas(r[f.k]);});
   if(miss){showToast(miss.label+' is required','error');return;}
   epPerson().banks.push(r);epBankToggle(false);
-  showToast('Bank detail added','success',sbEsc(r.bank)+' is pending verification.');
+  showToast('Bank detail added','success',sbEsc(r.bank));
 }
 
 /* ── My Profile: Assigned Assets ───────────────────────────────────────────

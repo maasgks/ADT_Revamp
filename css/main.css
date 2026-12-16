@@ -1947,13 +1947,6 @@ tr.lp-row-new>td{animation:lp-row-new-in 1.9s ease-out both}
 .prof-hero-entity svg{color:var(--gray)}
 .prof-hero-meta{font-size:11.5px;color:var(--gray)}
 .prof-edit-btn{display:flex;align-items:center;gap:6px;padding:8px 18px;font-size:13px;margin-left:auto;flex-shrink:0}
-.prof-body{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
-@media(max-width:900px){.prof-body{grid-template-columns:1fr}}
-/* Basic Details: the cards sit in the grid directly, two to a row, and each
-   pair stretches to the taller of the two - so the left and right cards start
-   and end on the same line instead of drifting apart down the page. */
-.prof-body--rows{align-items:stretch}
-.prof-body--rows>.ep-form-card{margin:0}
 .prof-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .prof-section-hdr .policy-section-title{margin-bottom:0}
 .prof-section-hdr svg{color:var(--gray)}
@@ -1967,8 +1960,6 @@ tr.lp-row-new>td{animation:lp-row-new-in 1.9s ease-out both}
 .prof-stack>.ep-form-card{margin:0}
 .prof-bar{margin:0}
 .prof-form-foot{display:flex;justify-content:flex-end;gap:10px}
-.prof-inline-link{border:none;background:none;padding:0;margin-left:6px;font:inherit;font-size:12px;color:var(--btn-accent);cursor:pointer}
-.prof-inline-link:hover{text-decoration:underline}
 .hd-check.ep-second{width:auto;margin-top:18px;padding:0 14px}
 .ep-none{color:#9ca3af;font-weight:500}
 .ep-link{color:var(--btn-accent);text-decoration:none;overflow-wrap:anywhere}
@@ -2020,13 +2011,6 @@ tr.lp-row-new>td{animation:lp-row-new-in 1.9s ease-out both}
 .prof-field-body{min-width:0}
 .prof-field-label{font-size:10.5px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
 .prof-field-val{font-size:13px;font-weight:600;color:var(--navy);line-height:1.4;word-break:break-word}
-.prof-activity-list{display:flex;flex-direction:column;gap:0}
-.prof-activity-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}
-.prof-activity-row:last-child{border-bottom:none;padding-bottom:0}
-.prof-activity-dot{width:9px;height:9px;border-radius:50%;background:#d1d5db;flex-shrink:0;margin-top:4px}
-.prof-activity-dot.active{background:var(--orange)}
-.prof-activity-action{font-size:12.5px;font-weight:600;color:var(--navy);margin-bottom:2px}
-.prof-activity-time{font-size:11px;color:var(--gray)}
 /* ── SWITCH ENTITY PAGE ──
    The sign-in ground (css/login.css): #2a2a2a charcoal with the ADT logo mark
    tiled at 7% white (--adt-mark-pattern), and the same white card on it with
