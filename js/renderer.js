@@ -69,7 +69,6 @@ function renderPageContent(target){
   if(page==='expenses'){el.innerHTML=buildExpensesHTML();return;}
   if(page==='capping-limit'){el.innerHTML=buildCappingLimitHTML();return;}
   if(page==='policies'){el.innerHTML=buildPoliciesHTML();return;}
-  if(page==='my-policies'){el.innerHTML=buildMyPoliciesHTML();return;}
   if(page==='announcements'){el.innerHTML=buildAnnouncementsHTML();return;}
   if(page==='announcement-categories'){el.innerHTML=buildAnnouncementCategoriesHTML();return;}
   if(page==='payments'){el.innerHTML=buildPaymentsHTML();return;}
@@ -245,11 +244,11 @@ function renderADTPage(){
   // Show/hide + button in topbar based on current page
   const addBtn=document.getElementById('tb-page-add-btn');
   if(addBtn){
-    const noAddPages=['dashboard','my-policies','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','hr-docs-all','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','salary-calc','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
+    const noAddPages=['dashboard','policies','leave-balance','cost-calculator','leave-policy-edit','team-add','employee-add','hr-docs','hr-docs-all','contract-type-select','contract-eor','contract-peo','contract-immigration','contract-contractor','timesheet','my-timesheet','all-timesheet','at-timesheet-view','salary-calc','settings','my-profile','apply-application','chats','switch-entity','ai-executive','ai-journey-detail','ai-automate-form','ai-active-automation','ai-run-detail','ai-journey-run','ai-contract-assistant','ai-proposal-created','ai-proposal-waiting-approval','ai-employee-created','ai-contract-document','ai-contract-waiting-approval','ai-onboarding-run','ai-journey-complete','cfg-overview','cfg-systems','cfg-system-detail','cfg-system-add','cfg-data-foundation','cfg-model-detail','cfg-model-add','cfg-context-journey','cfg-journey-detail','cfg-agents'];
     const show=!noAddPages.includes(page);
     addBtn.style.display=show?'':'none';
     if(show){
-      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'policies':()=>startAddPol(),'announcements':()=>anmStartCreate(),'announcement-categories':()=>startAddAc()};
+      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'announcements':()=>anmStartCreate(),'announcement-categories':()=>startAddAc()};
       addBtn.onclick=specialHandlers[page]||(()=>addListingItem(page));
     }
   }
@@ -845,7 +844,6 @@ var PALETTE_EXTRA=[
   {label:'Add an employee',group:'Create',keys:'new employee people hire staff',run:function(){navigatePage('employees');addListingItem('employees');}},
   {label:'Apply for leave',group:'Create',keys:'new leave request holiday time off',run:function(){openApplyApplication();}},
   {label:'Add a leave policy',group:'Create',keys:'new leave policy rule entitlement',run:function(){navigatePage('leave-policies');startAddLeavePolicy();}},
-  {label:'Add a policy',group:'Create',keys:'new policy code conduct rule document acceptance',run:function(){startAddPol();}},
   {label:'Create an announcement',group:'Create',keys:'new announcement notice broadcast post news update employees',run:function(){anmStartCreate();}},
   {label:'Add holidays',group:'Create',keys:'new holiday holidays calendar public festival entity day off',run:function(){navigatePage('holidays');startAddHoliday();}},
   {label:'Create a team',group:'Create',keys:'new team group department',run:function(){startAddTeam();}},

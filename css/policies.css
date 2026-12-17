@@ -1,42 +1,15 @@
 /* ══ GOVERNANCE → POLICIES (js/policies.js) ════════════════════════════════
-   Only what the shared parts do not give it: the listing, panel and form are
-   the standard lp-* / ax-* / .ct-modal--form, the document is .adt-doc-page,
-   the status badges are .lp-status-badge. Same tokens throughout. */
+   Only what the shared parts do not give it: the page is the standard lp-*
+   filter bar and tiles, the document is .adt-doc-page, the reader is
+   .ct-modal--form, the badges are .lp-status-badge. Same tokens throughout. */
 
-/* ── All Policies listing ── */
-.lp-page .pol-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:220px}
-.pol-top .lp-filter-bar-row .cs-wrap{width:170px}
-.pol-table .ax-c-trunc{white-space:nowrap;max-width:300px}
-.pol-table .lp-c-plain.is-none{color:var(--gray)}
-.pol-table td .lp-status-badge{white-space:nowrap}
-.lp-table-card:has(>.pol-table){overflow-x:auto;overscroll-behavior-x:contain}
-.pol-cell-ack{display:flex;flex-direction:column;gap:5px;min-width:96px}
-
-/* The accepted share, as a thin bar */
-.pol-bar{height:5px;border-radius:99px;background:var(--light);overflow:hidden}
-.pol-bar>span{display:block;height:100%;border-radius:inherit;background:var(--st-ok-fg);transition:width .3s var(--e-out,ease-out)}
-
-/* ── Panel: Acceptance tab ── */
-.pol-tally{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 12px;margin-bottom:14px;
-  padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-card);background:var(--card)}
-.pol-tally-txt{font-size:12.5px;color:var(--gray)}
-.pol-tally-txt b{color:var(--navy);font-weight:600}
-.pol-tally .pol-bar{grid-column:1/-1}
-.pol-remind{display:inline-flex;align-items:center;gap:6px}
-.pol-remind svg{width:14px;height:14px}
 .pol-ack-table td{vertical-align:top}
 .pol-ack-table .ax-sub{display:block;margin-top:2px}
 
-/* The policy text in the panel: the document page, without its float */
-.lp-isb-body .pol-doc{max-width:none;padding:24px 26px;box-shadow:none}
 .pol-doc-ul{margin:0 0 10px;padding-left:20px;list-style:disc}
 .pol-doc-ul li{font-size:12.5px;color:#374151;line-height:1.65;margin-bottom:4px}
 
-/* ── Add Policy form ── */
-.pol-form-card{padding:0;overflow:visible}
-textarea.ep-form-input.pol-ta{height:280px;min-height:180px;max-height:none;resize:vertical;font-family:inherit;line-height:1.55}
-
-/* ── My Policies ── */
+/* ── Policies page ── */
 .mp-owe{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 12px;border-radius:var(--r-control);
   background:var(--st-wait-bg);border:1px solid var(--st-wait-bd);color:var(--st-wait-fg);font-size:12.5px;font-weight:500}
 .mp-owe svg{width:14px;height:14px;flex-shrink:0}
@@ -69,4 +42,4 @@ textarea.ep-form-input.pol-ta{height:280px;min-height:180px;max-height:none;resi
 .mp-ack-done{font-size:13px;font-weight:500}
 .mp-ack-done.tone-ok{color:var(--st-ok-fg)}
 .mp-ack-done.tone-idle{color:var(--gray)}
-@media (prefers-reduced-motion:reduce){.mp-card,.pol-bar>span{transition:none}.mp-card:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.mp-card{transition:none}.mp-card:hover{transform:none}}
