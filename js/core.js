@@ -141,21 +141,12 @@ const sidebarItems=[
     {id:'asset-allocation',label:'Assets',color:'slate',icon:sbIco.laptop},
     {id:'it-access',label:'IT Accesses',color:'slate',icon:sbIco.key}
   ]},
-  // Who can do what: workspaces hold teams, a team applies a template
-  // (js/rbac-workspaces.js, js/rbac-templates.js).
-  {dropdown:'RBAC',color:'slate',icon:sbIco.shieldCheck,children:[
-    {id:'rbac-workspaces',label:'Workspaces',color:'slate',icon:sbIco.building},
-    {id:'rbac-templates',label:'Templates',color:'slate',icon:sbIco.shieldCheck}
+  // Posted to the employee dashboard for an audience and a window of dates
+  // (js/announcement-admin.js), filed under a category (js/announcement-categories.js).
+  {dropdown:'Announcements',color:'slate',icon:sbIco.megaphone,children:[
+    {id:'announcements',label:'All Announcements',color:'slate',icon:sbIco.megaphone},
+    {id:'announcement-categories',label:'Categories',color:'slate',icon:sbIco.tag}
   ]},
-  // An event fires and sends an email template, or - under the Announcement
-  // category - posts to the employee dashboard (js/events.js, js/announcement-admin.js,
-  // js/event-categories.js, js/email-templates.js).
-  {dropdown:'Events',color:'slate',icon:sbIco.bolt,children:[
-    {id:'events',label:'All Events',color:'slate',icon:sbIco.bolt},
-    {id:'event-categories',label:'Categories',color:'slate',icon:sbIco.tag},
-    {id:'event-sub-categories',label:'Sub Categories',color:'slate',icon:sbIco.listTree}
-  ]},
-  {id:'email-templates',label:'Email Templates',color:'slate',icon:sbIco.mail},
 
   {section:'Support'},
   {id:'chats',label:'Chats',color:'indigo',icon:sbIco.chatLines},

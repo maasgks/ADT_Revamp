@@ -50,18 +50,12 @@
 <!-- Governance → HR Docs: letter types, templates, drafts and the preview page. -->
 <link rel="stylesheet" href="css/hr-docs.css?v=20261215av">
 <link rel="stylesheet" href="css/expenses.css?v=20261106f">
-<!-- Governance → RBAC Templates: the permission picker and Permissions tab. -->
-<link rel="stylesheet" href="css/rbac-templates.css?v=20261106f">
-<!-- Governance → RBAC → Workspaces: Teams and Members tabs. -->
-<link rel="stylesheet" href="css/rbac-workspaces.css?v=20261106f">
-<!-- Governance → Events and Email Templates: event form sections, email editor, mail preview. -->
-<link rel="stylesheet" href="css/events.css?v=20261110e">
 <!-- Employee lifecycle: log blocks, document picker, Asset / IT sections,
      the dashboard tracker and Requested Docs. After leaves.css, whose shared
      row-menu rules it extends. -->
 <link rel="stylesheet" href="css/employee-lifecycle.css?v=20261216m">
 <link rel="stylesheet" href="css/announcements.css?v=20261215av">
-<link rel="stylesheet" href="css/announcement-admin.css?v=20261106f">
+<link rel="stylesheet" href="css/announcement-admin.css?v=20261217a">
 <link rel="stylesheet" href="css/dash-preview.css?v=20261106f">
 <link rel="stylesheet" href="css/req-docs-popup.css?v=20261106f">
 <link rel="stylesheet" href="css/leave-balance.css?v=20261106f">
@@ -2198,7 +2192,7 @@
 <script src="js/contract-types.js?v=20261106f"></script>
 <!-- Ding toasts (MIT). Loads before core.js, whose showToast() drives it. -->
 <script src="vendor/ding/ding.js?v=0.0.7"></script>
-<script src="js/core.js?v=20261217a"></script>
+<script src="js/core.js?v=20261217b"></script>
 <script src="js/logs-view.js?v=20261211a"></script>
 <script src="js/form-page.js?v=20261106f"></script>
 <script src="js/workflow-plan.js?v=20261106f"></script>
@@ -2210,7 +2204,7 @@
 <script src="js/announcements.js?v=20261216s"></script>
 <!-- Governance → Announcements: the admin module that writes what the dashboard
      panel above reads. Before history.js, which wraps its save. -->
-<script src="js/announcement-admin.js?v=20261110f"></script>
+<script src="js/announcement-admin.js?v=20261217a"></script>
 <script src="js/req-docs-popup.js?v=20261106f"></script>
 <script src="js/dash-preview.js?v=20261106f"></script>
 <script src="js/leave-balance.js?v=20261106f"></script>
@@ -2267,16 +2261,11 @@
 <script src="js/capping-limit.js?v=20261106f"></script>
 <!-- Pay structures (AT_PAY, from at-salary.js) per employee; uses the ax* helpers. -->
 <script src="js/pay-structure.js?v=20261214s"></script>
-<script src="js/rbac-templates.js?v=20261106f"></script>
-<!-- After rbac-templates.js: a team names the template it applies. -->
-<script src="js/rbac-workspaces.js?v=20261215av"></script>
-<!-- Events: an event names a category and a template. -->
-<script src="js/email-templates.js?v=20261110a"></script>
-<script src="js/event-categories.js?v=20261110b"></script>
-<script src="js/events.js?v=20261110e"></script>
+<!-- Announcements → Categories: what an announcement is filed under (js/announcement-admin.js). -->
+<script src="js/announcement-categories.js?v=20261217a"></script>
 <script src="js/row-logs.js?v=20261106f"></script>
-<script src="js/row-logs-modules.js?v=20261110d"></script>
-<script src="js/renderer.js?v=20261215h"></script>
+<script src="js/row-logs-modules.js?v=20261217a"></script>
+<script src="js/renderer.js?v=20261217a"></script>
 <!-- After renderer.js: it enhances what the renderer paints, and needs the
      page data arrays and open*Sidebar handlers to already exist. -->
 <script src="js/quick-actions.js?v=20261106f"></script>
@@ -2286,7 +2275,7 @@
 <!-- Also layout-only: moves the detail panel's active-tab box between tabs. -->
 <script src="js/tab-slide.js?v=20261106f"></script>
 <!-- History tab: wraps the save functions above to record field changes. Last. -->
-<script src="js/history.js?v=20261214s"></script>
+<script src="js/history.js?v=20261217a"></script>
 <!-- Sign in: the first view, and Sign Out in the profile menu. -->
 <script src="js/login.js?v=20261106f"></script>
 <script>
