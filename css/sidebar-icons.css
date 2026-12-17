@@ -79,7 +79,7 @@
 :is(.sb-item,.sb-parent):is(:hover,:focus-visible) [data-ico="holidays"] svg{animation:none}
 :is(.sb-item,.sb-parent):is(:hover,:focus-visible) [data-ico="holidays"] svg>:last-child{animation:sbi-spin .6s var(--e-spring)}
 
-/* Payroll - the coin flips. */
+/* Payroll - the banknote flips, on the group and on the Payroll page. */
 @keyframes sbi-coin{from{transform:perspective(60px) rotateY(0)}to{transform:perspective(60px) rotateY(360deg)}}
 :is(.sb-item,.sb-parent):is(:hover,:focus-visible) :is([data-ico="grp-payroll-management"],[data-ico="payroll"]) svg{animation:sbi-coin .7s var(--e-in-out)}
 
