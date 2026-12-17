@@ -183,6 +183,7 @@ watch('vnSaveEdit',function(){return vnEditing?vnRec(vnSelectedId):null;},{state
     'Current Location':r.location,'Notice Period':r.notice,'Current Salary (CTC)':vnMoney(r),'Interested in Working Abroad':r.abroad,'Languages':vnLangText(r)};
 }});
 watch('acSaveEdit',function(){return acEditing?acRec(acSelectedId):null;},{state:function(r){return {'Category Name':r.name,'Description':r.desc};}});
+watch('polSaveEdit',function(){return polEditing?polRec(polSelectedId):null;},{state:function(r){return {'Policy Name':r.name,'Category':r.cat,'Effective From':r.effective,'Acceptance Required':r.required?'Yes':'No','Summary':r.summary,'Version':'v'+r.version};}});
 watch('astConfirmReceipt',function(id){return assetsData.find(function(a){return a.id===id;});});
 // Every module's status move from Logs goes through lpCommitLog(rec, ...); its
 // after-snapshot waits for the rest of that save (an asset's holder, say).

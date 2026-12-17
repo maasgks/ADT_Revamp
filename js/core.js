@@ -191,6 +191,11 @@ const sidebarItems=[
     {id:'compliance',label:'Compliance Item',color:'amber',icon:sbIco.shieldCheck},
     {id:'rates-rules',label:'Rates & Rules',color:'amber',icon:sbIco.sliders}
   ]},
+  // Written policies, and who has accepted them (js/policies.js).
+  {dropdown:'Policies',color:'slate',icon:sbIco.fileCheck,children:[
+    {id:'policies',label:'All Policies',color:'slate',icon:sbIco.fileText},
+    {id:'my-policies',label:'My Policies',color:'slate',icon:sbIco.userCheck}
+  ]},
   {dropdown:'Administration',color:'slate',icon:sbIco.cog,children:[
     {id:'settings',label:'Company Settings',color:'slate',icon:sbIco.building},
     {id:'all-users',label:'Users',color:'slate',icon:sbIco.userCheck}
