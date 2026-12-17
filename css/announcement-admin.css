@@ -97,3 +97,27 @@
    that made Pin taller than the Category beside it. */
 .anm-form .ep-form-label{display:flex;align-items:baseline;gap:6px}
 .anm-lbl-tip{margin-left:auto;font-size:11.5px;font-weight:400;color:#94a3b8;cursor:help}
+
+/* ── All Announcements and Categories listings ──
+   Moved from css/events.css when Events became Announcements. A row that does
+   not fit scrolls sideways inside its card, Action pinned at the right. */
+.lp-page .anm-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:220px}
+.anm-top .lp-filter-bar-row .cs-wrap{width:150px}
+.lp-page .ac-top .lp-filter-bar .lp-filter-bar-row .lp-search-input{width:220px}
+.anm-table .ax-c-trunc,.ac-table .ax-c-trunc{white-space:nowrap;max-width:300px}
+.anm-table td .ax-c-trunc.lp-c-plain{max-width:220px}
+.ac-table .lp-c-plain.is-none,.anm-table .lp-c-plain.is-none{color:var(--gray)}
+.lp-table-card:has(>.anm-table,>.ac-table){overflow-x:auto;overscroll-behavior-x:contain}
+.anm-table td .lp-status-badge,.ac-table td .lp-status-badge{white-space:nowrap}
+
+/* A category's Announcements tab */
+.anm-used tbody tr{cursor:pointer}
+.anm-used tbody tr:hover td{background:#f8fafc}
+.ax-hist .anm-used-name{max-width:300px;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Add Announcement: the leave policy's sectioned card ──
+   .anm-grp lets the character counters sit under their field as on the panel. */
+.anm-form-card{padding:0;overflow:visible;margin-bottom:18px}
+.anm-form-card .anm-grp{position:relative}
+.anm-form-card .anm-grp>.ep-form-label{display:flex;align-items:baseline;gap:4px}
+.anm-form-card .anm-audit{margin:0}

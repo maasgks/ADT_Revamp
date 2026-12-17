@@ -8,7 +8,7 @@
                                'skill-grand-categories'
 
    Every page is the standard listing + detail panel (lp-*, sbHero, lpLogsView,
-   wfTimelineHTML), as Event Categories (js/event-categories.js) is.
+   wfTimelineHTML), as Announcement Categories (js/announcement-categories.js) is.
 
    WHAT CHANGED FROM THE OLD SCREENS, AND WHY
    - The three category pages are ONE module told which level by `k`

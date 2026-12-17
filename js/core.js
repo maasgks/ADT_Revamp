@@ -201,20 +201,11 @@ const sidebarItems=[
     // Old Custom › Assets › Add Asset Type (js/custom-setup.js).
     {id:'cs-asset-types',label:'Asset Types',color:'slate',icon:sbIco.tag}
   ]},
-  // Who can do what: workspaces hold teams, a team applies a template
-  // (js/rbac-workspaces.js, js/rbac-templates.js).
-  {dropdown:'RBAC',color:'slate',icon:sbIco.shieldCheck,children:[
-    {id:'rbac-workspaces',label:'Workspaces',color:'slate',icon:sbIco.building},
-    {id:'rbac-templates',label:'Templates',color:'slate',icon:sbIco.shieldCheck}
-  ]},
-  // An event fires and sends an email template, or - under the Announcement
-  // category - posts to the employee dashboard (js/events.js, js/announcement-admin.js,
-  // js/event-categories.js, js/email-templates.js).
-  {dropdown:'Events',color:'slate',icon:sbIco.bolt,children:[
-    {id:'events',label:'All Events',color:'slate',icon:sbIco.bolt},
-    {id:'email-templates',label:'Email Templates',color:'slate',icon:sbIco.mail},
-    // Categories and their sub categories are one tree listing.
-    {id:'event-categories',label:'Categories',color:'slate',icon:sbIco.tag}
+  // Posted to the employee dashboard for an audience and a window of dates
+  // (js/announcement-admin.js), filed under a category (js/announcement-categories.js).
+  {dropdown:'Announcements',color:'slate',icon:sbIco.megaphone,children:[
+    {id:'announcements',label:'All Announcements',color:'slate',icon:sbIco.megaphone},
+    {id:'announcement-categories',label:'Categories',color:'slate',icon:sbIco.tag}
   ]},
 
   // The old Custom menu (minus its HR submenu): the masters other pages pick

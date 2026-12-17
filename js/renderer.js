@@ -79,12 +79,8 @@ function renderPageContent(target){
   if(page==='skill-main-categories'){el.innerHTML=buildSkillMainCategoriesHTML();return;}
   if(page==='skill-sub-categories'){el.innerHTML=buildSkillSubCategoriesHTML();return;}
   if(page==='skill-grand-categories'){el.innerHTML=buildSkillGrandCategoriesHTML();return;}
-  if(page==='rbac-templates'){el.innerHTML=buildRbacTemplatesHTML();return;}
-  if(page==='rbac-workspaces'){el.innerHTML=buildRbacWorkspacesHTML();return;}
-  if(page==='events'){el.innerHTML=buildEventsHTML();return;}
-  if(page==='event-categories'){el.innerHTML=buildEventCategoriesHTML();return;}
-  if(page==='event-sub-categories'){el.innerHTML=buildEventSubCategoriesHTML();return;} // old route: the same listing
-  if(page==='email-templates'){el.innerHTML=buildEmailTemplatesHTML();return;}
+  if(page==='announcements'){el.innerHTML=buildAnnouncementsHTML();return;}
+  if(page==='announcement-categories'){el.innerHTML=buildAnnouncementCategoriesHTML();return;}
   if(page==='payments'){el.innerHTML=buildPaymentsHTML();return;}
   if(page==='compliance'){el.innerHTML=buildComplianceItemsHTML();return;}
   if(page==='rates-rules'){el.innerHTML=buildRatesRulesHTML();return;}
@@ -263,7 +259,7 @@ function renderADTPage(){
     const show=!noAddPages.includes(page);
     addBtn.style.display=show?'':'none';
     if(show){
-      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'vendors':()=>startAddVn(),'logistic-bp':()=>startAddLbp(),'skills':()=>startAddSk(),'skill-sets':()=>startAddSs(),'skill-main-categories':()=>skTxStartAdd('main'),'skill-sub-categories':()=>skTxStartAdd('sub'),'skill-grand-categories':()=>skTxStartAdd('grand'),'rbac-templates':()=>startAddRb(),'rbac-workspaces':()=>startAddWs(),'events':()=>startAddEv(),'event-categories':()=>ecStartAdd('cat'),'email-templates':()=>startAddEt(),'holiday-types':()=>hdtOpen(null)};
+      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'vendors':()=>startAddVn(),'logistic-bp':()=>startAddLbp(),'skills':()=>startAddSk(),'skill-sets':()=>startAddSs(),'skill-main-categories':()=>skTxStartAdd('main'),'skill-sub-categories':()=>skTxStartAdd('sub'),'skill-grand-categories':()=>skTxStartAdd('grand'),'announcements':()=>anmStartCreate(),'announcement-categories':()=>startAddAc(),'holiday-types':()=>hdtOpen(null)};
       const fin=typeof FIN_BY_PAGE!=='undefined'&&FIN_BY_PAGE[page];
       addBtn.onclick=specialHandlers[page]||(fin?()=>finStartAdd(fin.pre):null)||(()=>addListingItem(page));
     }
@@ -883,8 +879,6 @@ var PALETTE_EXTRA=[
   {label:'Create a team',group:'Create',keys:'new team group department',run:function(){startAddTeam();}},
   {label:'Add a compliance requirement',group:'Create',keys:'new compliance requirement item',run:function(){navigatePage('compliance');complianceModalOpen=true;renderADTPage();}},
   {label:'Add a rate or rule',group:'Create',keys:'new rate rule tax statutory',run:function(){navigatePage('rates-rules');ratesRuleModalOpen=true;renderADTPage();}},
-  {label:'Add an event',group:'Create',keys:'new event trigger notification',run:function(){startAddEv();}},
-  {label:'Add an email template',group:'Create',keys:'new email template mail notification',run:function(){startAddEt();}},
   {label:'Add a contract template',group:'Create',keys:'new template contract document',run:function(){navigatePage('contract-templates');ctpModalOpen=true;renderADTPage();}},
 
   /* Tools. */

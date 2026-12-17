@@ -1,19 +1,18 @@
-/* ══ EVENTS → ANNOUNCEMENTS ════════════════════════════════════════════════
+/* ══ ANNOUNCEMENTS → ALL ANNOUNCEMENTS ═════════════════════════════════════
    Where HR and managers WRITE what the employee dashboard's Announcements
    panel READS (js/announcements.js). One store, annData, is the record; the
    dashboard's empAnnouncements is rebuilt from it by anmSync(), so a post
    created, pinned, scheduled or switched off here is what employees see.
 
-   THERE IS NO ANNOUNCEMENTS PAGE. An announcement is an event under the
-   Announcement category, so it lives on Events → All Events:
-     · listing  — its rows are drawn by js/events.js beside the events
-                  (Visibility - Live / Scheduled / Expired - under Status)
-     · panel    — this file's, hosted in All Events' split: Basic Details /
-                  Logs / History (no Workflow tab — an announcement has no
-                  approval stages); sbHero header with Edit
-     · form     — create is Add Event with the Announcement category picked
-                  (fields drawn by anmEvFieldsHTML); edit is the panel's
-                  Basic Details
+   Governance → Announcements → All Announcements:
+     · listing  — buildAnnouncementsHTML: the standard listing, with
+                  Visibility (Live / Scheduled / Expired) beside Status
+     · panel    — Basic Details / Logs / History (no Workflow tab — an
+                  announcement has no approval stages); sbHero header with Edit
+     · form     — + Add opens Add Announcement (a modal, fields drawn by
+                  anmCreateFieldsHTML); edit is the panel's Basic Details
+   What an announcement is filed under is Announcements → Categories
+   (js/announcement-categories.js).
 
    THE RULES THIS FILE ENFORCES (FR-05.x):
      · Title, Message, Category, Target Audience and Valid From are required;
@@ -28,18 +27,12 @@
        & Time are stamped by the save, never typed. */
 
 // ── Vocabulary ──
-/* What an announcement is filed under: the sub categories of Events →
-   Categories → Announcement (js/event-categories.js), so they are added,
-   renamed and switched off there. This list is only the fallback. */
-const ANM_CATS=['General','HR Update','Holiday','Payroll','Leave & Attendance','Policy','Compliance','Benefits','Training','Event','Portal Update'];
-function anmCats(cur){
-  const c=typeof ecAnmCat==='function'?ecAnmCat():null;
-  if(!c)return ANM_CATS.slice();
-  return ecSubsOf(c.id).filter(function(s){return s.status==='Active'||s.name===cur;}).map(function(s){return s.name;}).reverse();
-}
-/* The Announcement category, or one of its sub categories, asks what is filed under it. */
-function anmFiledUnder(k,r){return k==='cat'?annData.slice():annData.filter(function(a){return a.category===r.name;});}
-function anmRenameSub(from,to){annData.forEach(function(a){if(a.category===from)a.category=to;});anmSync();}
+/* What an announcement is filed under: Announcements → Categories
+   (js/announcement-categories.js), where they are added, renamed and
+   switched off. A form offers the Active ones, plus the one it already has. */
+function anmCats(cur){return acOptions(cur);}
+/* A category renamed there is renamed on every announcement filed under it. */
+function anmRenameCat(from,to){annData.forEach(function(a){if(a.category===from)a.category=to;});anmSync();}
 /* Who an announcement is for: everyone, or the people who match the groups
    picked. Four kinds of group - Department, Branch, Employment Type, Role.
    Within one kind it is OR (Engineering or HR); across kinds it is AND
@@ -197,28 +190,21 @@ function anmSync(){
   });
 }
 
-// ══ STATE (the panel is drawn on Events → All Events) ═════════════════════
+// ══ STATE ═════════════════════════════════════════════════════════════════
 let anmSelectedId=null,anmTab='basic-details',anmEditId=null;
-/* Editing happens in the panel's Basic Details tab, not on the create page:
-   the record stays in view beside the list, the way Holidays edits. The
-   create page (Add Event, Announcement category) is for new ones only. */
+/* Editing happens in the panel's Basic Details tab, not in the Add
+   Announcement form: the record stays in view beside the list, the way
+   Holidays edits. The form is for new ones only. */
 let anmEditMode=false;
 // ══ DETAIL PANEL ══════════════════════════════════════════════════════════
 const ANM_TABS=[{id:'basic-details',label:'Basic Details'},{id:'logs',label:'Logs'},{id:'history',label:'History'}];
 function anmRec(id){return annData.find(function(a){return a.id===id;})||null;}
-/* All Events holds two panels side by side in its split: the event's and
-   this one. Only one is open at a time, so opening this closes the event's. */
 function openAnmSidebar(id,tab){
   if(anmSelectedId!=null&&anmSelectedId!==id&&sbLeaveGuard('anm',function(){openAnmSidebar(id,tab);}))return;
-  if(typeof evSelectedId!=='undefined'&&evSelectedId!=null){
-    if(sbLeaveGuard('ev',function(){openAnmSidebar(id,tab);}))return;
-    evDropEdit();evSelectedId=null;
-    const es=document.getElementById('ev-split-sb');if(es)es.classList.remove('open');
-  }
   anmTab=tab||sbKeepTab(anmSelectedId,anmTab);anmSelectedId=id;anmEditMode=false;anmEditId=null;
   const sb=document.getElementById('anm-split-sb');if(sb)sb.classList.add('open');
   isbTab('anm',renderAnmSidebar);
-  document.querySelectorAll('.ev-row').forEach(function(r){r.classList.toggle('lp-row-selected',r.id==='anm-row-'+id);});
+  document.querySelectorAll('.anm-row').forEach(function(r){r.classList.toggle('lp-row-selected',r.id==='anm-row-'+id);});
 }
 function closeAnmSidebar(){
   if(sbLeaveGuard('anm',closeAnmSidebar))return;
@@ -277,7 +263,7 @@ function renderAnmSidebar(){
       +'<div class="anm-msg">'+sbEsc(a.message)+'</div>'
       +'<div class="anm-sec-title">Details</div>'
       +'<div class="lp-sb-detail-grid">'
-        +fc(ANM_ICO.tag,'Sub Category',sbEsc(a.category))
+        +fc(ANM_ICO.tag,'Category',sbEsc(a.category))
         +fc(ANM_ICO.users,'Target Audience',sbEsc(anmAudText(a)))
         +fc(ANM_ICO.start,'Valid From',anmFmt(a.validFrom))
         +fc(ANM_ICO.end,'Valid To',a.validTo?anmFmt(a.validTo):'<span style="color:var(--gray)">No end date</span>')
@@ -329,75 +315,95 @@ function anmSaveLog(id){
 
 // ══ CREATE / EDIT FORM ════════════════════════════════════════════════════
 let anmDraft=null;     // the audience being picked, held while the form is open
-/* A new announcement is an event under the Announcement category: + Add here
-   opens Add Event with that category picked (js/events.js). */
-function anmStartCreate(){startAddEv('anm');}
-/* The fields the event form keeps for an announcement while it is open. */
-function anmEvBlank(){
+/* Add Announcement: a modal over All Announcements, opened by + Add and by
+   the quick action "Create an announcement". */
+let anmCreateOpen=false;
+function anmStartCreate(){
+  if(page!=='announcements')navigatePage('announcements');
   // The panel's edit form uses the same field ids, so it is closed first.
   anmEditId=null;anmEditMode=false;
   anmDraft={mode:ANM_AUD_ALL,aud:anmAudBlank()};
-  // Valid From starts at the current 5-minute mark, so "publish now" is the default.
+  anmCreateOpen=true;
+  renderADTPage();
+  anmFormSync();
+}
+function anmCancelCreate(){anmCreateOpen=false;anmDraft=null;renderADTPage();}
+/* Valid From starts at the current 5-minute mark, so "publish now" is the default. */
+function anmNowParts(){
   const n=new Date();n.setMinutes(Math.floor(n.getMinutes()/5)*5);
-  return {title:'',message:'',pinned:false,
-    fromD:n.getFullYear()+'-'+anmPad(n.getMonth()+1)+'-'+anmPad(n.getDate()),fromT:anmPad(n.getHours())+':'+anmPad(n.getMinutes()),toD:'',toT:''};
+  return {d:n.getFullYear()+'-'+anmPad(n.getMonth()+1)+'-'+anmPad(n.getDate()),t:anmPad(n.getHours())+':'+anmPad(n.getMinutes())};
 }
-/* Read back off the form, untrimmed, so a repaint keeps what was typed. */
-function anmEvRead(){
-  if(!document.getElementById('anm-title'))return null;
-  const v=function(id){const el=document.getElementById(id);return el?el.value:'';};
-  return {title:v('anm-title'),message:v('anm-msg'),pinned:ciPicked('anm-pin','No')==='Yes',
-    fromD:getCDValue('anm-from-d'),fromT:v('anm-from-t'),toD:getCDValue('anm-to-d'),toT:v('anm-to-t')};
-}
-/* The Add Event form's sections for an announcement, built with the event
-   form's own section helper so the two read as one form. */
-function anmEvFieldsHTML(v,sec){
-  const d=anmDraft||{mode:ANM_AUD_ALL};
+/* The form, in three sections: what it says and where it is filed, who sees
+   it, and when. Same field ids as the panel's Edit, so anmReadForm,
+   anmFormSync and anmCheck serve both. */
+function anmCreateFieldsHTML(){
+  const d=anmDraft||{mode:ANM_AUD_ALL},now=anmNowParts();
+  const sec=function(title,body){return '<div class="policy-form-section anm-fsec"><div class="policy-section-title">'+title+'</div><div class="ep-form-grid">'+body+'</div></div>';};
   const grp=function(label,req,html,full,extra){
     return '<div class="ep-form-group anm-grp'+(full?' ep-form-full':'')+'"><label class="ep-form-label">'+label
       +(req?' <span class="req">*</span>':' <span class="ep-optional">(optional)</span>')+(extra||'')+'</label>'+html+'</div>';
   };
   return sec('Announcement',
       grp('Announcement Title',true,
-        '<input type="text" class="ep-form-input" id="anm-title" maxlength="'+ANM_TITLE_MAX+'" placeholder="e.g. Office closed for Diwali on 8 Nov" value="'+sbEsc(v.title)+'" oninput="anmFormSync()">'
-        +'<span class="anm-count" id="anm-title-n">'+v.title.length+' / '+ANM_TITLE_MAX+'</span>',true)
+        '<input type="text" class="ep-form-input" id="anm-title" maxlength="'+ANM_TITLE_MAX+'" placeholder="e.g. Office closed for Diwali on 8 Nov" oninput="anmFormSync()">'
+        +'<span class="anm-count" id="anm-title-n">0 / '+ANM_TITLE_MAX+'</span>',true)
+      +grp('Category',true,apCS('anm-cat',anmCats(''),'','Select Category'))
+      +grp('Pin Announcement',true,ciRadio('anm-pin',['No','Yes'],'No'),false,
+        '<span class="anm-lbl-tip" title="Pinned announcements are shown first — still only to their audience, and only while valid.">Shown first on the dashboard</span>')
       +grp('Message',true,
-        '<textarea class="ep-form-input anm-ta" id="anm-msg" maxlength="'+ANM_MSG_MAX+'" placeholder="Write the announcement employees will read" oninput="anmFormSync()">'+sbEsc(v.message)+'</textarea>'
-        +'<span class="anm-count" id="anm-msg-n">'+v.message.length+' / '+ANM_MSG_MAX+'</span>',true)
-      +grp('Pin Announcement',true,ciRadio('anm-pin',['No','Yes'],v.pinned?'Yes':'No'),true,
-        '<span class="anm-lbl-tip" title="Pinned announcements are shown first — still only to their audience, and only while valid.">Shown first on the dashboard</span>'))
+        '<textarea class="ep-form-input anm-ta" id="anm-msg" maxlength="'+ANM_MSG_MAX+'" placeholder="Write the announcement employees will read" oninput="anmFormSync()"></textarea>'
+        +'<span class="anm-count" id="anm-msg-n">0 / '+ANM_MSG_MAX+'</span>',true))
     +sec('Audience',
       grp('Target Audience',true,anmAudModeHTML())
       +'<div class="ep-form-group"><label class="ep-form-label">Reach</label>'+anmReachBlockHTML()+'</div>'
       +'<div class="ep-form-group ep-form-full" id="anm-aud-vals"'+(d.mode===ANM_AUD_PICK?'':' hidden')+'>'+anmAudPickHTML()+'</div>')
     +sec('Validity',
       grp('Valid From Date &amp; Time',true,
-        '<div class="anm-dt">'+apCD('anm-from-d',v.fromD,'Select date','anmFormSync')+tsTimeField('anm-from-t',v.fromT||'09:00')+'</div>')
+        '<div class="anm-dt">'+apCD('anm-from-d',now.d,'Select date','anmFormSync')+tsTimeField('anm-from-t',now.t)+'</div>')
       +grp('Valid To Date &amp; Time',false,
-        '<div class="anm-dt">'+apCD('anm-to-d',v.toD,'No end date','anmFormSync')+tsTimeField('anm-to-t',v.toT)+'</div>')
+        '<div class="anm-dt">'+apCD('anm-to-d','','No end date','anmFormSync')+tsTimeField('anm-to-t','')+'</div>')
       +'<div class="ep-form-group ep-form-full"><div class="anm-when" id="anm-when"></div></div>'
       +'<div class="anm-audit ep-form-full">'+ANM_ICO.clock+'<span>Created By, Created Date &amp; Time, Last Updated By and Last Updated Date &amp; Time are recorded automatically when you publish.</span></div>');
 }
-/* The record the event form would publish, filed under sub category `sub`. */
-function anmEvRecord(v,sub){
-  return {title:v.title.trim(),message:v.message.trim(),category:sub,
-    depts:anmPicked('depts'),branches:anmPicked('branches'),types:anmPicked('types'),roles:anmPicked('roles'),
-    audMode:anmDraft?anmDraft.mode:ANM_AUD_ALL,
-    validFrom:anmJoin(v.fromD,v.fromT),validTo:v.toD?anmJoin(v.toD,v.toT||'23:59'):'',
-    pinned:!!v.pinned,status:'Active'};
+function buildAddAnmModalHTML(){
+  return '<div class="ct-modal-overlay">'
+    +'<div class="ct-modal ct-modal--form ax-modal" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">Add Announcement</span>'
+      +'<button class="ct-modal-close" onclick="anmCancelCreate()">'+AX_ICO.x+'</button></div>'
+    +'<p class="ct-modal-sub">Posted to the Announcements panel on My Dashboard, for the audience and dates you pick. Fields marked <span class="req">*</span> are required.</p>'
+    +'<div class="ep-form-card anm-form-card">'+anmCreateFieldsHTML()+'</div>'
+    +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
+      +'<button class="ep-cancel-btn" onclick="anmCancelCreate()">Cancel</button>'
+      +'<button class="ep-save-btn" onclick="anmSubmitCreate()">Publish Announcement</button>'
+    +'</div></div>'
+    +'</div></div>';
 }
-/* The list the Announcement category and its sub categories show. */
+function anmSubmitCreate(){
+  const f=anmReadForm();
+  if(!anmCheck(f))return;
+  const a=anmCreate(f);
+  anmCreateOpen=false;
+  anmShowOnList(a.id);
+  anmPublishedToast(a);
+}
+/* The announcements filed under a category (its panel's Announcements tab). */
 function anmUsedByHTML(rows,empty){
   if(!rows.length)return '<div class="lp-wf-empty">'+empty+'</div>';
-  return '<div class="sb-hist-wrap"><table class="ax-hist ev-used"><thead><tr><th>S. No</th><th>Announcement</th><th>Key</th><th>Sub Category</th><th>Visibility</th></tr></thead><tbody>'
+  return '<div class="sb-hist-wrap"><table class="ax-hist anm-used"><thead><tr><th>S. No</th><th>Announcement</th><th>Key</th><th>Visibility</th><th>Status</th></tr></thead><tbody>'
     +rows.map(function(a,i){
-      return '<tr onclick="anmGoTo('+a.id+')"><td>'+(i+1)+'</td>'
-        +'<td class="ev-used-name" title="'+sbEsc(a.title)+'"><b>'+sbEsc(a.title)+'</b></td>'
-        +'<td>'+a.annId+'</td><td>'+sbEsc(a.category)+'</td><td>'+anmStateBadge(a)+'</td></tr>';
+      return '<tr onclick="anmShowOnList('+a.id+')"><td>'+(i+1)+'</td>'
+        +'<td class="anm-used-name" title="'+sbEsc(a.title)+'"><b>'+sbEsc(a.title)+'</b></td>'
+        +'<td>'+a.annId+'</td><td>'+anmStateBadge(a)+'</td><td>'+axBadge(statusTone(a.status),a.status)+'</td></tr>';
     }).join('')+'</tbody></table></div>';
 }
-function anmGoTo(id,tab){
-  evShowAnm(id,tab);
+/* To an announcement from anywhere (a category's list, a new publish): the
+   filters are cleared, the listing turns to the page it is on, its panel opens. */
+function anmShowOnList(id,tab){
+  anmQ='';anmCatF='';anmVisF='';anmStatusF='';
+  anmSelectedId=id;anmTab=tab||'basic-details';anmEditMode=false;anmEditId=null;
+  const at=anmListRows().findIndex(function(a){return a.id===id;});
+  if(at>=0)lpLandedAt('announcements',at);
+  if(page!=='announcements')navigatePage('announcements');else renderADTPage();
 }
 function anmStartEdit(id){
   const a=anmRec(id);if(!a)return;
@@ -427,7 +433,7 @@ function anmEditPanelHTML(a){
     +f('Message',true,
       '<textarea class="ep-form-input anm-ta" id="anm-msg" maxlength="'+ANM_MSG_MAX+'" oninput="anmFormSync()">'+sbEsc(a.message)+'</textarea>'
       +'<span class="anm-count" id="anm-msg-n">'+a.message.length+' / '+ANM_MSG_MAX+'</span>',true)
-    +f('Sub Category',true,apCS('anm-cat',anmCats(a.category),a.category,'Select Sub Category'))
+    +f('Category',true,apCS('anm-cat',anmCats(a.category),a.category,'Select Category'))
     +f('Target Audience',true,anmAudModeHTML()+anmReachBlockHTML(),true)
     +'<div class="lp-sb-field" style="grid-column:1/-1" id="anm-aud-vals"'+(anmDraft.mode===ANM_AUD_PICK?'':' hidden')+'>'+anmAudPickHTML()+'</div>'
     +f('Valid From Date &amp; Time',true,
@@ -557,7 +563,7 @@ function anmCheck(f){
     const el=focusId&&document.getElementById(focusId);if(el)el.focus();
     return false;
   };
-  if(!f.category)return bad('Sub Category is required','Pick what this announcement is filed under.');
+  if(!f.category)return bad('Category is required','Pick what this announcement is filed under.');
   if(!f.title)return bad('Announcement Title is required','','anm-title');
   if(!f.message)return bad('Message is required','Write what employees should read.','anm-msg');
   if(f.audMode===ANM_AUD_PICK&&anmIsAll(f))
@@ -566,8 +572,8 @@ function anmCheck(f){
   if(f.validTo&&anmParse(f.validTo)<=anmParse(f.validFrom))return bad('Valid To must be after Valid From','Check the two dates.');
   return true;
 }
-/* A new announcement, from the Add Event form. It lands selected on the
-   All Events listing (evShowAnm), with its panel open. */
+/* A new announcement, from Add Announcement. It lands selected on the
+   All Announcements listing (anmShowOnList), with its panel open. */
 function anmCreate(f){
   const stamp=anmStampNow(),id=++anmSeq;
   const a={id:id,annId:'ANN-'+(1000+id),title:f.title,category:f.category,depts:f.depts,branches:f.branches,types:f.types,roles:f.roles,
@@ -594,7 +600,7 @@ function anmSubmit(){
     const changes=[];
     if(a.title!==f.title)changes.push('title changed');
     if(a.message!==f.message)changes.push('message edited');
-    if(a.category!==f.category)changes.push('sub category '+a.category+' → '+f.category);
+    if(a.category!==f.category)changes.push('category '+a.category+' → '+f.category);
     if(anmAudText(a)!==anmAudText(f))changes.push('audience now '+anmAudText(f));
     if(a.validFrom!==f.validFrom||a.validTo!==f.validTo)changes.push('validity now '+anmFmt(f.validFrom)+' – '+(f.validTo?anmFmt(f.validTo):'no end date'));
     if(a.pinned!==f.pinned)changes.push(f.pinned?'pinned':'unpinned');
@@ -610,3 +616,77 @@ function anmSubmit(){
 }
 
 anmSync();
+
+// ══ LISTING: Announcements → All Announcements ════════════════════════════
+/* THE ROW IDENTIFIES, THE PANEL EXPLAINS. A row is the title, where it is
+   filed, who it is for and whether employees can see it now (Visibility,
+   anmState) beside the switch (Status). Message, dates and pin are on the
+   panel, and the search box still finds them. Newest first. */
+const ANM_TILES=['Active','Inactive'];
+const ANM_VIS=['Live','Scheduled','Expired'];
+let anmQ='',anmCatF='',anmVisF='',anmStatusF='';
+function anmStampOf(a){return Date.parse(String(a.createdAt||'').replace(' | ',' '))||0;}
+function anmListRows(){
+  const n=String(anmQ||'').trim().toLowerCase();
+  return annData.filter(function(a){
+    if(anmCatF&&a.category!==anmCatF)return false;
+    if(anmStatusF&&a.status!==anmStatusF)return false;
+    if(anmVisF&&anmState(a)!==anmVisF)return false;
+    return !n||lpSearchMatch(n,a)||a.annId.toLowerCase().indexOf(n)>=0;
+  }).sort(function(x,y){return anmStampOf(y)-anmStampOf(x);});
+}
+function anmToggleStat(v){anmStatusF=anmStatusF===v?'':v;anmSelectedId=null;renderADTPage();}
+function applyAnmFilters(){
+  anmQ=lpSearchValue('anm-f-q');
+  anmCatF=getCSValue('anm-f-cat');
+  anmVisF=getCSValue('anm-f-vis');
+  anmSelectedId=null;renderADTPage();
+}
+function resetAnmFilters(){anmQ='';anmCatF='';anmVisF='';anmStatusF='';anmSelectedId=null;renderADTPage();}
+function buildAnnouncementsHTML(){
+  const count=function(s){return annData.filter(function(a){return a.status===s;}).length;};
+  const shown=anmListRows();
+  if(anmSelectedId&&!shown.some(function(a){return a.id===anmSelectedId;})){anmSelectedId=null;anmEditMode=false;anmEditId=null;}
+  const pgn=listPage('announcements',[anmQ,anmCatF,anmVisF,anmStatusF].join('|'),shown.map(function(a,i){
+    const aud=anmAudText(a);
+    return '<tr class="anm-row'+(anmSelectedId===a.id?' lp-row-selected':'')+'" id="anm-row-'+a.id+'" style="cursor:pointer" onclick="openAnmSidebar('+a.id+')">'
+      +'<td class="lp-c-n">'+(i+1)+'</td>'
+      +'<td><div class="lp-c-main ax-c-link ax-c-trunc" title="'+attrSafe(a.title)+'">'+sbEsc(a.title)+'</div><div class="lp-c-sub">'+a.annId+(a.pinned?' · Pinned':'')+'</div></td>'
+      +'<td><div class="lp-c-plain">'+sbEsc(a.category)+'</div></td>'
+      +'<td><div class="lp-c-plain ax-c-trunc" title="'+attrSafe(aud)+'">'+sbEsc(aud)+'</div></td>'
+      /* An Inactive post is hidden by its switch; Status already says so. */
+      +'<td>'+(a.status==='Active'?anmStateBadge(a):'<span class="lp-c-plain is-none">—</span>')+'</td>'
+      +'<td>'+axBadge(statusTone(a.status),a.status)+'</td>'
+      +'<td onclick="event.stopPropagation()">'+rowLogCell('announcements',a.id)+'</td>'
+      +'</tr>';
+  }),'<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--gray)">No announcements match this filter.</td></tr>');
+  const stat=function(s){
+    return '<div class="listing-stat'+(anmStatusF===s?' stat-selected':'')+'" onclick="anmToggleStat(\''+s+'\')">'
+      +'<div class="listing-stat-count" style="color:var(--st-'+statusTone(s)+'-fg)">'+count(s)+'</div><div class="listing-stat-label">'+s+'</div></div>';
+  };
+  const cats=acLive().map(function(c){return c.name;}).reverse();
+  return '<div class="lp-page">'
+    +dashboardBackHTML()
+    +'<div class="exp-top anm-top" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
+    +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
+    +'<div class="lp-filter-bar-label">Select Filter</div>'
+    +'<div class="lp-filter-bar-row">'
+    +lpSearchField('anm-f-q',anmQ,'Search announcements','applyAnmFilters()')
+    +apCS('anm-f-cat',cats,anmCatF,'Category')
+    +apCS('anm-f-vis',ANM_VIS,anmVisF,'Visibility')
+    +clearFiltersBtn([anmQ,anmCatF,anmVisF,anmStatusF],'resetAnmFilters()')
+    +'<button class="lp-pill-search" onclick="applyAnmFilters()">Search</button>'
+    +'</div></div>'
+    +'<div class="listing-stats">'+ANM_TILES.map(stat).join('')+'</div></div>'
+    +'<div class="lp-split-wrap ax-split-wrap" style="margin-top:14px" id="anm-split-wrap"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
+    +'<table class="lp-table ax-table anm-table"><thead><tr><th>S. No</th><th>Announcement</th><th>Category</th><th>Target Audience</th>'
+      +'<th>Visibility</th><th>Status</th><th>Action</th></tr></thead>'
+    +'<tbody>'+pgn.rows+'</tbody></table>'
+    +pgn.pager
+    +'</div></div>'
+    +'<div class="lp-split-sb'+(anmSelectedId?' open':'')+'" id="anm-split-sb"><div class="lp-isb" id="anm-isb-inner">'+(anmSelectedId?sbRender(renderAnmSidebar,'anm'):'')+'</div></div>'
+    +'</div></div>'
+    +(anmCreateOpen?buildAddAnmModalHTML():'');
+}
+Object.assign(supportPageMeta,{'announcements':{title:'All Announcements',context:'All Announcements',filters:[],columns:[],rows:[]}});
+if(typeof LP_ROW_PREFIX!=='undefined')LP_ROW_PREFIX['announcements']='anm';
