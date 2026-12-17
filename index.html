@@ -64,7 +64,7 @@
 <link rel="stylesheet" href="css/employee-lifecycle.css?v=20261216a">
 <link rel="stylesheet" href="css/announcements.css?v=20261211h">
 <link rel="stylesheet" href="css/announcement-admin.css?v=20261217a">
-<link rel="stylesheet" href="css/policies.css?v=20261217a">
+<link rel="stylesheet" href="css/policies.css?v=20261217b">
 <link rel="stylesheet" href="css/dash-preview.css?v=20261215e3">
 <link rel="stylesheet" href="css/req-docs-popup.css?v=20261106f">
 <link rel="stylesheet" href="css/leave-balance.css?v=20261106f">
@@ -319,7 +319,7 @@
              doing nothing. Sign Out lives in the profile menu, not here. -->
         <div class="hr-links">
           <button type="button" class="hr-link" onclick="navigatePage('my-profile',true)"><span class="hr-link-ico" data-ql="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="hr-link-txt">My Profile</span></button>
-          <button type="button" class="hr-link" onclick="navigatePage('my-policies',true)"><span class="hr-link-ico" data-ql="policies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg></span><span class="hr-link-txt">Policies</span></button>
+          <button type="button" class="hr-link" onclick="navigatePage('policies',true)"><span class="hr-link-ico" data-ql="policies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg></span><span class="hr-link-txt">Policies</span></button>
           <button type="button" class="hr-link" onclick="openOptionalHolidays()"><span class="hr-link-ico" data-ql="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="hr-link-txt">Calendar</span></button>
           <button type="button" class="hr-link" onclick="navigatePage('all-leaves',true)"><span class="hr-link-ico" data-ql="leaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span><span class="hr-link-txt">Leaves</span></button>
           <button type="button" class="hr-link" onclick="navigatePage('holidays',true)"><span class="hr-link-ico" data-ql="holidays"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35z"/><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/></svg></span><span class="hr-link-txt">Holidays</span></button>
@@ -689,7 +689,7 @@
               <div class="hr-action-desc">Onboard a new team member</div>
             </div>
           </div>
-          <div class="hr-action-card" style="cursor:pointer" onclick="navigatePage('policies',true);startAddPol()">
+          <div class="hr-action-card" style="cursor:pointer" onclick="navigatePage('compliance',true)">
             <div class="hr-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
             <div class="hr-action-text">
               <div class="hr-action-name">Upload Policy</div>
@@ -2223,7 +2223,7 @@
 <script src="js/contract-types.js?v=20261215b"></script>
 <!-- Ding toasts (MIT). Loads before core.js, whose showToast() drives it. -->
 <script src="vendor/ding/ding.js?v=0.0.7"></script>
-<script src="js/core.js?v=20261217b"></script>
+<script src="js/core.js?v=20261217c"></script>
 <script src="js/logs-view.js?v=20261211a"></script>
 <script src="js/form-page.js?v=20261106f"></script>
 <script src="js/workflow-plan.js?v=20261215b"></script>
@@ -2264,7 +2264,7 @@
 <script src="js/day-status.js?v=20261208b"></script>
 <!-- A person's details, one field list for My Profile and the Employees panels. -->
 <script src="js/emp-profile.js?v=20261216b"></script>
-<script src="js/pages.js?v=20261217a"></script>
+<script src="js/pages.js?v=20261217b"></script>
 <!-- All Timesheet Salary tab + payslip. Reads atPeriod/atEmp (pages.js, core.js)
      and payheadsData for the PF / PT slabs. -->
 <script src="js/at-salary.js?v=20261215f"></script>
@@ -2295,7 +2295,7 @@
 <!-- Announcements → Categories, and EC_ICO (the shared panel icons). Before vendors.js and skills.js. -->
 <script src="js/announcement-categories.js?v=20261217a"></script>
 <!-- Policies: All Policies, My Policies and the Employees panel tab. -->
-<script src="js/policies.js?v=20261217a"></script>
+<script src="js/policies.js?v=20261217b"></script>
 <!-- Vendors: uses the ax* helpers, ciStepper / ciRadio and apMS. -->
 <script src="js/vendors.js?v=20261215f"></script>
 <!-- Skills: after vendors.js (vendor counts, CSV helpers) and announcement-categories.js (EC_ICO). -->
@@ -2303,7 +2303,7 @@
 <!-- Logistic Partners: after skills.js (shared form and listing helpers). -->
 <script src="js/logistic-bp.js?v=20261127a"></script>
 <script src="js/row-logs.js?v=20261127a"></script>
-<script src="js/row-logs-modules.js?v=20261217b"></script>
+<script src="js/row-logs-modules.js?v=20261217c"></script>
 <!-- Finance & Accounting: after row-logs.js (rlRegister), skills.js and logistic-bp.js (shared helpers). -->
 <script src="js/finance.js?v=20261215d"></script>
 <!-- Orders: after finance.js (its listing engine, Planning Numbers), skills.js and logistic-bp.js. -->
@@ -2325,7 +2325,7 @@
 <script src="js/calls.js?v=20261201b"></script>
 <!-- Setup (old Custom menu): after every module whose option lists its masters feed. -->
 <script src="js/custom-setup.js?v=20261130b"></script>
-<script src="js/renderer.js?v=20261217b"></script>
+<script src="js/renderer.js?v=20261217c"></script>
 <!-- After renderer.js: it enhances what the renderer paints, and needs the
      page data arrays and open*Sidebar handlers to already exist. -->
 <script src="js/quick-actions.js?v=20261106f"></script>
@@ -2335,7 +2335,7 @@
 <!-- Also layout-only: moves the detail panel's active-tab box between tabs. -->
 <script src="js/tab-slide.js?v=20261106f"></script>
 <!-- History tab: wraps the save functions above to record field changes. Last. -->
-<script src="js/history.js?v=20261217b"></script>
+<script src="js/history.js?v=20261217c"></script>
 <!-- Sign in: the first view, and Sign Out in the profile menu. -->
 <script src="js/login.js?v=20261106f"></script>
 <script src="js/form-errors.js?v=20261201a"></script>

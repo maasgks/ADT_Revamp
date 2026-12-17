@@ -133,16 +133,6 @@ rlRegister('announcement-categories',{pre:'ac',
   open:function(id){openAcSidebar(Number(id));},
   logs:function(id){openAcSidebar(Number(id),'logs');},
   sub:function(r){return acKey(r)+' &middot; '+r.name;}});
-rlRegister('policies',{pre:'pol',
-  rec:function(id){return polRec(Number(id));},
-  status:function(r){return r.status;},
-  moves:function(r){return POL_MOVES[r.status]||[];},
-  label:function(v){return POL_MOVE_LABELS[v]||v;},
-  save:function(id){polSaveLog(Number(id));},
-  count:function(r){return len(r.logs);},
-  open:function(id){openPolSidebar(Number(id));},
-  logs:function(id){openPolSidebar(Number(id),'logs');},
-  sub:function(r){return polKey(r)+' &middot; '+r.name;}});
 // ── Logistic Partners (js/logistic-bp.js) ──
 rlRegister('logistic-bp',{pre:'lbp',
   rec:function(id){return lbpRec(Number(id));},
