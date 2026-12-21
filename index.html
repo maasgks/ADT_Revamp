@@ -42,6 +42,7 @@
 <!-- The four-step Create New Employee wizard. Builds on the form system in
      main.css; adds only the stepper, chips, checklist and access preview. -->
 <link rel="stylesheet" href="css/employee-add.css?v=20261106f">
+<link rel="stylesheet" href="css/employee-bulk.css?v=20261221a">
 <!-- The Immigration and Contractor intake forms. Reuses main.css's colour, shape
      and toggle tokens; owns its own field and checklist chrome. -->
 <link rel="stylesheet" href="css/contract-intake.css?v=20261211e">
@@ -133,6 +134,9 @@
       </div>
       <span class="topbar-page" id="adt-page-title">Dashboard</span>
       <button class="tb-page-add" id="tb-page-add-btn" style="display:none" title="Add new"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      <!-- Direct Employees: Bulk Upload, beside the + that adds one employee
+           (js/employee-bulk.js; renderer.js shows it on that listing only). -->
+      <button class="tb-opt-hol" id="tb-emp-bulk-btn" style="display:none" onclick="ebuOpenModal()" title="Add many employees from an Excel file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Bulk Upload</button>
       <button class="tb-cost-calc" id="tb-cost-calc-btn" style="display:none" onclick="openCostCalculator()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg> Cost Calculator</button>
       <!-- Same slot, same treatment as Cost Calculator above; renderer.js shows
            it on the Holidays page and hides it everywhere else. -->
@@ -2245,6 +2249,7 @@
 <!-- Before pages.js only for tidiness: the timesheet builders call
      tsxExportBtn() at RENDER time, long after every file here has parsed. -->
 <script src="js/ts-export.js?v=20261215f"></script>
+<script src="js/employee-bulk.js?v=20261221a"></script>
 <!-- Owns the Attendance tab body that renderCsSidebar() calls into, and apMS.
      Order is immaterial: both are called at render time. -->
 <script src="js/attendance-settings.js?v=20261106f"></script>

@@ -297,6 +297,8 @@ function renderADTPage(){
   if(skImpBtn){const k=page==='skill-sub-categories'?'sub':page==='skill-grand-categories'?'grand':'';
     skImpBtn.style.display=k&&!skTxState[k].modal&&!skTxState[k].imp?'':'none';
     if(k)skImpBtn.title='Add '+SK_TX[k].many+' from a CSV file';}
+  /* Bulk Upload sits beside the + on Direct Employees (js/employee-bulk.js). */
+  if(typeof ebuSyncTopbar==='function')ebuSyncTopbar();
   /* The sidebar depends on the page, the collapse state and which dropdown is
      open - none of which a filter can touch. Rebuilding it on every repaint was
      the other half of the page-reload feeling, so it is rebuilt only when one of
