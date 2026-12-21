@@ -13,16 +13,9 @@ body.fp-on #tb-emp-bulk-btn{display:none!important}
 .ebu-modal .ct-modal-foot{margin-top:22px}
 .ebu-modal .ea-locked span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* Employee Status: two options at field height, each carrying the app's own
-   status pill. .choice-card gives the border, the selected ring and the radio
-   dot; this only brings it down from a card to a control. */
-.ebu-start{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.choice-card.ebu-start-opt{align-items:center;gap:9px;height:36px;padding:0 12px;border-radius:var(--r-control);
-  box-sizing:border-box;min-width:0}
-.ebu-start-opt .choice-radio{width:16px;height:16px;margin-top:0}
-.ebu-start-opt .lp-status-badge{pointer-events:none}
-.ebu-start-opt:focus-visible{outline:2px solid var(--btn-accent);outline-offset:2px}
-.ebu-start-opt:disabled{opacity:.55;cursor:not-allowed}
+/* Employee Status: the locked box Company uses, holding the status pill. */
+.ebu-status{gap:9px}
+.ebu-status .lp-status-badge{min-width:0}
 
 .ebu-sec{margin-top:20px}
 .ebu-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;min-height:28px}
