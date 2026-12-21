@@ -1,0 +1,120 @@
+/* ══ BULK UPLOAD EMPLOYEES ═════════════════════════════════════════════════
+   The popup is the shared .ct-modal with its own width; the fields are
+   .ep-form-grid + .ea-locked, the dropzone is .att-zone, the buttons are
+   .att-link / .att-row-btn / .ep-save-btn / .ep-cancel-btn, the tables are
+   .lp-table and the row states are .lp-status-badge tones. Only what those do
+   not already give is here. Markup: js/employee-bulk.js. */
+
+/* Hidden with the other topbar actions while a form is open as a page. */
+body.fp-on #tb-emp-bulk-btn{display:none!important}
+
+/* Wider and taller than the default popup: it holds a table. */
+.ct-modal.ebu-modal{width:min(880px,94vw);max-height:88vh}
+.ebu-modal .ct-modal-foot{margin-top:22px}
+.ebu-modal .ea-locked span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.ebu-sec{margin-top:20px}
+.ebu-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;min-height:28px}
+.ebu-sec-acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Dropzone: one row, like the reference — icon, then the two lines. */
+.ebu-zone{display:flex;align-items:center;justify-content:center;gap:14px;padding:26px 20px;text-align:left}
+.ebu-zone .att-zone-ico{margin-bottom:0;flex-shrink:0}
+.ebu-zone-text{min-width:0}
+.ebu-zone u{text-underline-offset:2px}
+.ebu-zone:focus-visible{outline:2px solid var(--btn-accent);outline-offset:2px}
+
+/* The chosen file. */
+.ebu-file{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);
+  border-radius:12px;background:var(--card)}
+.ebu-file.is-bad{border-color:var(--st-bad-bd)}
+.ebu-file-ico{width:38px;height:38px;border-radius:9px;background:var(--light);color:var(--navy);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ebu-file.is-bad .ebu-file-ico{background:var(--st-bad-bg);color:var(--st-bad-fg)}
+.ebu-file-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ebu-file-name{font-size:13px;font-weight:600;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ebu-file-meta{font-size:11.5px;color:var(--gray)}
+.ebu-file .att-link:disabled,.ebu-file .att-row-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* A file that cannot be validated at all — wrong type, missing columns. */
+.ebu-alert{display:flex;gap:10px;margin-top:10px;padding:12px 14px;border:1px solid var(--st-bad-bd);
+  border-radius:10px;background:var(--st-bad-bg);color:var(--st-bad-fg)}
+.ebu-alert>svg{flex-shrink:0;margin-top:1px}
+.ebu-alert-title{font-size:12.5px;font-weight:600;line-height:1.45}
+.ebu-alert-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ebu-alert-list span{padding:2px 9px;border-radius:var(--r-status);background:#fff;border:1px solid var(--st-bad-bd);
+  font-size:11px;font-weight:600}
+.ebu-alert-sub{margin-top:6px;font-size:11.5px;line-height:1.45;color:#7f2d2d}
+
+/* After Create: what happened, on the screen the popup returns to. */
+.ebu-banner{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;
+  border:1px solid var(--st-ok-bd);border-radius:10px;background:#f0fdf4;color:#166534;font-size:12.5px;line-height:1.45}
+.ebu-banner>svg{flex-shrink:0}
+.ebu-banner>span{flex:1;min-width:0}
+.ebu-banner .att-link{flex-shrink:0}
+
+/* Summary tiles. Each one is also the filter for its own rows. */
+.ebu-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;background:var(--card)}
+.ebu-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px 12px;border:0;
+  border-left:1px solid var(--border);background:none;font-family:inherit;cursor:pointer;position:relative;
+  transition:background .15s ease}
+.ebu-tile:first-child{border-left:0}
+.ebu-tile:hover{background:var(--light)}
+.ebu-tile:focus-visible{outline:2px solid var(--btn-accent);outline-offset:-2px}
+.ebu-tile.is-on{background:var(--light)}
+.ebu-tile.is-on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:currentColor}
+.ebu-tile-n{font-size:22px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.ebu-tile-l{font-size:11.5px;font-weight:500;color:var(--gray)}
+.ebu-tile--all{color:var(--navy)}
+.ebu-tile--ok{color:var(--st-ok-fg)}
+.ebu-tile--bad{color:var(--st-bad-fg)}
+.ebu-tile--wait{color:var(--st-wait-fg)}
+
+/* Tables. Not .lp-table: the listing table pins its last column as an ACTION
+   column and forbids it to wrap, which is right for a listing and wrong for a
+   column of error text. Same header and cell treatment, own layout — fixed,
+   so a long email or a long error cannot starve the column beside it. */
+.ebu-table-wrap{margin-top:12px;border:1px solid var(--border);border-radius:12px;overflow:auto;background:var(--card);scrollbar-width:thin}
+.ebu-sec-head+.ebu-table-wrap{margin-top:0}
+#ebu-validation .ebu-table-wrap{max-height:320px}
+.ebu-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed}
+.ebu-table th{position:sticky;top:0;z-index:1;padding:10px 14px;text-align:left;font-size:10.5px;font-weight:600;
+  color:var(--gray);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);
+  background:#fafbfc;white-space:nowrap}
+.ebu-table td{padding:10px 14px;font-size:12.5px;line-height:1.45;color:var(--navy);border-bottom:1px solid #f1f3f5;
+  vertical-align:top;overflow-wrap:break-word}
+.ebu-table tr:last-child td{border-bottom:0}
+.ebu-table--check th:nth-child(1){width:58px}
+.ebu-table--check th:nth-child(2){width:140px}
+.ebu-table--check th:nth-child(3){width:196px}
+.ebu-table--check th:nth-child(4){width:112px}
+.ebu-table--check th:nth-child(5){width:108px}
+.ebu-table--recent{min-width:620px}
+.ebu-table--recent th:nth-child(1){width:104px}
+.ebu-table--recent th:nth-child(3){width:210px}
+.ebu-table--recent th:nth-child(4){width:140px}
+.ebu-table--recent th:nth-child(5){width:116px}
+.ebu-table--recent td{vertical-align:middle}
+.ebu-c-row{color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ebu-c-mail{overflow-wrap:anywhere}
+.ebu-c-file{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ebu-c-act{text-align:right;white-space:nowrap}
+.ebu-table .lp-status-badge{margin-top:-2px}
+.ebu-c-err{color:var(--st-bad-fg)}
+.ebu-c-err ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.ebu-dash{color:#9ca3af}
+.ebu-table td.ebu-empty{padding:26px;text-align:center;color:var(--gray)}
+
+/* Footer: what Create will do, said beside the button that does it. */
+.ebu-foot-note{font-size:12px;color:var(--gray);line-height:1.4}
+.ebu-foot-note.is-ok{color:var(--st-ok-fg);font-weight:600}
+.ebu-foot-note.is-bad{color:var(--st-bad-fg);font-weight:600}
+
+@media (max-width:640px){
+  .ebu-modal .ebu-ctx{grid-template-columns:1fr}
+  .ebu-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ebu-tile:nth-child(3){border-left:0}
+  .ebu-tile:nth-child(n+3){border-top:1px solid var(--border)}
+  .ebu-zone{flex-direction:column;text-align:center;gap:8px}
+}
