@@ -68,7 +68,7 @@ const EBU_COLS=[
   {k:'dob',label:'Date of Birth',type:'date',req:true,w:16,help:'DD-MM-YYYY. Employee must be at least '+EBU_MIN_AGE,alias:['dob']},
   {k:'nationality',label:'Nationality',type:'list',req:true,w:18,opts:EBU_POOLS.nationality},
   {k:'status',label:'Employee Status',type:'list',w:18,opts:function(){return EBU_START_STATUSES;},def:EBU_DEFAULT_STATUS,
-   help:'Where the record starts. Blank means '+EBU_DEFAULT_STATUS,alias:['status']},
+   help:'Where the record starts. Blank uses the status chosen in the Bulk Upload popup ('+EBU_DEFAULT_STATUS+' unless changed)',alias:['status']},
   {k:'doj',label:'Joining Date',type:'date',req:true,w:16,help:'DD-MM-YYYY',alias:['date of joining','doj']},
   {k:'empType',label:'Employment Type',type:'list',req:true,w:18,opts:EBU_POOLS.empType},
   {k:'dept',label:'Department',type:'list',req:true,w:18,opts:EBU_POOLS.dept},
@@ -92,7 +92,7 @@ function ebuOpts(c){return c.opts?c.opts():[];}
            file       a file is chosen, not yet read
            busy       being read and checked
            checked    result on screen, waiting for Create */
-let ebu={open:false,phase:'idle',file:null,fileErr:null,result:null,filter:'all',banner:null,token:0};
+let ebu={open:false,phase:'idle',file:null,fileErr:null,result:null,filter:'all',banner:null,token:0,defStatus:EBU_DEFAULT_STATUS,book:null};
 
 /* Recent uploads. The seeded entry is three people who are really in the
    directory, so its Download Results is a true file rather than a prop. */
@@ -501,7 +501,7 @@ function ebuCheckRow(raw){
   const bad=function(c,msg){errs.push({col:c.label,msg:msg});};
   EBU_COLS.forEach(function(c){
     let v=raw[c.k]==null?'':String(raw[c.k]).trim();
-    if(!v&&c.def!=null)v=c.def;
+    if(!v)v=c.k==='status'?ebu.defStatus:(c.def!=null?c.def:'');
     d[c.k]=c.type==='multi'?[]:'';
     if(!v){if(c.req)bad(c,'is required');return;}
     const opts=ebuOpts(c);
@@ -593,7 +593,7 @@ function ebuValidate(book){
 
 /* ══ ACTIONS ════════════════════════════════════════════════════════════════*/
 function ebuOpenModal(){
-  ebu={open:true,phase:'idle',file:null,fileErr:null,result:null,filter:'all',banner:null,token:ebu.token+1};
+  ebu={open:true,phase:'idle',file:null,fileErr:null,result:null,filter:'all',banner:null,token:ebu.token+1,defStatus:EBU_DEFAULT_STATUS,book:null};
   let root=document.getElementById('ebu-root');
   if(!root){root=document.createElement('div');root.id='ebu-root';document.body.appendChild(root);}
   root.innerHTML='<div class="ct-modal-overlay ebu-overlay" ondragover="event.preventDefault()" ondrop="event.preventDefault()">'
@@ -610,7 +610,7 @@ function ebuOpenModal(){
 }
 function ebuClose(silent){
   if(!ebu.open)return;
-  ebu.open=false;ebu.token++;ebu.file=null;ebu.result=null;
+  ebu.open=false;ebu.token++;ebu.file=null;ebu.result=null;ebu.book=null;
   const root=document.getElementById('ebu-root');if(root)root.innerHTML='';
   if(!silent){const b=document.getElementById('tb-emp-bulk-btn');if(b)b.focus();}
 }
@@ -640,7 +640,7 @@ function ebuZoneKey(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();ebuBr
    offering Validate on a PDF. What is IN the file waits for Validate. */
 function ebuTake(file){
   if(ebu.phase==='busy')return;
-  ebu.token++;ebu.result=null;ebu.filter='all';ebu.banner=null;ebu.file=file;ebu.fileErr=null;ebu.phase='file';
+  ebu.token++;ebu.result=null;ebu.book=null;ebu.filter='all';ebu.banner=null;ebu.file=file;ebu.fileErr=null;ebu.phase='file';
   if(!/\.xlsx$/i.test(file.name)){
     ebu.fileErr={msg:/\.(xls|csv)$/i.test(file.name)
       ?'Only .xlsx files are accepted. Open this file in Excel and use Save As → Excel Workbook (.xlsx).'
@@ -654,7 +654,7 @@ function ebuTake(file){
 }
 function ebuRemoveFile(){
   if(ebu.phase==='busy')return;
-  ebu.token++;ebu.file=null;ebu.fileErr=null;ebu.result=null;ebu.phase='idle';
+  ebu.token++;ebu.file=null;ebu.fileErr=null;ebu.result=null;ebu.book=null;ebu.phase='idle';
   ebuPaint();
 }
 async function ebuRunValidate(){
@@ -667,6 +667,7 @@ async function ebuRunValidate(){
        milliseconds, and a button that flips instantly reads as not having
        checked anything. */
     const out=await Promise.all([ebuReadWorkbook(ebu.file),new Promise(function(r){setTimeout(r,450);})]);
+    ebu.book=out[0];
     result=ebuValidate(out[0]);
   }catch(err){
     if(!err.user)console.error('Bulk upload validation failed',err);
@@ -678,6 +679,18 @@ async function ebuRunValidate(){
   ebuPaint();
   const sec=document.getElementById('ebu-validation');
   if(sec&&sec.scrollIntoView)sec.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+/* The start status for rows whose Employee Status cell is blank. Rows already
+   on screen were judged against the old choice, so they are checked again —
+   from the sheet already read, not from the file. */
+function ebuPickStart(status){
+  if(ebu.phase==='busy'||ebu.defStatus===status||EBU_START_STATUSES.indexOf(status)<0)return;
+  ebu.defStatus=status;
+  if(ebu.phase==='checked'&&ebu.book){
+    try{ebu.result=ebuValidate(ebu.book);}catch(err){console.error('Bulk upload re-check failed',err);}
+  }
+  ebuPaint();
+  const on=document.querySelector('.ebu-start-opt.selected');if(on)on.focus();
 }
 function ebuSetFilter(f){
   if(!ebu.result)return;
@@ -734,7 +747,7 @@ function ebuCreate(){
     rows:res.rows.map(function(r){return {row:r.row,name:r.name,email:r.raw.email,dept:r.raw.dept,outcome:r.outcome,empId:r.empId||'',notes:r.notes.join('; ')};})});
   if(typeof lpLanded==='function')lpLanded('direct-employees',ids);
   try{if(page==='employees')empSubTab='direct';deSelectedId=null;}catch(e){}
-  ebu.token++;ebu.phase='idle';ebu.file=null;ebu.fileErr=null;ebu.result=null;
+  ebu.token++;ebu.phase='idle';ebu.file=null;ebu.fileErr=null;ebu.result=null;ebu.book=null;
   ebu.banner={id:uploadId,created:created.length,skipped:skipped};
   if(typeof renderADTPage==='function')renderADTPage();
   if(ebu.open){
@@ -782,10 +795,38 @@ function ebuPaint(){
   body.innerHTML=ebuBodyHTML();
   foot.innerHTML=ebuFootHTML();
 }
-function ebuLocked(label,value,hint,req){
-  return '<div class="ep-form-group"><label class="ep-form-label">'+label+(req?' <span class="req">*</span>':'')+'</label>'
+function ebuLocked(label,value,hint){
+  return '<div class="ep-form-group"><label class="ep-form-label">'+label+'</label>'
     +'<div class="ea-locked">'+EBU_ICO.lock+'<span>'+ebuEsc(value)+'</span></div>'
     +'<span class="ea-hint">'+hint+'</span></div>';
+}
+/* EMPLOYEE STATUS IS A CHOICE, AND A STATUS IS A PILL. The first version drew
+   it as a locked field — the dashed box that means "a value the form states"
+   — which made a lifecycle state look like an input someone forgot to enable.
+   Everywhere else in the app a status is an .lp-status-badge, and Create New
+   Employee asks this same question as two choice cards (Pending / Onboarding).
+   So it is that control, at field height so it lines up with Company, with
+   the app's own badge inside each option. */
+const EBU_START_HINT={
+  Pending:'Rows with a blank Employee Status are created as Pending. Start onboarding later from Logs.',
+  Onboarding:'Rows with a blank Employee Status start onboarding as soon as they are created.'
+};
+function ebuStatusBadge(status){
+  return typeof empLifeBadge==='function'?empLifeBadge(status)
+    :'<span class="lp-status-badge tone-wait">'+ebuEsc(status)+'</span>';
+}
+function ebuStartHTML(){
+  const busy=ebu.phase==='busy';
+  return '<div class="ep-form-group"><label class="ep-form-label" id="ebu-start-label">Employee Status <span class="req">*</span></label>'
+    +'<div class="ebu-start" role="radiogroup" aria-labelledby="ebu-start-label">'
+    +EBU_START_STATUSES.map(function(st){
+        const on=ebu.defStatus===st;
+        return '<button type="button" class="choice-card ebu-start-opt'+(on?' selected':'')+'" role="radio" aria-checked="'+on+'"'
+          +(busy?' disabled':'')+' onclick="ebuPickStart(\''+st+'\')">'
+          +'<span class="choice-radio"></span>'+ebuStatusBadge(st)+'</button>';
+      }).join('')
+    +'</div>'
+    +'<span class="ea-hint">'+EBU_START_HINT[ebu.defStatus]+'</span></div>';
 }
 function ebuFileHTML(){
   const f=ebu.file,busy=ebu.phase==='busy';
@@ -865,7 +906,7 @@ function ebuBodyHTML(){
         +'<button type="button" class="att-link" onclick="ebuDownloadResults(\''+b.id+'\')">'+EBU_ICO.down+'Results</button></div>':'')
     +'<div class="ep-form-grid ebu-ctx">'
       +ebuLocked('Company',ebuCompany(),'Employees are added to the entity you are working in.')
-      +ebuLocked('Employee Status',EBU_DEFAULT_STATUS,'Used when a row leaves Employee Status blank. A row can say Onboarding instead.',true)
+      +ebuStartHTML()
     +'</div>'
     +'<div class="ebu-sec"><div class="ebu-sec-head"><span class="ep-form-label">Upload Excel File</span>'
       +'<span class="ebu-sec-acts">'
