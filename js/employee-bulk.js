@@ -232,7 +232,7 @@ function ebuAccepts(c){
   if(c.type==='multi'&&c.k==='teams')return 'No teams exist yet — leave blank';
   return c.help||'Text';
 }
-function ebuInstructionsSheetXml(sample){
+function ebuInstructionsSheetXml(example){
   const lines=[
     'Fill one employee per row on the Employees sheet, starting from row 2. Do not rename, reorder or delete the header row.',
     'Columns with a dark header are required. Columns with a grey header are optional.',
@@ -252,7 +252,7 @@ function ebuInstructionsSheetXml(sample){
     const r=head+1+i;
     xml+='<row r="'+r+'">'+ebuCell(1,r,EBU_S.note,String(i+1))+ebuCell(2,r,EBU_S.note,c.label)
       +ebuCell(3,r,EBU_S.note,c.req?'Yes':'No')+ebuCell(4,r,EBU_S.note,ebuAccepts(c))
-      +ebuCell(5,r,EBU_S.note,sample[c.k]||'')+'</row>';
+      +ebuCell(5,r,EBU_S.note,example[c.k]||'')+'</row>';
   });
   xml+='</sheetData><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/></worksheet>';
   return xml;
@@ -271,8 +271,7 @@ function ebuListsSheetXml(){
   return xml+'</sheetData></worksheet>';
 }
 function ebuWorkbookBlob(rows,errors){
-  const sample=ebuSampleRows()[0]||{};
-  const sheets=[['Employees',ebuDataSheetXml(rows,errors)],['Instructions',ebuInstructionsSheetXml(sample)],['Lists',ebuListsSheetXml()]];
+  const sheets=[['Employees',ebuDataSheetXml(rows,errors)],['Instructions',ebuInstructionsSheetXml(ebuExampleRow())],['Lists',ebuListsSheetXml()]];
   const ct='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const types=EBU_XML_HEAD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
     +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
@@ -296,36 +295,25 @@ function ebuWorkbookBlob(rows,errors){
   sheets.forEach(function(s,i){files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:tsxBytes(s[1])});});
   return tsxZip(files);
 }
-/* Sample rows are built from the live option lists, so the sample always
-   passes its own validation — including the team and its manager. */
-function ebuSampleRows(){
-  const pick=function(k,i){const o=ebuOpts(ebuCol(k));return o.length?o[i%o.length]:'';};
+/* The one worked example, shown in the Instructions sheet's Example column.
+   Built from the live option lists, so every value in it is one the upload
+   accepts — including the team and its manager. */
+function ebuExampleRow(){
+  const first=function(k){const o=ebuOpts(ebuCol(k));return o.length?o[0]:'';};
   const team=(typeof teamsData!=='undefined'&&teamsData[0])||null;
   const mgr=team&&team.membersList&&team.membersList[0]?team.membersList[0].name:'';
-  const people=[
-    ['Tanvi','Desai','Female','14-03-1994','05-01-2027'],['Rahul','Nair','Male','22-08-1990','05-01-2027'],
-    ['Aditi','Kulkarni','Female','09-11-1996','12-01-2027'],['Imran','Qureshi','Male','30-06-1988','12-01-2027'],
-    ['Sneha','Pillai','Female','17-02-1993','19-01-2027']
-  ];
-  return people.map(function(p,i){
-    const withTeam=team&&i<2;
-    return {fname:p[0],lname:p[1],email:(p[0]+'.'+p[1]).toLowerCase()+'@opendhi.in',dial:'+91',phone:'98200'+String(41000+i*137),
-      gender:p[2],dob:p[3],nationality:'India',status:i===4?'Onboarding':'Pending',doj:p[4],
-      empType:pick('empType',0),dept:pick('dept',i+4),designation:pick('designation',i),location:pick('location',i),
-      idProofs:i===1?'Aadhar Card, PAN Card':(i===3?'':'Aadhar Card'),
-      teams:withTeam?team.name:'',manager:withTeam&&i===0?mgr:'',teamRole:withTeam?'Member':'',accessRole:pick('accessRole',0)};
-  });
+  return {fname:'Tanvi',lname:'Desai',email:'tanvi.desai@company.com',dial:'+91',phone:'9820041000',
+    gender:first('gender'),dob:'14-03-1994',nationality:first('nationality'),status:EBU_DEFAULT_STATUS,doj:'05-01-2027',
+    empType:first('empType'),dept:first('dept'),designation:first('designation'),location:first('location'),
+    idProofs:EBU_DEFAULT_ID_PROOF,teams:team?team.name:'',manager:mgr,teamRole:team?'Member':'',accessRole:first('accessRole')};
 }
-function ebuDownload(kind){
-  try{
-    if(kind==='sample')tsxSave(ebuWorkbookBlob(ebuSampleRows()),'Employee_Bulk_Upload_Sample.xlsx');
-    else tsxSave(ebuWorkbookBlob([]),'Employee_Bulk_Upload_Format.xlsx');
-  }catch(err){
+function ebuDownloadFormat(){
+  try{tsxSave(ebuWorkbookBlob([]),'Employee_Bulk_Upload_Format.xlsx');}
+  catch(err){
     console.error('Bulk upload template failed',err);
     ebuToast('Download failed','error','The file could not be created.');return;
   }
-  ebuToast(kind==='sample'?'Sample downloaded':'Format downloaded','success',
-    kind==='sample'?'Five example employees, ready to validate as they are.':'Fill one employee per row, then upload the file here.');
+  ebuToast('Format downloaded','success','Fill one employee per row, then upload the file here.');
 }
 
 /* ══ READING AN .XLSX ═══════════════════════════════════════════════════════
@@ -782,10 +770,23 @@ function ebuPaint(){
   body.innerHTML=ebuBodyHTML();
   foot.innerHTML=ebuFootHTML();
 }
-function ebuLocked(label,value,hint,req){
-  return '<div class="ep-form-group"><label class="ep-form-label">'+label+(req?' <span class="req">*</span>':'')+'</label>'
+function ebuLocked(label,value,hint){
+  return '<div class="ep-form-group"><label class="ep-form-label">'+label+'</label>'
     +'<div class="ea-locked">'+EBU_ICO.lock+'<span>'+ebuEsc(value)+'</span></div>'
     +'<span class="ea-hint">'+hint+'</span></div>';
+}
+/* EMPLOYEE STATUS IS STATED, NOT ASKED, AND A STATUS IS A PILL. Bulk-created
+   employees start as Pending; that is a fact about the upload, so it sits in
+   the same locked box as Company and the two read as a pair. What goes in the
+   box is the app's own status badge — everywhere else a lifecycle state is an
+   .lp-status-badge, and plain bold text in a field made it look like an input
+   someone forgot to enable. */
+function ebuStatusHTML(){
+  const badge=typeof empLifeBadge==='function'?empLifeBadge(EBU_DEFAULT_STATUS)
+    :'<span class="lp-status-badge tone-wait">'+ebuEsc(EBU_DEFAULT_STATUS)+'</span>';
+  return '<div class="ep-form-group"><label class="ep-form-label">Employee Status</label>'
+    +'<div class="ea-locked ebu-status">'+EBU_ICO.lock+badge+'</div>'
+    +'<span class="ea-hint">New employees start as '+EBU_DEFAULT_STATUS+'. Begin onboarding later from their Logs tab.</span></div>';
 }
 function ebuFileHTML(){
   const f=ebu.file,busy=ebu.phase==='busy';
@@ -865,13 +866,11 @@ function ebuBodyHTML(){
         +'<button type="button" class="att-link" onclick="ebuDownloadResults(\''+b.id+'\')">'+EBU_ICO.down+'Results</button></div>':'')
     +'<div class="ep-form-grid ebu-ctx">'
       +ebuLocked('Company',ebuCompany(),'Employees are added to the entity you are working in.')
-      +ebuLocked('Employee Status',EBU_DEFAULT_STATUS,'Used when a row leaves Employee Status blank. A row can say Onboarding instead.',true)
+      +ebuStatusHTML()
     +'</div>'
     +'<div class="ebu-sec"><div class="ebu-sec-head"><span class="ep-form-label">Upload Excel File</span>'
-      +'<span class="ebu-sec-acts">'
-        +'<button type="button" class="att-link" onclick="ebuDownload(\'sample\')" title="The format with five example employees filled in">'+EBU_ICO.down+'Download Sample</button>'
-        +'<button type="button" class="att-link" onclick="ebuDownload(\'format\')" title="A blank Excel file with the column headers">'+EBU_ICO.down+'Download Format</button>'
-      +'</span></div>'
+      +'<button type="button" class="att-link" onclick="ebuDownloadFormat()" title="A blank Excel file with the column headers">'+EBU_ICO.down+'Download Format</button>'
+      +'</div>'
       +ebuFileHTML()
     +'</div>'
     +(ebu.phase==='checked'?ebuValidationHTML():'')

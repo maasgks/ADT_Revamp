@@ -13,9 +13,12 @@ body.fp-on #tb-emp-bulk-btn{display:none!important}
 .ebu-modal .ct-modal-foot{margin-top:22px}
 .ebu-modal .ea-locked span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Employee Status: the locked box Company uses, holding the status pill. */
+.ebu-status{gap:9px}
+.ebu-status .lp-status-badge{min-width:0}
+
 .ebu-sec{margin-top:20px}
 .ebu-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;min-height:28px}
-.ebu-sec-acts{display:flex;gap:8px;flex-wrap:wrap}
 
 /* Dropzone: one row, like the reference — icon, then the two lines. */
 .ebu-zone{display:flex;align-items:center;justify-content:center;gap:14px;padding:26px 20px;text-align:left}
