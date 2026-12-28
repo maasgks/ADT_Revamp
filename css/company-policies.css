@@ -1,0 +1,84 @@
+/* ══ HR DOCS → COMPANY POLICIES (js/company-policies.js) ══════════════════
+   The listing is the standard lp-* page, the form is a .ct-modal--form shown
+   as a page by js/form-page.js, and its sections are .policy-form-section.
+   This file adds the card heading, the rich-text editor and the formatted
+   policy text (.pol-rich, also used on the employees' Read Policy page).
+   Same tokens throughout: --r-control for the editor's buttons and frame
+   (a multi-line field stays square), status colours from --st-*. */
+
+/* ── Listing ── */
+.cpol-table td{vertical-align:middle}
+.cpol-table .lp-status-badge.tone-info{white-space:nowrap}
+.cpol-view-meta{font-size:12.5px;color:var(--gray);margin-left:6px}
+
+/* ── Form ── */
+.cpol-form{max-width:none}
+.cpol-card{padding:0}
+.cpol-card-head{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid #f1f3f5;font-size:14px;font-weight:700;color:var(--navy)}
+.cpol-card-head .lp-status-badge{margin-left:auto}
+.cpol-mand{font-size:13px;font-weight:500}
+.cpol-mand input{accent-color:var(--st-ok-fg)}
+
+/* ── Editor ── */
+.cpol-ed{position:relative;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-control);background:#fff;transition:border-color .15s,box-shadow .15s}
+.cpol-ed:focus-within{border-color:#464646;box-shadow:0 0 0 3px rgba(70,70,70,.1)}
+.cpol-ed.is-err{border-color:var(--st-bad-fg)}
+.cpol-ed-bar{display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:6px 8px;border-bottom:1px solid var(--border);background:var(--light);border-radius:var(--r-control) var(--r-control) 0 0}
+.cpol-ed-btn{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:30px;height:30px;padding:0 6px;border:0;border-radius:6px;background:transparent;color:#374151;cursor:pointer;font:inherit;font-size:12.5px;transition:background .12s,color .12s}
+.cpol-ed-btn:hover{background:#e5e7eb;color:var(--navy)}
+.cpol-ed-btn.is-on{background:var(--navy);color:#fff}
+.cpol-ed-btn:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+.cpol-ed.is-src .cpol-ed-btn:not(#cpol-ed-src-btn):not(#cpol-ed-full-btn){opacity:.4;pointer-events:none}
+.cpol-ed-fmt{min-width:112px;justify-content:space-between;font-weight:500}
+.cpol-ed-sep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.cpol-ed-menu-wrap{position:relative;display:inline-flex}
+.cpol-ed-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:180px;padding:4px;background:#fff;border:1px solid var(--border);border-radius:var(--r-control);box-shadow:0 10px 24px rgba(15,23,42,.12)}
+.cpol-ed-menu.is-open{display:block}
+.cpol-ed-menu button{display:block;width:100%;padding:8px 10px;border:0;border-radius:6px;background:none;text-align:left;font:inherit;font-size:13px;color:var(--navy);cursor:pointer}
+.cpol-ed-menu button:hover{background:var(--light)}
+.cpol-ed-menu button.is-h2{font-size:15px;font-weight:700}
+.cpol-ed-menu button.is-h3{font-weight:700}
+.cpol-ed-menu button.is-quote{font-style:italic;color:var(--gray)}
+.cpol-ed-menu button.is-danger{color:var(--st-bad-fg)}
+.cpol-ed-link{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--border);background:#fff}
+.cpol-ed-link[hidden]{display:none}
+.cpol-ed-link .ep-form-input{flex:1;height:34px}
+.cpol-ed-link .ep-save-btn,.cpol-ed-link .ep-cancel-btn{height:34px;padding:0 14px;font-size:12.5px}
+.cpol-ed-area{min-height:260px;height:300px;padding:14px 16px;overflow:auto;resize:vertical;outline:none;font-size:13px;line-height:1.65;color:var(--navy)}
+.cpol-ed-area:empty::before{content:attr(data-ph);color:#9ca3af;pointer-events:none}
+.cpol-ed-source{display:block;width:100%;min-height:260px;padding:14px 16px;border:0;outline:none;resize:vertical;box-sizing:border-box;font:12.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--navy);background:#fbfbfc}
+.cpol-ed-source[hidden]{display:none}
+.cpol-ed-status{display:flex;justify-content:space-between;gap:12px;padding:5px 12px;border-top:1px solid var(--border);font-size:11px;color:var(--gray);background:var(--light);border-radius:0 0 var(--r-control) var(--r-control);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+
+/* Full screen: the editor takes the window; Esc or the button leaves it. */
+.cpol-ed.is-full{position:fixed;inset:0;z-index:10050;border-radius:0;border:0;box-shadow:none}
+.cpol-ed.is-full .cpol-ed-bar,.cpol-ed.is-full .cpol-ed-status{border-radius:0}
+.cpol-ed.is-full .cpol-ed-area,.cpol-ed.is-full .cpol-ed-source{flex:1;height:auto!important;resize:none;padding:28px max(24px,calc((100vw - 860px)/2))}
+body.cpol-ed-noscroll{overflow:hidden}
+
+/* ── The formatted policy text: in the editor and on Read Policy ── */
+.pol-rich{font-size:13px;line-height:1.65;color:#374151}
+.pol-rich>*:first-child{margin-top:0}
+.pol-rich p{margin:0 0 10px}
+.pol-rich h2{font-size:11.5px;font-weight:800;color:var(--orange);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 10px}
+.pol-rich h3{font-size:13px;font-weight:700;color:var(--navy);margin:16px 0 8px}
+.pol-rich ul,.pol-rich ol{margin:0 0 10px;padding-left:22px}
+.pol-rich ul{list-style:disc}
+.pol-rich ol{list-style:decimal}
+.pol-rich li{margin-bottom:4px}
+.pol-rich blockquote{margin:0 0 10px;padding:8px 14px;border-left:3px solid var(--border);color:var(--gray);background:var(--light);border-radius:0 6px 6px 0}
+.pol-rich a{color:#2563eb;text-decoration:underline}
+.pol-rich table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:12.5px}
+.pol-rich th,.pol-rich td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top;min-width:60px}
+.pol-rich th{background:var(--light);font-weight:600;color:var(--navy)}
+.cpol-ed-area.pol-rich{color:var(--navy)}
+
+@media (max-width:720px){
+  .cpol-ed-fmt{min-width:0}
+  .cpol-ed-link{flex-wrap:wrap}
+}
+
+/* ── Detail panel ── */
+.cpol-sec-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cpol-sec-row .att-link{font-size:11.5px;text-transform:none;letter-spacing:0}
+.cpol-sb-content{max-height:320px;overflow:auto;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fff;font-size:12.5px}

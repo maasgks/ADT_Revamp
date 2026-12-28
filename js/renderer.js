@@ -69,6 +69,7 @@ function renderPageContent(target){
   if(page==='expenses'){el.innerHTML=buildExpensesHTML();return;}
   if(page==='capping-limit'){el.innerHTML=buildCappingLimitHTML();return;}
   if(page==='policies'){el.innerHTML=buildPoliciesHTML();return;}
+  if(page==='company-policies'){el.innerHTML=buildCompanyPoliciesHTML();return;}
   if(page==='announcements'){el.innerHTML=buildAnnouncementsHTML();return;}
   if(page==='announcement-categories'){el.innerHTML=buildAnnouncementCategoriesHTML();return;}
   if(page==='payments'){el.innerHTML=buildPaymentsHTML();return;}
@@ -248,7 +249,7 @@ function renderADTPage(){
     const show=!noAddPages.includes(page);
     addBtn.style.display=show?'':'none';
     if(show){
-      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'announcements':()=>anmStartCreate(),'announcement-categories':()=>startAddAc()};
+      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'company-policies':()=>cpolStartAdd(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'announcements':()=>anmStartCreate(),'announcement-categories':()=>startAddAc()};
       addBtn.onclick=specialHandlers[page]||(()=>addListingItem(page));
     }
   }

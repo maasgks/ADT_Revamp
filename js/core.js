@@ -106,7 +106,12 @@ const sidebarItems=[
     {id:'contracts',label:'All Contracts',color:'teal',icon:sbIco.fileCheck},
     {id:'contract-templates',label:'Templates',color:'teal',icon:sbIco.fileText}
   ]},
-  {id:'hr-docs',label:'HR Docs',color:'blue',icon:sbIco.folderDoc},
+  // Letters and documents issued to people, and the company's policies
+  // (written here, read and accepted on Policies - js/company-policies.js).
+  {dropdown:'HR Docs',color:'blue',icon:sbIco.folderDoc,children:[
+    {id:'hr-docs',label:'HR Documents',color:'blue',icon:sbIco.fileText},
+    {id:'company-policies',label:'Company Policies',color:'blue',icon:sbIco.folderDoc}
+  ]},
 
   {section:'Time & Pay'},
   {dropdown:'Time & Attendance',color:'teal',icon:sbIco.clock,children:[
@@ -594,7 +599,7 @@ function statusClass(v){return String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-'
 // lists of *other* records. One tone map so every panel in the app agrees.
 const SB_STATUS_TONE={
   // ok — reached a good terminal state
-  active:'ok',approved:'ok',completed:'ok',complete:'ok',resolved:'ok',paid:'ok',signed:'ok',connected:'ok',verified:'ok',success:'ok',present:'ok',ready:'ok',
+  active:'ok',published:'ok',approved:'ok',completed:'ok',complete:'ok',resolved:'ok',paid:'ok',signed:'ok',connected:'ok',verified:'ok',success:'ok',present:'ok',ready:'ok',
   'quotation-approved':'ok','proposal-approved':'ok','contract-approved':'ok',
   // bad — stopped, refused or broken
   inactive:'bad',unapproved:'bad',rejected:'bad','expiring-soon':'bad',blocked:'bad',failed:'bad',expired:'bad',terminated:'bad',cancelled:'bad',canceled:'bad',overdue:'bad',

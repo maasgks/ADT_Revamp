@@ -173,6 +173,10 @@ watch('expSaveLine',function(){return expLineEdit!=null?expRec(expSelectedId):nu
   return o;
 }});
 watch('capSaveEdit',function(){return capEditing?capRec(capSelectedId):null;},{labels:function(){return {level:'Type',dept:'Department',amount:'Amount Limit',desc:'Description',employee:'Individual'};}});
+watch('cpolSave',function(){return typeof cpolForm!=='undefined'&&cpolForm&&cpolForm.id?polRec(cpolForm.id):null;},{state:function(r){
+  return {'Policy Name':r.name,'Version':r.version,'Audience':r.audience||'All Employees','Mandatory':r.required?'Yes':'No',
+    'Content':cpolText(r.html!=null?r.html:polTextToHTML(r.content)).split(' ').filter(Boolean).length+' words'};
+}});
 watch('acSaveEdit',function(){return acEditing?acRec(acSelectedId):null;},{state:function(r){return {'Category Name':r.name,'Description':r.desc};}});
 watch('astConfirmReceipt',function(id){return assetsData.find(function(a){return a.id===id;});});
 // Every module's status move from Logs goes through lpCommitLog(rec, ...); its
