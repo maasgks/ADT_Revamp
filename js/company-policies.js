@@ -201,15 +201,16 @@ function renderCpolSidebar(){
         +fc(CPOL_ICO.cal,'Effective From',p.effective?polDate(p.effective):'<span style="color:var(--gray)">When published</span>')
         +fc(CPOL_ICO.eye,'Status',p.status)
       +'</div>'
-      +'<div class="anm-sec-title">Content</div>'
-      +'<div class="cpol-sb-content pol-rich">'+(p.html!=null?polCleanHTML(p.html):polTextToHTML(p.content))+'</div>'
       +'<div class="anm-sec-title">Record</div>'
       +'<div class="lp-sb-detail-grid">'
         +fc(CPOL_ICO.user,'Created By',sbEsc(p.createdBy||'—'))
         +fc(CPOL_ICO.clock,'Created Date &amp; Time',sbEsc(String(p.createdAt||'—').replace(' | ',', ')))
         +fc(CPOL_ICO.user,'Last Updated By',sbEsc(p.updatedBy||p.createdBy||'—'))
         +fc(CPOL_ICO.clock,'Last Updated Date &amp; Time',sbEsc(String(p.updatedAt||p.createdAt||'—').replace(' | ',', ')))
-      +'</div>';
+      +'</div>'
+      /* Last: the policy text runs long, so the short facts above stay in view. */
+      +'<div class="anm-sec-title">Content</div>'
+      +'<div class="cpol-sb-content pol-rich">'+(p.html!=null?polCleanHTML(p.html):polTextToHTML(p.content))+'</div>';
   }else if(cpolTab==='acceptance'){
     body=hero+cpolAckTabHTML(p);
   }else if(cpolTab==='logs'){
