@@ -9,7 +9,6 @@
 /* ── Listing ── */
 .cpol-table td{vertical-align:middle}
 .cpol-table .lp-status-badge.tone-info{white-space:nowrap}
-.cpol-view-meta{font-size:12.5px;color:var(--gray);margin-left:6px}
 
 /* ── Form ── */
 .cpol-form{max-width:none}
@@ -79,6 +78,4 @@ body.cpol-ed-noscroll{overflow:hidden}
 }
 
 /* ── Detail panel ── */
-.cpol-sec-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cpol-sec-row .att-link{font-size:11.5px;text-transform:none;letter-spacing:0}
 .cpol-sb-content{max-height:320px;overflow:auto;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fff;font-size:12.5px}

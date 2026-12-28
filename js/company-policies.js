@@ -62,7 +62,6 @@ const CPOL_ICO={
    opens the panel. A move asks for a comment and lands in the policy's Logs. */
 let cpolQ='',cpolAudF='',cpolMandF='',cpolStatusF='';
 let cpolForm=null;        // {id} while Add / Edit is open; id null = new
-let cpolViewId=null;      // Read Policy: the policy as employees see it
 let cpolSelectedId=null,cpolTab='basic-details';
 
 /* The rows the filters allow; the search box is left out when q is false, so
@@ -142,8 +141,7 @@ function buildCompanyPoliciesHTML(){
     +'</div></div>'
     +'<div class="lp-split-sb'+(cpolSelectedId?' open':'')+'" id="cpol-split-sb"><div class="lp-isb" id="cpol-isb-inner">'+(cpolSelectedId?sbRender(renderCpolSidebar,'cpol'):'')+'</div></div>'
     +'</div></div>'
-    +(cpolForm?buildCpolFormHTML():'')
-    +(cpolViewId?buildCpolViewHTML():'');
+    +(cpolForm?buildCpolFormHTML():'');
 }
 
 // ══ DETAIL PANEL ══════════════════════════════════════════════════════════
@@ -203,7 +201,7 @@ function renderCpolSidebar(){
         +fc(CPOL_ICO.cal,'Effective From',p.effective?polDate(p.effective):'<span style="color:var(--gray)">When published</span>')
         +fc(CPOL_ICO.eye,'Status',p.status)
       +'</div>'
-      +'<div class="anm-sec-title cpol-sec-row">Content<button type="button" class="att-link" onclick="cpolView('+p.id+')">Read as employees see it</button></div>'
+      +'<div class="anm-sec-title">Content</div>'
       +'<div class="cpol-sb-content pol-rich">'+(p.html!=null?polCleanHTML(p.html):polTextToHTML(p.content))+'</div>'
       +'<div class="anm-sec-title">Record</div>'
       +'<div class="lp-sb-detail-grid">'
@@ -270,36 +268,18 @@ function cpolSaveLog(id){
     :p.name+' is a draft again. Publish it when it is ready.');
 }
 
-// ── Read Policy: the policy as employees will read it ──
-function cpolView(id){cpolViewId=id;renderADTPage();}
-function cpolCloseView(){cpolViewId=null;renderADTPage();}
-function buildCpolViewHTML(){
-  const p=polRec(cpolViewId);if(!p)return '';
-  const t=p.required?polTally(p):null;
-  return '<div class="ct-modal-overlay">'
-    +'<div class="ct-modal ct-modal--form hdoc-modal-wide mp-reader" onclick="event.stopPropagation()">'
-    +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+sbEsc(p.name)+'</span>'
-      +'<button class="ct-modal-close" onclick="cpolCloseView()">'+AX_ICO.x+'</button></div>'
-    +'<p class="ct-modal-sub">'+cpolBadge(p.status)+' <span class="cpol-view-meta">Version '+sbEsc(p.version)+' · '+sbEsc(p.audience||POL_AUD_ALL)
-      +' · '+(p.required?'Mandatory'+(t&&p.status!=='Draft'?' · '+t.done+' of '+t.total+' accepted':''):'For information only')+'</span></p>'
-    +'<div class="mp-doc">'+polDocHTML(p)+'</div>'
-    +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
-      +'<button class="ep-save-btn" onclick="cpolCloseView()">Done</button>'
-    +'</div></div></div></div>';
-}
-
 // ══ ADD / EDIT FORM ═══════════════════════════════════════════════════════
 /* The form is drawn once when it opens and read when it is saved; nothing
    re-renders the page in between, so the editor keeps its undo history and
    whatever is half-typed. */
 function cpolStartAdd(){
   if(page!=='company-policies')navigatePage('company-policies');
-  cpolViewId=null;cpolForm={id:null};
+  cpolForm={id:null};
   renderADTPage();cpolEdInit();
 }
 function cpolStartEdit(id){
   const p=polRec(id);if(!p)return;
-  cpolViewId=null;cpolForm={id:id};
+  cpolForm={id:id};
   renderADTPage();cpolEdInit();
 }
 function cpolCancelForm(){cpolForm=null;cpolEdFull=false;document.body.classList.remove('cpol-ed-noscroll');renderADTPage();}
