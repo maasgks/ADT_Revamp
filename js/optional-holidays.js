@@ -53,7 +53,7 @@ function ohRows(){
   const all=(typeof hdEntityRows==='function')?hdEntityRows():[];
   return all.filter(function(h){return h.status!=='Inactive';});
 }
-function ohIsOpt(h){return !!h&&h.type==='Optional Holiday';}
+function ohIsOpt(h){return !!h&&hdIsOptionalType(h.type);}
 function ohById(id){
   const all=(typeof hdEntityRows==='function')?hdEntityRows():[];
   return all.find(function(h){return h.id===id;})||null;
@@ -182,7 +182,7 @@ function ohBack(){ohDetailId=null;ohPaint();}
 function ohApply(id){
   const h=ohById(id);
   if(!h)return;
-  if(h.type!=='Optional Holiday'){showToast('Not an optional holiday','error');return;}
+  if(!ohIsOpt(h)){showToast('Not an optional holiday','error');return;}
   if(ohIsApplied(h)){showToast('Already applied','info','This one is waiting for approval.');return;}
   if(ohIsPast(h.date)){
     showToast('That date has passed','error','Optional holidays can only be claimed in advance.');return;
@@ -320,7 +320,7 @@ function ohCalendarHTML(){
      dot each, then the applied state of an optional one. */
   const types=[];
   ohRows().forEach(function(x){if(types.indexOf(x.type)<0)types.push(x.type);});
-  types.sort(function(a,b){return (a==='Optional Holiday')-(b==='Optional Holiday')||(a<b?-1:a>b?1:0);});
+  types.sort(function(a,b){return hdIsOptionalType(a)-hdIsOptionalType(b)||(a<b?-1:a>b?1:0);});
   const legend=types.map(function(t){
       return '<span class="oh-leg"><span class="oh-dot tone-'+ohTone({type:t})+'"></span>'+tsxHtmlSafe(t)+'</span>';
     }).join('')
@@ -381,7 +381,7 @@ function ohEventsHTML(){
 function ohDetailHTML(id){
   const h=ohById(id);
   if(!h)return ohCalendarHTML();
-  const isOpt=h.type==='Optional Holiday';
+  const isOpt=ohIsOpt(h);
   const year=+String(h.date).slice(0,4);
   const applied=ohIsApplied(h);
   const past=ohIsPast(h.date);

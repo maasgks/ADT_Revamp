@@ -237,15 +237,13 @@ function buildAnnouncementCategoriesHTML(){
   const shown=acRows();
   if(acSelectedId&&!shown.some(function(r){return r.id===acSelectedId;}))acSelectedId=null;
   const pgn=listPage('announcement-categories',[acStatusF,acQ].join('|'),shown.map(function(r,i){
-    const n=acAnns(r).length;
     return '<tr class="ac-row'+(acSelectedId===r.id?' lp-row-selected':'')+'" id="ac-row-'+r.id+'" style="cursor:pointer" onclick="openAcSidebar('+r.id+')">'
       +'<td class="lp-c-n">'+(i+1)+'</td>'
       +'<td><div class="lp-c-main ax-c-link ax-c-trunc" title="'+attrSafe(r.name)+'">'+sbEsc(r.name)+'</div><div class="lp-c-sub">'+acKey(r)+'</div></td>'
-      +'<td>'+(n?'<div class="lp-c-plain">'+acPlural(n,'announcement','announcements')+'</div>':'<div class="lp-c-plain is-none">None</div>')+'</td>'
       +'<td>'+axBadge(statusTone(r.status),r.status)+'</td>'
       +'<td onclick="event.stopPropagation()">'+rowLogCell('announcement-categories',r.id)+'</td>'
       +'</tr>';
-  }),'<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--gray)">No categories match this filter.</td></tr>');
+  }),'<tr><td colspan="4" style="padding:24px;text-align:center;color:var(--gray)">No categories match this filter.</td></tr>');
   const stat=function(st){
     return '<div class="listing-stat'+(acStatusF===st?' stat-selected':'')+'" onclick="acToggleStat(\''+st+'\')">'
       +'<div class="listing-stat-count" style="color:var(--st-'+statusTone(st)+'-fg)">'+count(st)+'</div><div class="listing-stat-label">'+st+'</div></div>';
@@ -262,7 +260,7 @@ function buildAnnouncementCategoriesHTML(){
     +'</div></div>'
     +'<div class="listing-stats">'+AC_TILES.map(stat).join('')+'</div></div>'
     +'<div class="lp-split-wrap ax-split-wrap" style="margin-top:14px" id="ac-split-wrap"><div class="lp-split-main"><div class="lp-table-card" style="border:none;border-radius:0;box-shadow:none">'
-    +'<table class="lp-table ax-table ac-table"><thead><tr><th>S. No</th><th>Category</th><th>Announcements</th><th>Status</th><th>Action</th></tr></thead>'
+    +'<table class="lp-table ax-table ac-table"><thead><tr><th>S. No</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>'
     +'<tbody>'+pgn.rows+'</tbody></table>'
     +pgn.pager
     +'</div></div>'

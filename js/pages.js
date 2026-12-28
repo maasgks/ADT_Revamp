@@ -228,7 +228,7 @@ function renderDeSidebar(){
     body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.dept],status:empLifeBadge(emp.status),editing:true})
       +buildSbEditForm('desb',epPanelFields('de',emp),emp,'cancelDeEdit','saveDeEdit');
   }else if(deTab==='basic-details'){
-    body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.dept],status:empLifeBadge(emp.status),edit:editBtn})
+    body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.dept],status:empLifeBadge(emp.status),edit:'<span style="display:inline-flex;align-items:center;gap:8px">'+empPwdBtn('de',emp)+editBtn+'</span>'})   // Set / Change Password (FR-06.3) left of Edit
       +epPanelHTML('de',emp);
   }else if(deTab==='bank-details'){
     const bankData=[
@@ -405,7 +405,7 @@ function renderGeSidebar(){
     body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.country],status:empLifeBadge(emp.status),editing:true})
       +buildSbEditForm('gesb',epPanelFields('ge',emp),emp,'cancelGeEdit','saveGeEdit');
   }else if(geTab==='basic-details'){
-    body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.country],status:empLifeBadge(emp.status),edit:editBtn})
+    body=sbHero({icon:sbIco.user,name:emp.name,meta:[emp.empId,emp.jobTitle,emp.country],status:empLifeBadge(emp.status),edit:'<span style="display:inline-flex;align-items:center;gap:8px">'+empPwdBtn('ge',emp)+editBtn+'</span>'})   // Set / Change Password (FR-06.3) left of Edit
       +epPanelHTML('ge',emp);
   }else if(geTab==='bank-details'){
     const bankData=[
@@ -5208,7 +5208,9 @@ function submitAddPayhead(){
    for the same piece of work. So the popup takes a LIST: one row per holiday,
    each with its own name, added and removed in place, saved as a batch. */
 
-const HD_TYPE_TONE={'Public Holiday':'ok','Optional Holiday':'info','Company Holiday':'idle'};
+/* Filled from HD_TYPE_MASTER by hdTypesSync (core.js). */
+const HD_TYPE_TONE={};
+hdTypesSync();
 /* The column is called Type inside a table whose subject is already holidays,
    so the pill says "Public", not "Public Holiday" — the second word is the
    table's own heading repeated on every row. The panel spells it out in full,
@@ -5539,6 +5541,194 @@ function buildHolidaysPageHTML(){
     +'<div class="lp-split-sb'+(hdSelectedId?' open':'')+'" id="hd-split-sb"><div class="lp-isb" id="hd-isb-inner">'+(hdSelectedId?sbRender(renderHdSidebar,'hd'):'')+'</div></div>'
     +'</div></div>'
     +(hdModalOpen?buildAddHolidaysModalHTML():'');
+}
+
+/* ── Holiday Types (FR-12, US-13 AC5) ─────────────────────────────────────
+   The master behind every Type picker on Holidays. Regular types are days
+   everyone gets; Optional ones are chosen by the employee. A type in use by a
+   holiday can be deactivated (it leaves the pickers) but not deleted. */
+const HDT_COUNTRIES=['India','United Kingdom','Germany','France','Italy','Netherlands','United States'];
+let hdtQ='',hdtCat='',hdtTile='',hdtModal=null,hdtConfirm=null,hdtNextId=4;
+function openHolidayTypes(){hdtQ='';hdtCat='';hdtTile='';hdtModal=null;hdtConfirm=null;navigatePage('holiday-types');}
+function hdtUseCount(name,yearOnly){
+  const yr=String(new Date().getFullYear());
+  return holidaysData.filter(function(h){return h.type===name&&(!yearOnly||hdYearOf(h.date)===yr);}).length;
+}
+function hdtRows(){
+  return HD_TYPE_MASTER.filter(function(t){
+    if(hdtCat&&t.category!==hdtCat)return false;
+    if(hdtTile==='Inactive'&&t.status!=='Inactive')return false;
+    if((hdtTile==='Regular'||hdtTile==='Optional')&&(t.category!==hdtTile||t.status!=='Active'))return false;
+    if(hdtQ&&!lpSearchMatch(hdtQ,{name:t.name,category:t.category,countries:t.countries,desc:t.desc||''}))return false;
+    return true;
+  });
+}
+function hdtApply(){const c=getCSValue('hdt-f-cat');hdtCat=c&&c!=='All Categories'?c:'';hdtQ=lpSearchValue('hdt-f-q');renderADTPage();}
+function hdtReset(){hdtQ='';hdtCat='';hdtTile='';renderADTPage();}
+function hdtToggleTile(v){hdtTile=hdtTile===v?'':v;renderADTPage();}
+function hdtToggleMenu(id,e){
+  if(e)e.stopPropagation();
+  const mid='hdtm-'+id;
+  document.querySelectorAll('.ct-action-menu').forEach(function(m){if(m.id!==mid)m.classList.remove('open');});
+  const m=document.getElementById(mid);if(!m)return;
+  const willOpen=!m.classList.contains('open');
+  m.classList.toggle('open');
+  if(willOpen&&e){const wrap=e.target.closest('.ct-action-wrap');if(wrap&&typeof placeActionMenu==='function')placeActionMenu(m,wrap);}
+}
+function hdtCloseMenus(){document.querySelectorAll('.ct-action-menu.open').forEach(function(m){m.classList.remove('open');});}
+function hdtSetStatus(id){
+  hdtCloseMenus();
+  const t=HD_TYPE_MASTER.find(function(x){return x.id===id;});if(!t)return;
+  t.status=t.status==='Active'?'Inactive':'Active';
+  hdTypesSync();
+  showToast('Holiday type '+(t.status==='Active'?'activated':'deactivated'),'success','"'+t.name+'"'+(t.status==='Active'?' is back in the Type lists.':' no longer appears in the Type lists.'));
+  renderADTPage();
+}
+function hdtAskDelete(id){hdtCloseMenus();hdtConfirm={id:id};renderADTPage();}
+function hdtDelete(){
+  const i=HD_TYPE_MASTER.findIndex(function(x){return hdtConfirm&&x.id===hdtConfirm.id;});
+  hdtConfirm=null;
+  if(i<0||hdtUseCount(HD_TYPE_MASTER[i].name)){renderADTPage();return;}
+  const name=HD_TYPE_MASTER[i].name;
+  HD_TYPE_MASTER.splice(i,1);hdTypesSync();
+  showToast('Holiday type deleted','success','"'+name+'" has been removed.');
+  renderADTPage();
+}
+function hdtOpen(id){
+  hdtCloseMenus();
+  const t=id?HD_TYPE_MASTER.find(function(x){return x.id===id;}):null;
+  hdtModal={id:t?t.id:null,name:t?t.name:'',category:t?t.category:'Regular',
+    countries:t&&t.countries!=='All'?String(t.countries).split(', '):[],desc:t?(t.desc||''):'',err:''};
+  renderADTPage();
+  setTimeout(function(){const el=document.getElementById('hdt-name');if(el)el.focus();},0);
+}
+function hdtClose(){hdtModal=null;renderADTPage();}
+// What has been typed is read back before any repaint, so a click never wipes it.
+function hdtSync(){
+  if(!hdtModal)return;
+  const n=document.getElementById('hdt-name'),d=document.getElementById('hdt-desc');
+  if(n)hdtModal.name=n.value;if(d)hdtModal.desc=d.value;
+}
+function hdtSetCat(c){hdtSync();hdtModal.category=c;renderADTPage();}
+function hdtToggleCountry(c){
+  hdtSync();
+  if(c==='All'){hdtModal.countries=[];}
+  else{
+    const i=hdtModal.countries.indexOf(c);
+    if(i>=0)hdtModal.countries.splice(i,1);else hdtModal.countries.push(c);
+    if(hdtModal.countries.length===HDT_COUNTRIES.length)hdtModal.countries=[];
+  }
+  renderADTPage();
+}
+function hdtSave(){
+  hdtSync();
+  const m=hdtModal,name=m.name.trim();
+  if(!name){m.err='Enter a name for the holiday type.';renderADTPage();return;}
+  if(HD_TYPE_MASTER.some(function(x){return x.id!==m.id&&x.name.toLowerCase()===name.toLowerCase();})){
+    m.err='A holiday type called "'+name+'" already exists.';renderADTPage();return;
+  }
+  const countries=m.countries.length?HDT_COUNTRIES.filter(function(c){return m.countries.indexOf(c)>=0;}).join(', '):'All';
+  if(m.id){
+    const t=HD_TYPE_MASTER.find(function(x){return x.id===m.id;});
+    const old=t.name;
+    t.name=name;t.category=m.category;t.countries=countries;t.desc=m.desc.trim();
+    // Holidays filed under the old name follow the rename.
+    if(old!==name)holidaysData.forEach(function(h){if(h.type===old)h.type=name;});
+    showToast('Holiday type updated','success','"'+name+'" has been saved.');
+  }else{
+    HD_TYPE_MASTER.push({id:hdtNextId++,name:name,category:m.category,countries:countries,status:'Active',desc:m.desc.trim()});
+    showToast('Holiday type added','success','"'+name+'" is now in the Holidays Type lists.');
+  }
+  hdTypesSync();
+  hdtModal=null;renderADTPage();
+}
+function buildHolidayTypeModalHTML(){
+  const m=hdtModal;if(!m)return '';
+  const card=function(c,sub){
+    return '<label class="hdt-cat-card'+(m.category===c?' is-on':'')+'" onclick="hdtSetCat(\''+c+'\')">'
+      +'<input type="radio" name="hdt-cat"'+(m.category===c?' checked':'')+'>'
+      +'<span><span class="hdt-cat-name">'+c+'</span><span class="hdt-cat-sub">'+sub+'</span></span></label>';
+  };
+  const chip=function(c,on){return '<button type="button" class="hdt-chip'+(on?' is-on':'')+'" onclick="hdtToggleCountry(\''+c+'\')">'+(c==='All'?'All Countries':c)+'</button>';};
+  return '<div class="ct-modal-overlay" onclick="hdtClose()">'
+    +'<div class="ct-modal ct-modal--form" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">'+(m.id?'Edit Holiday Type':'Add Holiday Type')+'</span>'
+      +'<button class="ct-modal-close" onclick="hdtClose()" title="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
+    +'<div class="hdt-form">'
+      +'<div class="hdt-field"><label class="hdt-label" for="hdt-name">Name <span class="lp-logs-form-req">*</span></label>'
+        +'<input class="ep-form-input" id="hdt-name" type="text" maxlength="60" placeholder="e.g. Festival Holiday" value="'+attrSafe(m.name)+'" onkeydown="if(event.key===\'Enter\')hdtSave()">'
+        +(m.err?'<div class="hdt-err">'+sbEsc(m.err)+'</div>':'')+'</div>'
+      +'<div class="hdt-field"><div class="hdt-label">Category <span class="lp-logs-form-req">*</span></div>'
+        +'<div class="hdt-cats">'+card('Regular','Everyone gets the day off')+card('Optional','Employees choose to take it')+'</div></div>'
+      +'<div class="hdt-field"><div class="hdt-label">Countries</div>'
+        +'<div class="hdt-chips">'+chip('All',!m.countries.length)+HDT_COUNTRIES.map(function(c){return chip(c,m.countries.indexOf(c)>=0);}).join('')+'</div></div>'
+      +'<div class="hdt-field"><label class="hdt-label" for="hdt-desc">Description</label>'
+        +'<textarea class="lp-logs-form-textarea hdt-desc" id="hdt-desc" rows="3" placeholder="What this type is used for">'+sbEsc(m.desc)+'</textarea></div>'
+    +'</div>'
+    +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
+      +'<button class="ep-cancel-btn" onclick="hdtClose()">Cancel</button>'
+      +'<button class="ep-save-btn" onclick="hdtSave()">'+(m.id?'Save Changes':'Add Holiday Type')+'</button>'
+    +'</div></div></div></div>';
+}
+function buildHdtConfirmHTML(){
+  if(!hdtConfirm)return '';
+  const t=HD_TYPE_MASTER.find(function(x){return x.id===hdtConfirm.id;});if(!t)return '';
+  return '<div class="ct-modal-overlay" onclick="hdtConfirm=null;renderADTPage()">'
+    +'<div class="ct-modal" style="max-width:420px" role="alertdialog" onclick="event.stopPropagation()">'
+    +'<div class="ct-modal-hdr"><span class="ct-modal-title">Delete holiday type?</span></div>'
+    +'<p class="ct-modal-sub">"'+sbEsc(t.name)+'" is not used by any holiday. Deleting it removes it from every Type list. This cannot be undone.</p>'
+    +'<div class="ct-modal-foot"><div class="ct-modal-btns">'
+      +'<button class="ep-cancel-btn" onclick="hdtConfirm=null;renderADTPage()">Cancel</button>'
+      +'<button class="ep-save-btn is-danger" onclick="hdtDelete()">Delete</button>'
+    +'</div></div></div></div>';
+}
+function buildHolidayTypesHTML(){
+  const all=HD_TYPE_MASTER;
+  const nReg=all.filter(function(t){return t.status==='Active'&&t.category==='Regular';}).length;
+  const nOpt=all.filter(function(t){return t.status==='Active'&&t.category==='Optional';}).length;
+  const nIn=all.filter(function(t){return t.status==='Inactive';}).length;
+  const rows=hdtRows();
+  const filtered=!!(hdtQ||hdtCat||hdtTile);
+  const pgn=listPage('holiday-types',[hdtQ,hdtCat,hdtTile].join('|'),rows.map(function(t,i){
+    const n=hdtUseCount(t.name,true),used=hdtUseCount(t.name)>0;
+    return '<tr id="hdt-row-'+t.id+'">'
+      +'<td class="lp-c-n">'+(i+1)+'</td>'
+      +'<td><div class="lp-c-main">'+sbEsc(t.name)+'</div><div class="lp-c-sub">'+n+' holiday'+(n===1?'':'s')+' this year</div></td>'
+      +'<td><span class="lp-status-badge tone-'+(t.category==='Optional'?'info':'idle')+'" style="min-width:0">'+t.category+'</span></td>'
+      +'<td>'+(t.countries==='All'?'All Countries':sbEsc(t.countries))+'</td>'
+      +'<td><span class="lp-status-badge tone-'+statusTone(t.status)+'">'+t.status+'</span></td>'
+      +'<td onclick="event.stopPropagation()"><div class="ct-action-wrap">'
+        +'<button class="ct-action-btn" onclick="hdtToggleMenu('+t.id+',event)"><span>Action</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></button>'
+        +'<div class="ct-action-menu" id="hdtm-'+t.id+'">'
+          +'<div class="ct-act-item" onclick="hdtOpen('+t.id+')">Edit</div>'
+          +'<div class="ct-act-item" onclick="hdtSetStatus('+t.id+')">'+(t.status==='Active'?'Deactivate':'Activate')+'</div>'
+          +(used?'':'<div class="ct-act-item" style="color:var(--st-bad-fg)" onclick="hdtAskDelete('+t.id+')">Delete</div>')
+        +'</div></div></td>'
+      +'</tr>';
+  }),filtered?lpEmpty('filtered',{cols:6,clearCall:'hdtReset()'})
+    :lpEmpty('none',{cols:6,thing:'holiday types',actionLabel:'+ Holiday Type',actionCall:'hdtOpen(null)'}));
+  const tile=function(v,n,tone){
+    return '<div class="listing-stat'+(hdtTile===v?' stat-selected':'')+'" onclick="hdtToggleTile(\''+v+'\')"><div class="listing-stat-count" style="color:var(--st-'+tone+'-fg)">'+n+'</div><div class="listing-stat-label">'+v+'</div></div>';
+  };
+  return '<div class="lp-page">'
+    +'<button class="ep-back" onclick="navigatePage(\'holidays\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to Holidays</button>'
+    +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
+    +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
+    +'<div class="lp-filter-bar-label">Select Filter</div>'
+    +'<div class="lp-filter-bar-row">'
+    +lpSearchField('hdt-f-q',hdtQ,'Search holiday type','hdtApply()')
+    +apCS('hdt-f-cat',['Regular','Optional'],hdtCat,'All Categories')
+    +clearFiltersBtn([hdtQ,hdtCat,hdtTile],'hdtReset()')
+    +'<button class="lp-pill-search" onclick="hdtApply()">Search</button>'
+    +'</div></div>'
+    +'<div class="listing-stats">'+tile('Regular',nReg,'idle')+tile('Optional',nOpt,'info')+tile('Inactive',nIn,'bad')+'</div>'
+    +'</div>'
+    +'<div class="lp-table-card" style="margin-top:14px">'
+    +'<table class="lp-table"><thead><tr><th>S. No</th><th>Holiday Type</th><th>Category</th><th>Countries</th><th>Status</th><th>Action</th></tr></thead>'
+    +'<tbody>'+pgn.rows+'</tbody></table>'
+    +pgn.pager
+    +'</div></div>'
+    +buildHolidayTypeModalHTML()+buildHdtConfirmHTML();
 }
 
 /* ── Create popup: a LIST of holidays, not one ─────────────────────────────

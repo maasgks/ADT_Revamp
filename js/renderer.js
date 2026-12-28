@@ -62,6 +62,7 @@ function renderPageContent(target){
   if(page==='payheads'){el.innerHTML=buildPayheadsPageHTML();return;}
   if(page==='salary-calc'){el.innerHTML=buildSalaryCalcHTML();return;}
   if(page==='holidays'){el.innerHTML=buildHolidaysPageHTML();return;}
+  if(page==='holiday-types'){el.innerHTML=buildHolidayTypesHTML();return;}
   if(page==='asset-allocation'){el.innerHTML=buildAssetAllocationHTML();return;}
   if(page==='it-access'){el.innerHTML=buildItAccessHTML();return;}
   if(page==='hr-docs'){el.innerHTML=buildHrDocsHTML();return;}
@@ -249,8 +250,17 @@ function renderADTPage(){
     const show=!noAddPages.includes(page);
     addBtn.style.display=show?'':'none';
     if(show){
-      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'company-policies':()=>cpolStartAdd(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'announcements':()=>anmStartCreate(),'announcement-categories':()=>startAddAc()};
+      const specialHandlers={'leave-policies':()=>startAddLeavePolicy(),'company-policies':()=>cpolStartAdd(),'expenses':()=>startAddExpense(),'capping-limit':()=>startAddCap(),'announcements':()=>anmStartCreate(),'announcement-categories':()=>startAddAc(),'holiday-types':()=>hdtOpen(null)};
       addBtn.onclick=specialHandlers[page]||(()=>addListingItem(page));
+    }
+    /* Holiday Types names what Add creates: "+ Holiday Type" (US-13 AC5). */
+    const hdtAdd=page==='holiday-types';
+    if(addBtn.classList.contains('has-label')!==hdtAdd){
+      addBtn.classList.toggle('has-label',hdtAdd);
+      const lbl=addBtn.querySelector('.tb-add-lbl');
+      if(hdtAdd&&!lbl)addBtn.insertAdjacentHTML('beforeend','<span class="tb-add-lbl">Holiday Type</span>');
+      if(!hdtAdd&&lbl)lbl.remove();
+      addBtn.title=hdtAdd?'+ Holiday Type':'Add new';
     }
   }
   /* The Cost Calculator prices an employment cost - gross to total employer
@@ -265,6 +275,8 @@ function renderADTPage(){
   if(ccBtn)ccBtn.style.display=ccOK?'':'none';
   const ohBtn=document.getElementById('tb-opt-hol-btn');
   if(ohBtn)ohBtn.style.display=page==='holidays'?'':'none';
+  const htBtn=document.getElementById('tb-hol-types-btn');
+  if(htBtn)htBtn.style.display=page==='holidays'?'':'none';
   const expBtn=document.getElementById('tb-exp-export-btn');
   if(expBtn)expBtn.style.display=page==='expenses'?'':'none';
   /* Bulk Upload sits beside the + on Direct Employees (js/employee-bulk.js). */

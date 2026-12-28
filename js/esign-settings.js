@@ -226,7 +226,7 @@ function csEsignTabHTML(){
   const prov=sbEsc(ESIGN_CFG.provider);
   const roleList=function(items){return '<ul class="es-role-list">'+items.map(function(t){
     return '<li>'+ES_ICO.check+'<span>'+t+'</span></li>';}).join('')+'</ul>';};
-  let html=sbHero({icon:ES_ICO.plug,name:prov+' E-Signing',
+  let html=sbHero({tabOnly:true,icon:ES_ICO.plug,name:prov+' E-Signing',
       meta:[ESIGN_CFG.env,'NDA &amp; uploaded MSA'],
       status:'<div class="es-toggle"><span class="lp-status-badge tone-'+tone+'">'+label+'</span>'
         +'<span class="es-toggle-lbl">'+(d.enabled?'Enabled':'Disabled')+'</span>'

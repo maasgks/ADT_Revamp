@@ -60,9 +60,9 @@ const EXP_CURRENCIES=['INR','GBP','USD','EUR','AED'];
 const EXP_CLAIM_FOR=['Self','Others'];
 const EXP_APP_TYPES=['Reimbursement','Advance'];
 const EXP_TRAVEL_MODES=['None','Flight','Train','Bus','Cab','Own Vehicle'];
-/* The extra columns an entity adds to its expense form (the old screen's
-   "Test Column 1 / 2"). Each line item carries a value for each. */
-const EXP_CUSTOM_COLS=['Test Column 1','Test Column 2'];
+/* The extra columns an entity adds to its expense form; none by default. Each
+   line item carries a value for each name listed here. */
+const EXP_CUSTOM_COLS=[];
 
 /* People an expense can be filed for: the seeds below, then everyone the
    Admin Access modules know (Direct + Global employees included). */
@@ -95,8 +95,7 @@ const expensesData=[
   {id:1,key:297,title:'Test Hyd to Mum flight ticket',claimFor:'Self',name:'Syed Ayaz',empId:'1200',email:'syed.ayaz@opendhi.com',
    category:'Travel Reimbursement',currency:'INR',appType:'Reimbursement',travelMode:'Flight',notes:'Test Hyd to Mum flight ticket',
    status:'Awaiting Approval',appliedOn:'2026-04-07',reimbursedOn:'',createdBy:'Syed Ayaz',createdAt:'7 Apr 2026 | 01:40:12 PM',
-   lines:[expLine(1,'Test Hyd to Mum flight ticket',6000,'Intercity Travel - Air','2026-04-02','2026-04-02','hyd-mum-ticket.pdf','Test Hyd to Mum flight ticket','Follow-Up',
-     {'Test Column 1':'Test Value 1','Test Column 2':'Test Value 2'})]},
+   lines:[expLine(1,'Test Hyd to Mum flight ticket',6000,'Intercity Travel - Air','2026-04-02','2026-04-02','hyd-mum-ticket.pdf','Test Hyd to Mum flight ticket','Follow-Up')]},
   {id:2,key:296,title:'hwd7',claimFor:'Self',name:'Tarak Swain',empId:'768',email:'tarak.swain@maaserp.com',
    category:'Accommodation',currency:'GBP',appType:'Reimbursement',travelMode:'None',notes:'',
    status:'Draft',appliedOn:'2025-10-21',reimbursedOn:'',createdBy:'Tarak Swain',createdAt:'21 Oct 2025 | 11:05:40 AM',

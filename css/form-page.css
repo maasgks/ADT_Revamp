@@ -41,7 +41,7 @@
 .fp-page .ct-modal-foot.fp-foot{justify-content:space-between}
 
 /* A form page owns the screen: the top bar's page actions are not for it. */
-body.fp-on #tb-page-add-btn,body.fp-on #tb-cost-calc-btn,body.fp-on #tb-opt-hol-btn{display:none!important}
+body.fp-on #tb-page-add-btn,body.fp-on #tb-cost-calc-btn,body.fp-on #tb-opt-hol-btn,body.fp-on #tb-hol-types-btn{display:none!important}
 
 @media (max-width:720px){
   .fp-page>.ct-modal.ct-modal--form{padding:16px 16px 32px}
