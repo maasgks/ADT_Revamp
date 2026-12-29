@@ -31,6 +31,14 @@
    rounded box instead of running out of the page. */
 .listing-stats{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .listing-stats::-webkit-scrollbar{display:none}
+/* Employees (Direct / Global): the status tiles stay beside the filters on any
+   laptop width - the filter fields wrap onto more lines instead of the tiles
+   dropping under them. Below 1101px the shared rule above applies again. */
+@media (min-width:1101px){
+  .emp-top{flex-wrap:nowrap!important}
+  .emp-top>.lp-filter-bar:has(~ .listing-stats){flex:1 1 0!important;min-width:0}
+  .emp-top>.listing-stats{flex-shrink:0}
+}
 
 /* ── Header: the page title never runs under the + button ── */
 .topbar-page{min-width:0;overflow:hidden;text-overflow:ellipsis}
