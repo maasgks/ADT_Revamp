@@ -348,7 +348,7 @@ function buildDirectListingHTML(){
   const sbInner=deSelectedId?renderDeSidebar():'';
   return '<div class="lp-page">'
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
-    +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
+    +'<div class="lp-filter-bar" style="flex:1 1 420px;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
     +lpSearchField('de-f-q',deSearchQuery,'Search name, ID','applyDeFilters()',null,{rows:'deListRows',pick:'dePickSuggest'})
@@ -450,7 +450,7 @@ function buildGlobalListingHTML(){
   const sbInner=geSelectedId?renderGeSidebar():'';
   return '<div class="lp-page">'
     +'<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px">'
-    +'<div class="lp-filter-bar" style="flex:1;min-width:0;padding:0">'
+    +'<div class="lp-filter-bar" style="flex:1 1 420px;min-width:0;padding:0">'
     +'<div class="lp-filter-bar-label">Select Filter</div>'
     +'<div class="lp-filter-bar-row">'
     +lpSearchField('ge-f-q',geSearchQuery,'Search name, ID','applyGeFilters()',null,{rows:'geListRows',pick:'gePickSuggest'})
